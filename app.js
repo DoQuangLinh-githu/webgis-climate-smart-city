@@ -17,7 +17,6 @@ const math = require('mathjs');
 const { Pool } = require('pg');
 const { uploadToNextDrive } = require('./drive-multi.js')
 const { google } = require('googleapis');
-const serviceAccount = JSON.parse(fs.readFileSync(process.env.GMAIL_1_KEY_FILE, 'utf8'));
 
 console.log('🚀 Khởi động hệ thống WebGIS Climate Smart City...');
 
@@ -966,6 +965,17 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     });
   }
 });
+
+let serviceAccount;
+try {
+  const keyContent = process.env.GMAIL_1_KEY_FILE_CONTENT;
+  if (!keyContent) throw new Error("Thiếu GMAIL_1_KEY_FILE_CONTENT");
+  serviceAccount = JSON.parse(keyContent);
+} catch (err) {
+  console.error("Failed to load Google Service Account:", err.message);
+  process.exit(1);
+}
+
 // === THÊM SAU app = express() ===
 app.use(cors({
     origin: process.env.APP_URL || 'https://webgis-climate-smart-city-mmoh.vercel.app',
