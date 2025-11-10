@@ -966,32 +966,55 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
   }
 });
 
+// === SỬA CORS: CHO PHÉP TẤT CẢ TRONG DEV + PRODUCTION CHÍNH XÁC ===
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? [process.env.APP_URL].filter(Boolean) // Chỉ cho phép APP_URL trong production
+  : ['http://localhost:3000', 'https://webgis-climate-smart-city-mmoh.vercel.app']; // Dev + Vercel preview
 
-// === THÊM SAU app = express() ===
-app.use(cors({
-    origin: process.env.APP_URL || 'https://webgis-climate-smart-city-mmoh.vercel.app',
-    credentials: true,  // BẬT CREDENTIALS
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Cho phép request không có origin (Postman, curl, server-to-server)
+      if (!origin) return callback(null, true);
+
+      const isAllowed = allowedOrigins.some(allowed => 
+        origin === allowed || origin.startsWith(allowed)
+      );
+
+      if (isAllowed) {
+        callback(null, true);
+      } else {
+        console.warn('CORS blocked origin:', origin);
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
+    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+  })
+);
 
-// === CHO PHÉP PREFLIGHT ===
+// === CHO PHÉP PREFLIGHT TẤT CẢ ROUTE ===
 app.options('*', cors());
 
-// === HÀM KHỞI TẠO RESUMABLE UPLOAD (CHỈ 1 LẦN) ===// === HÀM KHỞI TẠO RESUMABLE UPLOAD (ĐÃ SỬA) ===
+// === HÀM KHỞI TẠO RESUMABLE UPLOAD (SIÊU ỔN ĐỊNH) ===
 async function initResumableUpload(filename, mimetype = 'application/octet-stream') {
   try {
     const keyString = process.env.GMAIL_1_KEY_FILE_CONTENT;
     const folderId = process.env.GMAIL_1_FOLDER;
 
-    if (!keyString) throw new Error('Thiếu GMAIL_1_KEY_FILE_CONTENT trong .env');
-    if (!folderId) throw new Error('Thiếu GMAIL_1_FOLDER trong .env');
+    if (!keyString) {
+      throw new Error('Thiếu GMAIL_1_KEY_FILE_CONTENT trong Environment Variables');
+    }
+    if (!folderId) {
+      throw new Error('Thiếu GMAIL_1_FOLDER trong Environment Variables');
+    }
 
     let key;
     try {
       key = JSON.parse(keyString);
     } catch (e) {
-      throw new Error('GMAIL_1_KEY_FILE_CONTENT không phải JSON hợp lệ');
+      throw new Error(`GMAIL_1_KEY_FILE_CONTENT không phải JSON hợp lệ: ${e.message}`);
     }
 
     const auth = new google.auth.GoogleAuth({
@@ -1001,15 +1024,17 @@ async function initResumableUpload(filename, mimetype = 'application/octet-strea
 
     const client = await auth.getClient();
     const accessToken = (await client.getAccessToken())?.token;
-    if (!accessToken) throw new Error('Không lấy được access token');
+
+    if (!accessToken) {
+      throw new Error('Không thể lấy access token từ Google');
+    }
 
     const metadata = {
-      name: `${Date.now()}_${filename}`, // ← Đặt tên duy nhất
+      name: `${Date.now()}_${filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`, // Tên file an toàn
       mimeType: mimetype,
-      parents: [folderId]
+      parents: [folderId],
     };
 
-    // ← SỬA URL: thêm uploadType=resumable
     const uploadUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true';
 
     const response = await fetch(uploadUrl, {
@@ -1023,12 +1048,14 @@ async function initResumableUpload(filename, mimetype = 'application/octet-strea
 
     if (!response.ok) {
       const text = await response.text();
-      console.error('Google API Error:', response.status, text);
+      console.error('Google Drive API Error:', response.status, text);
       throw new Error(`Google Drive API lỗi: ${response.status} - ${text.substring(0, 200)}`);
     }
 
     const sessionUrl = response.headers.get('Location');
-    if (!sessionUrl) throw new Error('Không nhận được Location header từ Google');
+    if (!sessionUrl) {
+      throw new Error('Google không trả về Location header (session URL)');
+    }
 
     return sessionUrl;
   } catch (err) {
@@ -1037,33 +1064,54 @@ async function initResumableUpload(filename, mimetype = 'application/octet-strea
   }
 }
 
-// === ROUTE: Khởi tạo session upload (CHỈ 1 LẦN) ===
+// === ROUTE: KHỞI TẠO UPLOAD (BẮT BUỘC ADMIN) ===
 app.post('/api/init-drive-upload', authenticateToken, checkRole('admin'), async (req, res) => {
   const { filename, mimetype } = req.body;
 
-  console.log('Init upload request:', { filename, mimetype }); // ← DEBUG
+  console.log('Yêu cầu khởi tạo upload:', { filename, mimetype, user: req.user?.id });
 
-  if (!filename?.trim()) {
-    return res.status(400).json({ error: 'Thiếu filename' });
+  if (!filename || typeof filename !== 'string' || !filename.trim()) {
+    return res.status(400).json({ error: 'Thiếu hoặc filename không hợp lệ' });
   }
 
   try {
     const sessionUrl = await initResumableUpload(filename.trim(), mimetype || 'application/octet-stream');
-    console.log('Session URL:', sessionUrl); // ← DEBUG
+    console.log('Session URL thành công:', sessionUrl);
     res.json({ sessionUrl });
   } catch (err) {
-    console.error('Lỗi init upload:', err.message);
+    console.error('Lỗi khởi tạo upload:', err.message);
     res.status(500).json({
       error: 'Lỗi khởi tạo upload',
-      details: err.message // ← Gửi chi tiết về frontend
+      details: err.message,
     });
   }
 });
 
-// === ROUTE: Xem file (DB hoặc Google Drive) ===
+// === FRONTEND FETCH (DÙNG TRONG BROWSER - BẮT BUỘC) ===
+const initRes = await fetch('/api/init-drive-upload', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  credentials: 'include', // BẮT BUỘC GỬI COOKIE JWT
+  body: JSON.stringify({
+    filename: file.name,
+    mimetype: file.type || 'application/octet-stream'
+  })
+});
+
+if (!initRes.ok) {
+  const err = await initRes.json().catch(() => ({}));
+  throw new Error(err.details || err.error || 'Failed to fetch');
+}
+
+const { sessionUrl } = await initRes.json();
+
+// === ROUTE: XEM FILE (TỪ DB HOẶC GOOGLE DRIVE) ===
 app.get('/api/file', async (req, res) => {
   const { id, param } = req.query;
-  if (!id || !param) return res.status(400).send('Thiếu ID hoặc param');
+
+  if (!id || !param) {
+    return res.status(400).send('Thiếu ID hoặc param');
+  }
 
   try {
     const result = await pool.query(
@@ -1073,15 +1121,22 @@ app.get('/api/file', async (req, res) => {
       [id, param]
     );
 
-    if (result.rows.length === 0) return res.status(404).send('File không tồn tại');
+    if (result.rows.length === 0) {
+      return res.status(404).send('File không tồn tại');
+    }
+
     const row = result.rows[0];
 
+    // Ưu tiên Google Drive link
     if (row.drive_link) {
       res.setHeader('Cache-Control', 'no-cache');
       return res.redirect(307, row.drive_link);
     }
 
-    if (!row.file_data) return res.status(404).send('File không tồn tại');
+    // Nếu không có drive_link → trả từ DB
+    if (!row.file_data) {
+      return res.status(404).send('File không tồn tại');
+    }
 
     res.setHeader('Content-Type', row.file_type || 'application/octet-stream');
     res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(row.file_name)}"`);
