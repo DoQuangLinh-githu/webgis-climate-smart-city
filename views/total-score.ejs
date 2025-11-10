@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng Điểm - WebGIS Climate Smart City</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-dark: #0056b3;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #2d2d2d;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        .main-container { min-height: 100vh; padding: 20px 0; }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .sidebar h4 { font-weight: 800; color: var(--primary-color); text-align: center; margin-bottom: 5px; }
+        .sidebar h5 { font-weight: 600; color: #555; text-align: center; font-size: 0.95rem; }
+
+        .nav-link {
+            color: #444; padding: 14px 18px; border-radius: 14px; margin: 6px 0;
+            font-weight: 500; display: flex; align-items: center; gap: 12px;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .nav-link::before {
+            content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 0;
+            background: linear-gradient(90deg, var(--primary-color), #5e7cff);
+            transition: width 0.3s ease; z-index: -1;
+        }
+        .nav-link:hover::before, .nav-link.active::before { width: 100%; }
+        .nav-link:hover, .nav-link.active { color: white; transform: translateX(4px); box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3); }
+
+        /* Main Content */
+        .main-content {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 30px;
+            animation: fadeInUp 0.7s ease-out;
+        }
+
+        .dashboard-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 15px; margin-bottom: 25px;
+        }
+
+        .dashboard-title {
+            font-size: 2.2rem; font-weight: 800;
+            background: linear-gradient(90deg, var(--primary-color), #5e7cff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .last-updated { font-size: 0.9rem; color: #666; font-style: italic; }
+
+        .btn-custom {
+            background: linear-gradient(45deg, var(--primary-color), #5e7cff);
+            border: none; border-radius: 30px; padding: 10px 22px;
+            font-weight: 600; color: white; transition: all 0.3s ease;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-custom:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4); }
+
+        /* Tổng điểm lớn */
+        .total-score {
+            text-align: center; padding: 30px; background: white;
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .total-score h1 {
+            font-size: 3.5rem; font-weight: 800; color: var(--primary-color);
+            margin: 0; line-height: 1;
+        }
+        .total-score .max-score { font-size: 1.5rem; color: #666; }
+        .total-score .level-badge {
+            font-size: 1.2rem; padding: 8px 20px; margin-top: 10px;
+        }
+
+        /* 5 lĩnh vực */
+        .field-card {
+            background: white; border-radius: 16px; padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08); transition: transform 0.3s ease;
+            border-left: 5px solid;
+        }
+        .field-card:hover { transform: translateY(-5px); }
+        .field-card h6 { margin: 0 0 8px; font-weight: 600; }
+        .field-card .score { font-size: 1.8rem; font-weight: 700; margin: 5px 0; }
+        .field-card .trend { font-size: 0.9rem; }
+
+        .field-nang-luong { border-left-color: #4361ee; }
+        .field-quy-hoach { border-left-color: #f59e0b; }
+        .field-giao-thong { border-left-color: #10b981; }
+        .field-nuoc { border-left-color: #0ea5e9; }
+        .field-chat-thai { border-left-color: #ef4444; }
+
+        /* BIỂU ĐỒ - CHỈ 1 CÁI, KHÔNG DÀI */
+        .chart-wrapper {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin: 30px 0;
+            height: 400px; /* CỐ ĐỊNH CHIỀU CAO */
+            position: relative;
+        }
+
+        #fieldChart {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .fullscreen-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid #ddd;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+        .fullscreen-btn:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Table */
+        .table-custom {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin-top: 25px;
+        }
+        .table-custom th {
+            background: linear-gradient(90deg, var(--primary-color), #5e7cff);
+            color: white; font-weight: 600; text-align: center; padding: 16px;
+        }
+        .table-custom td { vertical-align: middle; text-align: center; padding: 14px; }
+        .table-custom tbody tr:hover { background: #f8f9ff; }
+
+        /* Toast */
+        .toast-container { z-index: 1100; }
+
+        @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeInUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .dashboard-header { flex-direction: column; text-align: center; }
+            .main-content { padding: 20px; margin: 10px; }
+            .sidebar { margin-bottom: 20px; }
+            .total-score h1 { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid main-container">
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 sidebar">
+                <div class="text-center mb-4">
+                    <h4>WebGIS</h4>
+                    <h5>Climate Smart City</h5>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/cndl">Cập Nhật Dữ Liệu</a></li>
+                    <% if (user && user.role === 'admin') { %>
+                    <li class="nav-item"><a class="nav-link" href="/qldl">Quản Lý Dữ Liệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/lichsu">Lịch Sử</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/doimatkhau">Đổi Mật Khẩu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/hsnd">Hồ Sơ</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/total-score">Tổng Điểm</a></li>
+                    <% } %>
+                    <li class="nav-item"><a class="nav-link" href="/xbtk">Xuất Báo Cáo</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/logout">Đăng Xuất</a></li>
+                </ul>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="mb-1">Người dùng: <strong><%= user ? user.username : 'Guest' %></strong></p>
+                    <% if (user && user.role === 'admin') { %>
+                        <span class="badge bg-primary px-3 py-2">Quản trị</span>
+                    <% } else { %>
+                        <span class="badge bg-secondary px-3 py-2">Người dùng</span>
+                    <% } %>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 col-lg-10 main-content">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Tổng Điểm</h1>
+                    <div class="text-end">
+                        <p class="last-updated mb-2">Cập nhật: <%= data[0]?.updated_at || '04:38 PM, 29/10/2025' %></p>
+                        <button class="btn btn-custom me-2" id="reloadBtn">Tải Lại</button>
+                        <button class="btn btn-custom" id="exportBtn">Xuất Dữ Liệu</button>
+                    </div>
+                </div>
+
+                <!-- TỔNG ĐIỂM -->
+                <% 
+                    const nl = parseFloat(data[0]?.nang_luong || 0);
+                    const qh = parseFloat(data[0]?.quy_hoach || 0);
+                    const gt = parseFloat(data[0]?.giao_thong || 25);
+                    const nuoc = parseFloat(data[0]?.quan_ly_nuoc || 50);
+                    const ct = parseFloat(data[0]?.quan_ly_chat_thai || 0);
+                    const total = nl + qh + gt + nuoc + ct;
+                    const level = total <= 820 ? 1 : total <= 1640 ? 2 : total <= 2460 ? 3 : total <= 3280 ? 4 : 5;
+                %>
+                <div class="total-score">
+                    <h1><%= total %></h1>
+                    <p class="max-score">/ 4100 điểm</p>
+                    <p class="text-muted fs-5 mb-2">Điểm Tổng Hợp TP. Hồ Chí Minh</p>
+                    <span class="level-badge level-<%= level %>">Level <%= level %></span>
+                </div>
+
+                <!-- 5 LĨNH VỰC -->
+                <div class="row g-4 mb-5">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="field-card field-nang-luong">
+                            <h6>Năng Lượng</h6>
+                            <div class="score text-primary"><%= nl %> / 800</div>
+                            <small class="trend text-danger">-10%</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="field-card field-quy-hoach">
+                            <h6>Quy Hoạch</h6>
+                            <div class="score text-warning"><%= qh %> / 700</div>
+                            <small class="trend text-danger">-15%</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="field-card field-giao-thong">
+                            <h6>Giao Thông</h6>
+                            <div class="score text-success"><%= gt %> / 1000</div>
+                            <small class="trend text-danger">-20%</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="field-card field-nuoc">
+                            <h6>Quản Lý Nước</h6>
+                            <div class="score text-info"><%= nuoc %> / 800</div>
+                            <small class="trend text-danger">-8%</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="field-card field-chat-thai">
+                            <h6>Quản Lý Chất Thải</h6>
+                            <div class="score text-danger"><%= ct %> / 800</div>
+                            <small class="trend text-danger">-12%</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BIỂU ĐỒ DUY NHẤT - 5 CỘT -->
+                <div class="chart-wrapper">
+                    <div class="chart-title">Điểm Các Lĩnh Vực</div>
+                    <button class="fullscreen-btn" id="chartFullscreen">Mở rộng</button>
+                    <canvas id="fieldChart"></canvas>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="successToast" class="toast align-items-center text-bg-success border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">Thành công!</div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let fieldChart;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFieldChart();
+
+            document.getElementById('reloadBtn').onclick = () => location.reload();
+            document.getElementById('exportBtn').onclick = () => showToast('success', 'Đã xuất báo cáo!');
+
+            document.getElementById('chartFullscreen').onclick = () => {
+                const wrapper = document.querySelector('.chart-wrapper');
+                if (!document.fullscreenElement) {
+                    wrapper.requestFullscreen().catch(err => console.error(err));
+                } else {
+                    document.exitFullscreen();
+                }
+            };
+        });
+
+        function loadFieldChart() {
+            if (fieldChart) fieldChart.destroy();
+
+            const ctx = document.getElementById('fieldChart').getContext('2d');
+            const scores = [<%= nl %>, <%= qh %>, <%= gt %>, <%= nuoc %>, <%= ct %>];
+            const maxScores = [800, 700, 1000, 800, 800];
+
+            fieldChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Chất Thải'],
+                    datasets: [{
+                        label: 'Điểm đạt được',
+                        data: scores,
+                        backgroundColor: ['#4361ee', '#f59e0b', '#10b981', '#0ea5e9', '#ef4444'],
+                        borderRadius: 8,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    return ' / ' + maxScores[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1000,
+                            ticks: { stepSize: 200 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showToast(type, msg) {
+            const toast = document.getElementById(`${type}Toast`);
+            if (msg) toast.querySelector('.toast-body').textContent = msg;
+            new bootstrap.Toast(toast).show();
+        }
+    </script>
+</body>
+</html>

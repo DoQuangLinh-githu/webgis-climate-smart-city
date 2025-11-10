@@ -1,0 +1,2330 @@
+require('dotenv').config();
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const path = require('path');
+const cookieParser = require('cookie-parser');
+const PDFDocument = require('pdfkit');
+const ExcelJS = require('exceljs');
+const multer = require('multer');
+const fs = require('fs').promises;
+const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const { body, validationResult } = require('express-validator');
+const nodemailer = require('nodemailer');
+const math = require('mathjs');
+const { Pool } = require('pg');
+const { uploadToNextDrive } = require('./drive-multi.js')
+const { google } = require('googleapis');
+const serviceAccount = JSON.parse(fs.readFileSync(process.env.GMAIL_1_KEY_FILE, 'utf8'));
+
+console.log('🚀 Khởi động hệ thống WebGIS Climate Smart City...');
+
+// Express app
+const app = express();
+
+// Sửa: Thêm trust proxy cho Vercel
+app.set('trust proxy', 1);
+
+// 🚫 Không dùng Redis
+console.warn("⚠️ Redis đã được tắt, hệ thống chỉ sử dụng PostgreSQL.");
+
+// === CHỈ GIỮ LẠI 1 MULTER DUY NHẤT – DÙNG CHO TẤT CẢ ROUTE ===
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 1000 * 1024 * 1024 }, // 100MB
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/gif'
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Chỉ chấp nhận: PDF, Word, Excel, ảnh (JPG/PNG/GIF)'), false);
+    }
+  }
+});
+
+// Công Thức Tính toán
+const formulas = {
+  'ENI_RWE': (p) => {
+    const E_RE = parseFloat(p.E_RE) || 0;
+    const EC = parseFloat(p.EC) || 1;
+    const L_ATC = parseFloat(p.L_ATC || p['L_AT&C']) || 0; // Sử dụng L_ATC hoặc fallback về L_AT&C
+    const P_RE = parseFloat(p.P_RE) || 0;
+    const P_total = parseFloat(p.P_total) || 1;
+    const reShare1 = (E_RE / EC) * 0.4 * 100;
+    const reShare2 = (E_RE / (EC + L_ATC)) * 0.4 * 100;
+    const capacityShare = (P_RE / P_total) * 0.2 * 100;
+    const result = reShare1 + reShare2 + capacityShare;
+    console.log(`ENI_RWE DEBUG: L_ATC=${L_ATC}, reShare2=${reShare2.toFixed(4)}, TOTAL=${result.toFixed(2)}`); // Debug
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+},
+  'SENIRE': (p) => {
+    const result = (parseFloat(p.SE_RE) || 0) / (parseFloat(p.ES) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'EI_Save': (p) => {
+    const result = (parseFloat(p.E_Save) || 0) / (parseFloat(p.E_C) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'EI_LR': (p) => {
+    const E_input = parseFloat(p.E_input) || 1;
+    const E_delivered = parseFloat(p.E_delivered) || 0;
+    const result = ((E_input - E_delivered) / E_input) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'SLI': (p) => {
+    const SL_e = parseFloat(p.SL_e) || 0;
+    const SL_s = parseFloat(p.SL_s) || 0;
+    const SL = parseFloat(p.SL) || 1;
+    const result = (0.8 * (SL_e / SL) + 0.2 * (SL_s / SL)) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'GBpromo': (p) => {
+    const result = parseFloat(p.GBpromo) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'VNGBI': (p) => {
+    const B_P = parseFloat(p.B_P) || 0;
+    const B_AC = parseFloat(p.B_AC) || 1;
+    const S_GB = parseFloat(p.S_GB) || 0;
+    const S_BC = parseFloat(p.S_BC) || 1;
+    const result = (0.2 * (B_P / B_AC) + 0.8 * (S_GB / S_BC)) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'R_CO2e': (p) => {
+    const base = parseFloat(p.CO2eb) || 1;
+    const result = ((base - (parseFloat(p.CO2et) || 0)) / base) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'R_S-water': (p) => {
+    const s_water_present = parseFloat(p.S_water_present) || 0;
+    const s_water_plan = parseFloat(p.S_water_plan) || 0;
+    const r_s_water = s_water_plan > 0 ? Math.min(100, Math.max(0, (s_water_present / s_water_plan) * 100)) : 0;
+
+    const s_op_present = parseFloat(p.S_op_present) || 0;
+    const s_op_plan = parseFloat(p.S_op_plan) || 0;
+    const r_s_op = s_op_plan > 0 ? Math.min(100, Math.max(0, (s_op_present / s_op_plan) * 100)) : 0;
+
+    const rso_total = (r_s_water + r_s_op) / 2;
+    console.log(`R_S-water DEBUG: r_s_water=${r_s_water.toFixed(4)}%, r_s_op=${r_s_op.toFixed(4)}%, rso_total=${rso_total.toFixed(4)}%`); // Debug
+    return isNaN(rso_total) || !isFinite(rso_total) ? 0 : Math.min(100, Math.max(0, rso_total));
+},
+  'Rcover': (p) => {
+    const result = (parseFloat(p.S_pp) || 0) / (parseFloat(p.P) || 1);
+    return Math.max(0, isNaN(result) || !isFinite(result) ? 0 : result);
+  },
+  'Rland_p': (p) => {
+    const result = (parseFloat(p.S_land_p) || 0) / (parseFloat(p.S_total_land) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'UBI_PNRA': (p) => {
+    const num = (parseFloat(p.A_natural) || 0) + (parseFloat(p.A_restored) || 0);
+    const den = parseFloat(p.A_city) || 1;
+    const result = (num / den) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'GISapp': (p) => {
+    const result = parseFloat(p.GISapp) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'DISaster': (p) => {
+    const result = parseFloat(p.DISaster) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'ClimateAct': (p) => {
+    const result = parseFloat(p.ClimateAct) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'NMT': (p) => {
+    const sumNMT_L = parseFloat(p.NMT_L) || 0;
+    const sumL_R = parseFloat(p.L_R) || 1;
+    const result = sumL_R > 0 ? (sumNMT_L * 100) / sumL_R : 0;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'PT_c': (p) => {
+    const result = (parseFloat(p.PT_c) || 0) / (parseFloat(p.PT) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'PT1000': (p) => {
+    const pt_f = parseFloat(p.PT_F) || 0;
+    const population = parseFloat(p.P) || 1;
+    if (population <= 0 || isNaN(population)) return 0;
+    const result = (pt_f * 1000) / population;
+    return isNaN(result) || !isFinite(result) ? 0 : result;
+  },
+  'STL': (p) => {
+    const stl_s = parseFloat(p.STL_S) || 0;
+    const tl = parseFloat(p.TL) || 1;
+    const result = (stl_s / tl) * 100;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, result);
+  },
+  'SRRW': (p) => {
+    const srrw_l = parseFloat(p.SRRW_L) || 0;
+    const tsr = parseFloat(p.TSR) || 1;
+    const result = (srrw_l / tsr) * 100;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, result);
+  },
+  'RoadCap': (p) => {
+    const result = parseFloat(p.RoadCap) || 0;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(5, Math.max(0, result));
+  },
+  'AQstation': (p) => {
+    const aqstation = parseFloat(p.AQstation) || 0;
+    const a_city = parseFloat(p.A_city) || 1;
+    const result = aqstation / a_city;
+    return isNaN(result) || !isFinite(result) ? 0 : result;
+  },
+  'AQdata': (p) => {
+    const result = parseFloat(p.AQdata) || 0;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(10, Math.max(0, result));
+  },
+  'CleanAirPlan': (p) => {
+    const result = parseFloat(p.CleanAirPlan) || 0;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(5, Math.max(1, result));
+  },
+  'AQI_TDE': (p) => {
+    const exceedDays = p.AQI_exceed_days || [];
+    const totalDays = parseFloat(p.total_days) || 1;
+    if (!Array.isArray(exceedDays) || exceedDays.length === 0 || totalDays <= 0) {
+      return 0;
+    }
+    const totalDaysAboveThreshold = exceedDays.reduce((sum, days) => sum + (parseFloat(days) || 0), 0);
+    const result = (totalDaysAboveThreshold / totalDays) * 100;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, Math.max(0, result));
+  },
+  'WImanage': (p) => {
+    const result = parseFloat(p.WImanage) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'WI_loss': (p) => {
+    const prod = parseFloat(p.W_P) || 1;
+    const result = ((prod - (parseFloat(p.W_S) || 0)) / prod) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'WI_rr': (p) => {
+    const w_rr = parseFloat(p.W_rr) || 0;
+    const w_s = parseFloat(p.W_s) || 1;
+    const result = (w_rr / (0.8 * w_s)) * 100;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, Math.max(0, result));
+  },
+  'FloodRisk': (p) => {
+    const result = parseFloat(p.FloodRisk) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'Ewater': (p) => {
+    const value = parseFloat(p.Ewater) || 0;
+    return isNaN(value) || !isFinite(value) || value < 0 ? 0 : value;
+  },
+  'Ewwater': (p) => {
+    const value = parseFloat(p.Ewwater) || 0;
+    return isNaN(value) || !isFinite(value) || value < 0 ? 0 : value;
+  },
+  'DigWater': (p) => {
+    const value = parseFloat(p.DigWater) || 0;
+    return isNaN(value) || !isFinite(value) || value < 0 ? 0 : value;
+  },
+  'R_USWA': (p) => {
+    const result = (parseFloat(p.P_W) || 0) / (parseFloat(p.P_S) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'WasteInit': (p) => {
+    const result = parseFloat(p.Waste_Init) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'R_USWA_waste': (p) => {
+    const result = (parseFloat(p.W_landfill) || 0) / (parseFloat(p.W_waste_generate) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'RRWI': (p) => {
+    const num = (parseFloat(p.W_RU) || 0) + (parseFloat(p.W_RRC) || 0);
+    const den = parseFloat(p.W_G) || 1;
+    const result = (num / den) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'ConsWaste': (p) => {
+  const w_cons_rr = parseFloat(p.W_Cons_rr) || 0;
+  const w_cons_deli_reduce = parseFloat(p.W_Cons_deli_reduce) || 1;
+  const result = (w_cons_rr / w_cons_deli_reduce) * 100;
+  return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, Math.max(0, result));
+},
+  'WWT_I': (p) => {
+    const result = (parseFloat(p.W_T) || 0) / (parseFloat(p.W_G) || 1) * 100;
+    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'DigWaste': (p) => {
+    const result = parseFloat(p.DigWaste) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'LandfillEff': (p) => {
+    const result = parseFloat(p.LandfillEff) || 0;
+    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+  },
+  'GHGIs': (p) => {
+    const result =
+      (parseFloat(p.GHGs_Landfill) || 0) +
+      (parseFloat(p.GHGs_WTE) || 0) +
+      (parseFloat(p.GHGs_Recycling) || 0) +
+      (parseFloat(p.GHGs_Composting) || 0);
+    return isNaN(result) || !isFinite(result) ? 0 : result;
+  }
+};
+
+// ==== View Engine ====
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// ==== Security Headers ====
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        connectSrc: ["'self'", "https://cdn.jsdelivr.net", "https://unpkg.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://unpkg.com"],
+        imgSrc: ["'self'", "data:", "https://*"],
+        fontSrc: ["'self'", "https://cdnjs.cloudflare.com"],
+      },
+    },
+  })
+);
+
+// ==== CORS ====
+app.use(
+  cors({
+    origin: process.env.NODE_ENV === 'production' ? process.env.APP_URL : true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  })
+);
+
+// ==== Rate Limit ====
+const windowMs = parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000;
+const maxRequests = parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100;
+
+app.use(
+  rateLimit({
+    windowMs,
+    max: maxRequests,
+    keyGenerator: (req) => req.ip,
+    message: {
+      error: 'Quá nhiều yêu cầu từ IP này. Vui lòng thử lại sau.',
+      retryAfter: Math.ceil(windowMs / 1000),
+    },
+    handler: (req, res) => {
+      res.status(429).json({
+        error: 'Vượt quá giới hạn yêu cầu',
+        retryAfter: Math.ceil(windowMs / 1000),
+      });
+    },
+  })
+);
+
+// ==== Body Parser & Cookies ====
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(cookieParser(process.env.SESSION_SECRET));
+
+// ==== Static Files ====
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    maxAge: '1d',
+    etag: true,
+  })
+);
+
+app.use((req, res, next) => {
+  res.setHeader(
+    'Permissions-Policy',
+    'unload=(self), pagehide=(self), visibilitychange=(self)'
+  );
+  next();
+});
+
+// ==== PostgreSQL (Neon) ====
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+});
+
+pool
+  .query('SELECT NOW()')
+  .then(() => console.log('✅ Connected to Neon PostgreSQL'))
+  .catch((err) => {
+    console.error('❌ PostgreSQL connection error:', { message: err.message, code: err.code });
+  });
+
+// ==== Constraints ====
+async function ensureConstraints() {
+  try {
+    await pool.query(`
+      ALTER TABLE Assessments_Template
+      ADD CONSTRAINT unique_city_year_indicator UNIQUE (city, year, indicator_code);
+    `);
+    console.log('✅ Đã thêm ràng buộc unique cho Assessments_Template');
+  } catch (err) {
+    if (err.code !== '42710') {
+      console.error('❌ Lỗi khi thêm ràng buộc unique:', err.message);
+    } else {
+      console.log('✅ Ràng buộc unique đã tồn tại cho Assessments_Template');
+    }
+  }
+}
+
+// Sửa: Chỉ dùng PostgreSQL, không dùng Redis
+async function getCachedOrQuery(key, query) {
+  try {
+    const result = await pool.query(query);
+    console.log(`✅ Lấy dữ liệu trực tiếp từ PostgreSQL cho key: ${key}`);
+    return result.rows;
+  } catch (err) {
+    console.error(`❌ Lỗi khi query PostgreSQL cho key ${key}:`, err.message);
+    return [];
+  }
+}
+
+
+// ==== Hàm phân tích khoảng (criteria) ====
+function parseRange(criteria) {
+  if (!criteria) return { min_value: null, max_value: null };
+  const match = criteria.match(/([\d.]+)\s*[-–]\s*([\d.]+)/);
+  if (match) {
+    return { min_value: parseFloat(match[1]), max_value: parseFloat(match[2]) };
+  }
+  const gt = criteria.match(/>\s*([\d.]+)/);
+  if (gt) return { min_value: parseFloat(gt[1]), max_value: null };
+  const lt = criteria.match(/<\s*([\d.]+)/);
+  if (lt) return { min_value: null, max_value: parseFloat(lt[1]) };
+  return { min_value: null, max_value: null };
+}
+
+// ==== Danh sách tham số cho các chỉ số ====
+const paramFields = {
+  'ENI_RWE': [
+    { key: 'E_RE', label: 'Năng lượng tái tạo sử dụng (kWh)' },
+    { key: 'EC', label: 'Tổng năng lượng tiêu thụ (kWh)' },
+    { key: 'L_AT&C', label: 'Tổn thất năng lượng (kWh)' },
+    { key: 'P_RE', label: 'Công suất năng lượng tái tạo (kW)' },
+    { key: 'P_total', label: 'Tổng công suất (kW)' }
+  ],
+  'SENIRE': [
+    { key: 'SE_RE', label: 'Năng lượng tái tạo sử dụng trong khu vực công cộng (kWh)' },
+    { key: 'ES', label: 'Tổng năng lượng tiêu thụ khu vực công cộng (kWh)' }
+  ],
+  'EI_Save': [
+    { key: 'E_Save', label: 'Năng lượng tiết kiệm (kWh)' },
+    { key: 'E_C', label: 'Tổng năng lượng tiêu thụ (kWh)' }
+  ],
+  'EI_LR': [
+    { key: 'E_delivered', label: 'Năng lượng được truyền tải (kWh)' },
+    { key: 'E_input', label: 'Năng lượng đầu vào (kWh)' }
+  ],
+  'SLI': [
+    { key: 'SL_e', label: 'Đèn đường LED (số lượng)' },
+    { key: 'SL_s', label: 'Đèn đường sử dụng năng lượng mặt trời (số lượng)' },
+    { key: 'SL', label: 'Tổng số đèn đường (số lượng)' }
+  ],
+  'GBpromo': [
+    { key: 'GBpromo', label: 'Số lượng dự án quảng bá tòa nhà xanh' }
+  ],
+  'VNGBI': [
+    { key: 'B_P', label: 'Số lượng tòa nhà được chứng nhận xanh (P)' },
+    { key: 'B_AC', label: 'Số lượng tòa nhà đạt chuẩn xanh (AC)' },
+    { key: 'S_GB', label: 'Diện tích tòa nhà xanh (m²)' },
+    { key: 'S_BC', label: 'Tổng diện tích tòa nhà (m²)' }
+  ],
+  'R_CO2e': [
+    { key: 'CO2eb', label: 'Lượng phát thải CO2 cơ bản (tấn)' },
+    { key: 'CO2et', label: 'Lượng phát thải CO2 hiện tại (tấn)' }
+  ],
+  'R_S_water': [
+    { key: 'S_water_present', label: 'Diện tích mặt nước hiện tại (m²)' },
+    { key: 'S_op_present', label: 'Diện tích không gian mở hiện tại (m²)' },
+    { key: 'S_water_plan', label: 'Diện tích mặt nước theo kế hoạch (m²)' },
+    { key: 'S_op_plan', label: 'Diện tích không gian mở theo kế hoạch (m²)' }
+  ],
+  'Rcover': [
+    { key: 'S_pp', label: 'Diện tích đất được phục hồi (m²)' },
+    { key: 'P', label: 'Tổng dân số' }
+  ],
+  'Rland_p': [
+    { key: 'S_land_p', label: 'Diện tích đất được bảo vệ (m²)' },
+    { key: 'S_total_land', label: 'Tổng diện tích đất (m²)' }
+  ],
+  'UBI_PNRA': [
+    { key: 'A_natural', label: 'Diện tích tự nhiên (m²)' },
+    { key: 'A_restored', label: 'Diện tích được phục hồi (m²)' },
+    { key: 'A_city', label: 'Tổng diện tích thành phố (m²)' }
+  ],
+  'GISapp': [
+    { key: 'GISapp', label: 'Số lượng ứng dụng GIS được triển khai' }
+  ],
+  'DISaster': [
+    { key: 'DISaster', label: 'Số lượng kế hoạch ứng phó thảm họa' }
+  ],
+  'ClimateAct': [
+    { key: 'ClimateAct', label: 'Số lượng hành động khí hậu' }
+  ],
+  'NMT': [
+    { key: 'NMT_L', label: 'Chiều dài đường dành cho phương tiện không động cơ (km)' },
+    { key: 'L_R', label: 'Tổng chiều dài đường (km)' }
+  ],
+  'PT_c': [
+    { key: 'PT_c', label: 'Số lượng phương tiện giao thông công cộng (xe)' },
+    { key: 'PT', label: 'Tổng số phương tiện giao thông (xe)' }
+  ],
+  'PT1000': [
+    { key: 'PT_F', label: 'Số lượng chuyến giao thông công cộng (chuyến)' },
+    { key: 'P', label: 'Tổng dân số' }
+  ],
+  'STL': [
+    { key: 'STL_S', label: 'Diện tích đường có cây xanh (m²)' },
+    { key: 'TL', label: 'Tổng chiều dài đường (km)' }
+  ],
+  'SRRW': [
+    { key: 'SRRW_L', label: 'Chiều dài đường dành cho phương tiện không động cơ (km)' },
+    { key: 'TSR', label: 'Tổng chiều dài đường (km)' }
+  ],
+  'RoadCap': [
+    { key: 'RoadCap', label: 'Dung lượng đường (xe/km)' }
+  ],
+  'AQstation': [
+    { key: 'AQstation', label: 'Số lượng trạm quan trắc chất lượng không khí' },
+    { key: 'A_city', label: 'Tổng diện tích thành phố (m²)' }
+  ],
+  'AQdata': [
+    { key: 'AQdata', label: 'Dữ liệu chất lượng không khí (số liệu)' }
+  ],
+  'CleanAirPlan': [
+    { key: 'CleanAirPlan', label: 'Số lượng kế hoạch không khí sạch' }
+  ],
+  'AQI_TDE': [
+    { key: 'AQI_exceed_days', label: 'Số ngày vượt ngưỡng AQI' }
+  ],
+  'WImanage': [
+    { key: 'WImanage', label: 'Số lượng sáng kiến quản lý nước' }
+  ],
+  'WI_loss': [
+    { key: 'W_P', label: 'Lượng nước sản xuất (m³)' },
+    { key: 'W_S', label: 'Lượng nước cung cấp (m³)' }
+  ],
+  'WI_rr': [
+    { key: 'W_rr', label: 'Lượng nước tái sử dụng (m³)' },
+    { key: 'W_s', label: 'Tổng lượng nước cung cấp (m³)' }
+  ],
+  'FloodRisk': [
+    { key: 'FloodRisk', label: 'Mức độ rủi ro lũ lụt (điểm)' }
+  ],
+  'Ewater': [
+    { key: 'Ewater', label: 'Năng lượng sử dụng cho nước (kWh)' }
+  ],
+  'Ewwater': [
+    { key: 'Ewwater', label: 'Năng lượng sử dụng cho xử lý nước thải (kWh)' }
+  ],
+  'DigWater': [
+    { key: 'DigWater', label: 'Số lượng sáng kiến kỹ thuật số cho nước' }
+  ],
+  'R_USWA': [
+    { key: 'P_W', label: 'Dân số sử dụng nước sạch' },
+    { key: 'P_S', label: 'Tổng dân số' }
+  ],
+  'WasteInit': [
+    { key: 'Waste_Init', label: 'Số lượng sáng kiến quản lý chất thải' }
+  ],
+  'R_USWA_waste': [
+    { key: 'W_landfill', label: 'Lượng chất thải đưa vào bãi chôn lấp (tấn)' },
+    { key: 'W_waste_generate', label: 'Tổng lượng chất thải tạo ra (tấn)' }
+  ],
+  'RRWI': [
+    { key: 'W_RU', label: 'Lượng chất thải tái sử dụng (tấn)' },
+    { key: 'W_RRC', label: 'Lượng chất thải tái chế (tấn)' },
+    { key: 'W_G', label: 'Tổng lượng chất thải tạo ra (tấn)' }
+  ],
+  'ConsWaste': [
+    { key: 'W_Cons_rr', label: 'Chất thải xây dựng tái chế (tấn)' },
+    { key: 'W_Cons_deli_reduce', label: 'Chất thải xây dựng giảm thiểu (tấn)' }
+  ],
+  'WWT_I': [
+    { key: 'W_T', label: 'Lượng nước thải được xử lý (m³)' },
+    { key: 'W_G', label: 'Tổng lượng nước thải tạo ra (m³)' }
+  ],
+  'DigWaste': [
+    { key: 'DigWaste', label: 'Số lượng sáng kiến kỹ thuật số cho chất thải' }
+  ],
+  'LandfillEff': [
+    { key: 'LandfillEff', label: 'Hiệu quả bãi chôn lấp (điểm)' }
+  ],
+  'GHGIs': [
+    { key: 'GHGs_Landfill', label: 'Khí thải nhà kính từ bãi chôn lấp (tấn CO2e)' },
+    { key: 'GHGs_WTE', label: 'Khí thải nhà kính từ chuyển đổi chất thải thành năng lượng (tấn CO2e)' },
+    { key: 'GHGs_Recycling', label: 'Khí thải nhà kính từ tái chế (tấn CO2e)' },
+    { key: 'GHGs_Composting', label: 'Khí thải nhà kính từ ủ phân (tấn CO2e)' }
+  ]
+};
+// Ánh xạ unit_code sang đơn vị hiển thị (thêm ngay sau object formulas trong app.js)
+const unitDisplayMap = {
+  'percent': '%',
+  'm2_per_person': 'm²/người',
+  'point_1_5': 'điểm (1-5)',
+  'point_0_5': 'điểm (0-5)',
+  'point_0_100': 'điểm (0-100)',
+  'trips_per_1000': 'chuyến/1000 người',
+  'stations_per_km2': 'trạm/km²',
+  'kWh_per_m3': 'kWh/m³',
+  'tCO2e_per_day': 'tCO₂e/ngày',
+  'unknown': ''
+};
+// ==== FETCH UNITS FROM DB ====
+async function getIndicatorUnits() {
+  try {
+    const result = await pool.query('SELECT code, unit FROM Indicators WHERE unit IS NOT NULL');
+    const units = {};
+    result.rows.forEach(row => {
+      units[row.code] = row.unit;
+    });
+    console.log('✅ Loaded units from Neon:', Object.keys(units).length);
+    return units;
+  } catch (err) {
+    console.error('❌ Error loading units:', err);
+    return {};  // Fallback empty
+  }
+}
+
+    // Cache units (gọi 1 lần khi start)
+    let indicatorUnits = {};
+    (async () => {
+      indicatorUnits = await getIndicatorUnits();
+    })();
+
+    // Refresh nếu cần (ví dụ: sau insert mới)
+    app.post('/refresh-units', authenticateToken, checkRole('admin'), async (req, res) => {
+      indicatorUnits = await getIndicatorUnits();
+      res.json({ success: 'Refreshed units' });
+    });
+
+// Middleware xác thực token
+function authenticateToken(req, res, next) {
+  const token = req.cookies.token;
+  if (!token) return res.redirect('/?error=Vui lòng đăng nhập');
+  try {
+    const user = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = user;
+    next();
+  } catch (err) {
+    console.error('Lỗi xác thực token:', err);
+    res.clearCookie('token');
+    res.redirect('/?error=Token không hợp lệ');
+  }
+}
+
+// Middleware kiểm tra vai trò
+function checkRole(role) {
+  return (req, res, next) => {
+    if (req.user && req.user.role === role) {
+      next();
+    } else {
+      res.redirect('/?error=Không có quyền truy cập');
+    }
+  };
+}
+// Lấy GeoJSON
+async function getGeoJSON(city = 'TP. Hồ Chí Minh') {
+  try {
+    const result = await pool.query(`
+      SELECT $1 AS city, 
+             ST_AsGeoJSON(ST_SetSRID(ST_MakePoint(106.7009, 10.7769), 4326)) AS geojson
+    `, [city]);
+    return {
+      type: 'FeatureCollection',
+      features: result.rows.map((row) => ({
+        type: 'Feature',
+        geometry: JSON.parse(row.geojson),
+        properties: { city: row.city },
+      })),
+    };
+  } catch (err) {
+    console.error('Lỗi lấy GeoJSON:', err);
+    return null;
+  }
+}
+
+// Hàm parseRecipe để phân tích recipe_description
+function parseRecipe(recipe) {
+  if (!recipe) return [];
+  try {
+    return recipe.split(',').map(param => param.trim());
+  } catch (err) {
+    console.error('Lỗi parseRecipe:', err.message);
+    return [];
+  }
+}
+
+// Hàm evaluateFormula sử dụng mathjs
+function evaluateFormula(formula, value, additionalParams = {}) {
+  try {
+    const numValue = parseFloat(value);
+    if (isNaN(numValue)) {
+      console.warn(`Giá trị không hợp lệ: ${value}`);
+      return 0;
+    }
+
+    const qualitativeFormulas = [
+      'Qualitative/score by policy',
+      'Scale 1-5',
+      'Data availability & integration',
+      'Existence and quality of plan',
+      'Composite',
+      'Count density',
+      'Number of days AQI > threshold',
+      'Digitalization level',
+      'Number/quality of initiatives',
+      'Operational efficiency',
+      'GHG reduction measures',
+      'Level of service'
+    ];
+
+    if (qualitativeFormulas.includes(formula)) {
+      return numValue;
+    }
+
+    if (formula.includes('value *')) {
+      const multiplier = parseFloat(formula.split('value *')[1].trim());
+      if (isNaN(multiplier)) throw new Error('Hệ số nhân không hợp lệ');
+      return numValue * multiplier;
+    } else if (formula.includes('100 - value')) {
+      return 100 - numValue;
+    } else if (formula.includes('avg(')) {
+      const params = formula.match(/avg\(([^)]+)\)/)[1].split(',').map(p => p.trim());
+      const values = params.map(param => parseFloat(additionalParams[param] || numValue));
+      if (values.some(v => isNaN(v))) throw new Error('Tham số không hợp lệ cho hàm avg');
+      return values.reduce((sum, val) => sum + val, 0) / values.length;
+    } else {
+      let evalFormula = formula;
+      for (const [key, val] of Object.entries(additionalParams)) {
+        if (!/^\d+(\.\d*)?$/.test(val)) throw new Error(`Giá trị không hợp lệ cho tham số ${key}`);
+        evalFormula = evalFormula.replace(new RegExp(`\\b${key}\\b`, 'g'), val);
+      }
+      evalFormula = evalFormula.replace('value', numValue.toString());
+      const result = math.evaluate(evalFormula);
+      if (typeof result !== 'number' || isNaN(result)) throw new Error('Kết quả công thức không hợp lệ');
+      return result;
+    }
+  } catch (err) {
+    console.error(`Lỗi xử lý công thức "${formula}": ${err.message}`);
+    return parseFloat(value) || 0;
+  }
+}
+
+// Hàm parseRange để phân tích tiêu chí min/max
+function parseRange(criteria) {
+  if (!criteria) return { min_value: null, max_value: null };
+  const match = criteria.match(/\[(\d+),(\d+)\]/);
+  if (match) {
+    return {
+      min_value: parseFloat(match[1]),
+      max_value: parseFloat(match[2])
+    };
+  }
+  return { min_value: null, max_value: null };
+}
+
+// Tuyến đường GET /
+app.get('/', async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'index.ejs');
+    await fs.access(viewPath);
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+    const cacheKey = `data:${city}:${year}`;
+    
+    const data = await getCachedOrQuery(cacheKey, `
+      SELECT 
+        city AS district,
+        ROUND(AVG(score_awarded) / 1000 * 100, 1) || '%' AS khi_hau,
+        ROUND(AVG(score_awarded), 0) || '/1000' AS diem,
+        CASE 
+          WHEN AVG(score_awarded) >= 800 THEN 'Level 5'
+          WHEN AVG(score_awarded) >= 600 THEN 'Level 4'
+          WHEN AVG(score_awarded) >= 400 THEN 'Level 3'
+          WHEN AVG(score_awarded) >= 200 THEN 'Level 2'
+          ELSE 'Level 1'
+        END AS level
+      FROM Assessments_Template
+      WHERE city = '${city}' AND year = ${year}
+      GROUP BY city
+    `);
+    
+    const sampleData = data.length > 0 ? data : [
+      { district: 'TP. Hồ Chí Minh', khi_hau: '87.5%', diem: '875/1000', level: 'Level 5' }
+    ];
+    
+    res.render('index', {
+      data: sampleData,
+      error: req.query.error || null,
+      success: req.query.success || null,
+      selectedYear: year,
+      years: [2023, 2024, 2025]
+    });
+  } catch (err) {
+    console.error('❌ Lỗi trong route gốc:', err.message);
+    res.status(500).render('error', {
+      error: 'Không tìm thấy trang chính hoặc lỗi khi tải dữ liệu',
+      success: null,
+    });
+  }
+});
+
+// Tuyến đường GET /login
+app.get('/login', async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'login.ejs');
+    await fs.access(viewPath);
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.render('login', {
+      error: req.query.error || null,
+      success: req.query.success || null,
+    });
+  } catch (err) {
+    console.error('❌ Tệp login.ejs không tồn tại:', err.message);
+    res.status(500).render('error', {
+      error: 'Không tìm thấy trang đăng nhập',
+      success: null,
+    });
+  }
+});
+
+// Tuyến đường GET /register
+app.get('/register', async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'register.ejs');
+    await fs.access(viewPath);
+    res.render('register', {
+      error: req.query.error || null,
+      success: req.query.success || null,
+    });
+  } catch (err) {
+    console.error('❌ Tệp register.ejs không tồn tại:', err.message);
+    res.status(500).render('error', {
+      error: 'Không tìm thấy trang đăng ký',
+      success: null,
+    });
+  }
+});
+
+// Tuyến đường GET /index
+app.get('/index', authenticateToken, (req, res) => {
+  res.redirect('/dashboard');
+});
+
+// Tuyến đường POST /register
+app.post('/register', [
+  body('username').trim().notEmpty().withMessage('Tên người dùng không được để trống'),
+  body('password').notEmpty().withMessage('Mật khẩu không được để trống'),
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.redirect(`/register?error=${encodeURIComponent(errors.array()[0].msg)}`);
+  }
+
+  const { username, password } = req.body;
+  try {
+    const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+    if (result.rows.length > 0) {
+      return res.redirect('/register?error=Tên người dùng đã tồn tại');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await pool.query('INSERT INTO users (username, password, role) VALUES ($1, $2, $3)', [username, hashedPassword, 'user']);
+    res.redirect('/?success=Đăng ký thành công, vui lòng đăng nhập');
+  } catch (err) {
+    console.error('Lỗi POST /register:', err);
+    res.redirect('/register?error=Lỗi khi đăng ký');
+  }
+});
+
+// Tuyến đường POST /login
+app.post(
+  '/login',
+  [
+    body('username').trim().notEmpty().withMessage('Tên người dùng không được để trống'),
+    body('password').notEmpty().withMessage('Mật khẩu không được để trống'),
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.redirect(`/?error=${encodeURIComponent(errors.array()[0].msg)}`);
+    }
+
+    const { username, password } = req.body;
+    try {
+      const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+      if (result.rows.length === 0) {
+        return res.redirect('/?error=Không tìm thấy người dùng');
+      }
+
+      const user = result.rows[0];
+      if (!bcrypt.compareSync(password, user.password)) {
+        return res.redirect('/?error=Mật khẩu không đúng');
+      }
+
+      const token = jwt.sign({ username: user.username, role: user.role }, process.env.JWT_SECRET, {
+        expiresIn: '24h',
+      });
+      res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production' });
+      res.redirect('/dashboard');
+    } catch (err) {
+      console.error('Lỗi POST /login:', err);
+      res.redirect('/?error=Đăng nhập thất bại');
+    }
+  }
+);
+
+// Tuyến đường GET /dashboard
+app.get('/dashboard', authenticateToken, async (req, res) => {
+  try {
+    const user = req.user;
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+
+    const domains = await getCachedOrQuery('domains', 'SELECT * FROM Domains ORDER BY domain_id');
+    const indicators = await getCachedOrQuery('indicators', 'SELECT * FROM Indicators ORDER BY domain_id, indicator_id');
+
+    const assessmentsRes = await pool.query(
+      `
+      SELECT a.*, d.name AS domain_name, i.name AS indicator_name
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      ORDER BY a.domain_id, a.indicator_id
+      `,
+      [city, year]
+    );
+    const assessments = assessmentsRes.rows;
+
+    const domainScores = {};
+    domains.forEach((domain) => {
+      const domainAssessments = assessments.filter((a) => a.domain_id === domain.domain_id);
+      domainScores[domain.domain_id] = domainAssessments.reduce((sum, a) => sum + (a.score_awarded || 0), 0);
+    });
+
+    const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
+    const totalMaxScore = domains.reduce((sum, d) => sum + (d.max_score || 0), 0);
+    const overallLevel = Math.min(5, Math.ceil((totalScore / totalMaxScore) * 5));
+
+    const geojson = await getGeoJSON(city);
+
+    const yearsRes = await pool.query(
+      'SELECT DISTINCT year FROM Assessments_Template WHERE city = $1 ORDER BY year DESC',
+      [city]
+    );
+    const years = yearsRes.rows.map(row => row.year);
+
+    res.render('dashboard', {
+      user,
+      domains,
+      indicators,
+      assessments,
+      domainScores,
+      totalScore,
+      overallLevel,
+      geojson,
+      years,
+      selectedYear: year,
+      error: req.query.error || null,
+      success: req.query.success || null,
+    });
+  } catch (err) {
+    console.error('Lỗi GET /dashboard:', err.message, err.stack);
+    res.render('dashboard', {
+      user: req.user,
+      domains: [],
+      indicators: [],
+      assessments: [],
+      domainScores: {},
+      totalScore: 0,
+      overallLevel: 1,
+      geojson: null,
+      years: [],
+      selectedYear: null,
+      error: 'Lỗi khi lấy dữ liệu dashboard',
+      success: null,
+    });
+  }
+});
+// === THÊM SAU app = express() ===
+app.use(cors({
+    origin: process.env.APP_URL || 'https://webgis-climate-smart-city-mmoh.vercel.app',
+    credentials: true,  // BẬT CREDENTIALS
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+// === CHO PHÉP PREFLIGHT ===
+app.options('*', cors());
+
+// === HÀM KHỞI TẠO RESUMABLE UPLOAD (CHỈ 1 LẦN) ===
+async function initResumableUpload(filename, mimetype = 'application/octet-stream') {
+  try {
+    const keyString = process.env.GMAIL_1_KEY;
+    const folderId = process.env.GMAIL_1_FOLDER;
+    if (!keyString || !folderId) {
+      throw new Error('Thiếu GMAIL_1_KEY hoặc GMAIL_1_FOLDER trong .env');
+    }
+
+    const key = JSON.parse(keyString);
+    const auth = new google.auth.GoogleAuth({
+      credentials: key,
+      scopes: ['https://www.googleapis.com/auth/drive'],
+    });
+
+    const client = await auth.getClient();
+    const accessToken = (await client.getAccessToken())?.token;
+    if (!accessToken) throw new Error('Không lấy được access token');
+
+    const metadata = { name: filename, mimeType: mimetype, parents: [folderId] };
+
+    const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(metadata),
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error(`Google API lỗi: ${response.status} - ${err}`);
+    }
+
+    const sessionUrl = response.headers.get('Location');
+    if (!sessionUrl) throw new Error('Không nhận được session URL');
+
+    return sessionUrl;
+  } catch (err) {
+    console.error('Lỗi initResumableUpload:', err.message);
+    throw err;
+  }
+}
+
+// === ROUTE: Khởi tạo session upload (CHỈ 1 LẦN) ===
+app.post('/api/init-drive-upload', authenticateToken, checkRole('admin'), async (req, res) => {
+  const { filename, mimetype } = req.body;
+
+  if (!filename?.trim()) {
+    return res.status(400).json({ error: 'Thiếu filename' });
+  }
+
+  try {
+    const sessionUrl = await initResumableUpload(filename.trim(), mimetype);
+    res.json({ sessionUrl });
+  } catch (err) {
+    console.error('Lỗi init upload:', err.message);
+    res.status(500).json({ error: 'Lỗi khởi tạo upload' });
+  }
+});
+
+// === ROUTE: Xem file (DB hoặc Google Drive) ===
+app.get('/api/file', async (req, res) => {
+  const { id, param } = req.query;
+  if (!id || !param) return res.status(400).send('Thiếu ID hoặc param');
+
+  try {
+    const result = await pool.query(
+      `SELECT file_data, file_name, file_type, drive_link 
+       FROM assessment_files 
+       WHERE assessment_id = $1 AND param_name = $2`,
+      [id, param]
+    );
+
+    if (result.rows.length === 0) return res.status(404).send('File không tồn tại');
+    const row = result.rows[0];
+
+    if (row.drive_link) {
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.redirect(307, row.drive_link);
+    }
+
+    if (!row.file_data) return res.status(404).send('File không tồn tại');
+
+    res.setHeader('Content-Type', row.file_type || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(row.file_name)}"`);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(Buffer.from(row.file_data));
+  } catch (err) {
+    console.error('Lỗi GET /api/file:', err);
+    res.status(500).send('Lỗi server');
+  }
+});
+
+// === POST /cndl – CHỈ LƯU DỮ LIỆU + URL FILE TỪ CLIENT ===
+app.post(
+  '/cndl',
+  authenticateToken,
+  checkRole('admin'),
+  // upload.any() → loại bỏ vì upload từ client
+  [
+    body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
+    body('*.params.*')
+      .optional()
+      .trim()
+      .customSanitizer(v => String(v).replace(/,/g, '.').replace(/[^\d.-]/g, ''))
+      .custom(v => v === '' || !isNaN(parseFloat(v)))
+      .withMessage('Tham số phải là số hợp lệ')
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.redirect(`/cndl?error=${encodeURIComponent(errors.array()[0].msg)}`);
+    }
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const year = parseInt(req.body.year) || new Date().getFullYear();
+      const city = req.body.city || 'TP. Hồ Chí Minh';
+      const assessor = req.user.username;
+      const ip = req.ip;
+      const userAgent = req.get('User-Agent');
+
+      const indicatorCodes = [
+        'ENI_RWE', 'SENIRE', 'EI_Save', 'EI_LR', 'SLI', 'GBpromo', 'VNGBI', 'R_CO2e',
+        'R_S_water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
+        'NMT', 'PT_c', 'PT1000', 'STL', 'SRRW', 'RoadCap', 'AQstation', 'AQdata', 'CleanAirPlan', 'AQI_TDE',
+        'WImanage', 'WI_loss', 'WI_rr', 'FloodRisk', 'Ewater', 'Ewwater', 'DigWater', 'R_USWA',
+        'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
+      ];
+
+      const toNumber = (v) => {
+        if (v === '' || v == null) return 0;
+        const num = parseFloat(String(v).replace(/,/g, '.').trim());
+        return isNaN(num) ? 0 : num;
+      };
+
+      const uploadedFiles = [];
+
+      // === XỬ LÝ NESTED BODY ===
+      const params = {};
+      for (const key of Object.keys(req.body)) {
+        const match = key.match(/^(.+?)\[params\]\[(.+?)\]$/);
+        const refMatch = key.match(/^(.+?)\[reference\]\[(.+?)\]$/);
+        if (match) {
+          const [, indicator, param] = match;
+          if (!params[indicator]) params[indicator] = { params: {}, reference: {} };
+          params[indicator].params[param] = req.body[key];
+        } else if (refMatch) {
+          const [, indicator, param] = refMatch;
+          if (!params[indicator]) params[indicator] = { params: {}, reference: {} };
+          let val = req.body[key];
+          if (!Array.isArray(val)) val = [val];
+          params[indicator].reference[param] = val.map(v => {
+            try { return JSON.parse(v); } catch { return null; }
+          }).filter(Boolean);
+        }
+      }
+
+      // === XỬ LÝ TỪNG CHỈ SỐ ===
+      for (const code of indicatorCodes) {
+        const data = params[code];
+        if (!data) continue;
+
+        const paramsNum = Object.fromEntries(
+          Object.entries(data.params || {}).map(([k, v]) => [k, toNumber(v)])
+        );
+
+        const indRes = await client.query(
+          'SELECT indicator_id, domain_id, unit_code FROM Indicators WHERE code = $1',
+          [code]
+        );
+        if (indRes.rows.length === 0) continue;
+        const { indicator_id, domain_id, unit_code } = indRes.rows[0];
+
+        let value = formulas[code] ? formulas[code](paramsNum) : 0;
+        if (!isFinite(value)) value = 0;
+        let finalValue = parseFloat(value.toFixed(2));
+        if (unit_code === 'percent') finalValue = Math.max(0, Math.min(100, finalValue));
+
+        const levels = await client.query(
+          `SELECT level, score_value, description, min_value, max_value 
+           FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level`,
+          [indicator_id]
+        );
+
+        let level = { level: 1, score_value: 0, description: 'Không xác định' };
+        for (const row of levels.rows) {
+          if ((row.min_value === null || finalValue >= row.min_value) &&
+              (row.max_value === null || finalValue < row.max_value)) {
+            level = { level: row.level, score_value: row.score_value || 0, description: row.description || '' };
+            break;
+          }
+        }
+
+        const old = await client.query(
+          'SELECT value, score_awarded, level, description, params FROM Assessments_Template WHERE city = $1 AND year = $2 AND indicator_code = $3',
+          [city, year, code]
+        );
+        const oldValues = old.rows[0] || null;
+
+        const valueStr = finalValue.toFixed(6);
+        const upsert = await client.query(
+          `INSERT INTO Assessments_Template 
+           (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_DATE, $10, $11, $12)
+           ON CONFLICT (city, year, indicator_code) DO UPDATE SET
+             value = EXCLUDED.value, unit_code = EXCLUDED.unit_code, score_awarded = EXCLUDED.score_awarded,
+             assessor = EXCLUDED.assessor, date = CURRENT_DATE, level = EXCLUDED.level,
+             description = EXCLUDED.description, params = EXCLUDED.params
+           RETURNING assessment_id`,
+          [
+            city, year, domain_id, indicator_id, code,
+            valueStr, unit_code, level.score_value, assessor,
+            level.level, level.description, JSON.stringify(paramsNum)
+          ]
+        );
+
+        const assessmentId = upsert.rows[0].assessment_id;
+
+        // === LƯU FILE REFERENCE TỪ CLIENT ===
+        for (const [paramName, files] of Object.entries(data.reference || {})) {
+          for (const fileInfo of files) {
+            const { name, type, url } = fileInfo;
+            if (!url) continue;
+
+            const safeName = `${year}_${city.replace(/[^a-zA-Z0-9]/g, '_')}_${code}_${paramName}_${name}`;
+
+            await client.query(
+              `INSERT INTO assessment_files
+               (assessment_id, param_name, file_name, file_type, drive_link, uploaded_at)
+               VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+               ON CONFLICT (assessment_id, param_name, file_name) DO UPDATE SET
+                 drive_link = EXCLUDED.drive_link, file_type = EXCLUDED.file_type, uploaded_at = CURRENT_TIMESTAMP`,
+              [assessmentId, paramName, safeName, type || 'application/octet-stream', url]
+            );
+
+            await client.query(
+              `UPDATE assessment_files SET file_data = NULL 
+               WHERE assessment_id = $1 AND param_name = $2 AND file_name = $3`,
+              [assessmentId, paramName, safeName]
+            );
+
+            uploadedFiles.push({ indicator: code, param: paramName, name, link: url });
+          }
+        }
+
+        // Xóa cột cũ
+        await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
+
+        // Ghi lịch sử
+        await client.query(
+          `INSERT INTO edit_history 
+           (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            'Assessments_Template', `${city}_${year}_${code}`,
+            oldValues ? JSON.stringify(oldValues) : null,
+            JSON.stringify({ value: valueStr, score_awarded: level.score_value, level: level.level, description: level.description, params: paramsNum }),
+            assessor, oldValues ? 'update' : 'insert', ip, userAgent
+          ]
+        );
+      }
+
+      await client.query('COMMIT');
+      const msg = uploadedFiles.length > 0
+        ? `Lưu thành công! Đã upload ${uploadedFiles.length} file.`
+        : 'Lưu thành công!';
+
+      res.redirect(`/dashboard?year=${year}&success=${encodeURIComponent(msg)}&files=${encodeURIComponent(JSON.stringify(uploadedFiles))}`);
+    } catch (err) {
+      await client.query('ROLLBACK');
+      console.error('Lỗi POST /cndl:', err);
+      res.redirect(`/cndl?error=${encodeURIComponent('Lỗi hệ thống: ' + err.message)}`);
+    } finally {
+      client.release();
+    }
+  }
+);
+// GET /cndl - Trang nhập liệu
+app.get('/cndl', authenticateToken, async (req, res) => {
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+
+    const [domainsRes, indicatorsRes, assessmentsRes] = await Promise.all([
+      pool.query('SELECT * FROM Domains ORDER BY domain_id'),
+      pool.query(`SELECT i.*, COALESCE(i.recipe_description, '') AS recipe_description FROM Indicators i ORDER BY domain_id, indicator_id`),
+      pool.query('SELECT indicator_code, value FROM Assessments_Template WHERE city = $1 AND year = $2', [city, year])
+    ]);
+
+    const domains = domainsRes.rows.map(d => ({
+      ...d,
+      icon: d.icon || { 1: 'fas fa-bolt', 2: 'fas fa-leaf', 3: 'fas fa-car', 4: 'fas fa-tint', 5: 'fas fa-trash' }[d.domain_id] || 'fas fa-cog'
+    }));
+
+    const indicators = indicatorsRes.rows.map(ind => ({
+      ...ind,
+      variables: parseRecipe(ind.recipe_description),
+      existing_value: assessmentsRes.rows.find(a => a.indicator_code === ind.code)?.value || null
+    }));
+
+    res.render('cndl', {
+      user: req.user,
+      city, year, domains, indicators,
+      error: req.query.error || null,
+      success: req.query.success || null
+    });
+  } catch (err) {
+    console.error('Lỗi GET /cndl:', err);
+    res.render('cndl', { user: req.user, city: 'TP. Hồ Chí Minh', domains: [], indicators: [], year: new Date().getFullYear(), error: 'Lỗi tải dữ liệu', success: null });
+  }
+});
+
+// Route POST /cndl/preview – ĐÃ SỬA (KHÔNG CÓ FORMULAS TRÙNG)
+app.post('/cndl/preview', authenticateToken, checkRole('admin'), async (req, res) => {
+  try {
+    const { indicatorCode, params } = req.body;
+
+    console.log('[PREVIEW] Request:', { indicatorCode, params });
+    console.log('[PREVIEW] Available formulas:', Object.keys(formulas).sort());
+
+    if (!indicatorCode || typeof indicatorCode !== 'string') {
+      return res.status(400).json({ success: false, message: 'Mã chỉ số bị thiếu' });
+    }
+
+    const formulaFn = formulas[indicatorCode];
+    if (typeof formulaFn !== 'function') {
+      console.error(`[ERROR] Không tìm thấy công thức cho: ${indicatorCode}`);
+      return res.status(400).json({
+        success: false,
+        message: 'Chỉ số không hợp lệ',
+        available: Object.keys(formulas).sort()
+      });
+    }
+
+    if (!params || typeof params !== 'object' || Object.keys(params).length === 0) {
+      return res.status(400).json({ success: false, message: 'Tham số không hợp lệ' });
+    }
+
+    let rawResult;
+    try {
+      if (formulaFn.constructor.name === 'AsyncFunction') {
+        rawResult = await formulaFn(params);
+      } else {
+        rawResult = formulaFn(params);
+      }
+    } catch (err) {
+      return res.status(400).json({ success: false, message: `Lỗi tính toán: ${err.message}` });
+    }
+
+    let value;
+    if (typeof rawResult === 'object' && rawResult !== null && 'value' in rawResult) {
+      value = parseFloat(rawResult.value);
+    } else if (typeof rawResult === 'number') {
+      value = rawResult;
+    } else {
+      return res.status(400).json({ success: false, message: 'Kết quả không hợp lệ' });
+    }
+
+    if (isNaN(value) || !isFinite(value)) {
+      return res.status(400).json({ success: false, message: 'Kết quả không hợp lệ (NaN)' });
+    }
+
+    let unit_code = 'unknown';
+    let displayUnit = '';
+    try {
+      const indRes = await pool.query('SELECT unit_code FROM Indicators WHERE code = $1', [indicatorCode]);
+      if (indRes.rows.length > 0) unit_code = indRes.rows[0].unit_code || 'unknown';
+      displayUnit = unitDisplayMap[unit_code] || '';
+    } catch (e) { /* ignore */ }
+
+    let finalValue = parseFloat(value.toFixed(2));
+    if (unit_code === 'percent') {
+      finalValue = Math.max(0, Math.min(100, finalValue));
+    }
+
+    let levelInfo = { level: 'N/A', score_value: 0, description: '' };
+    try {
+      const levels = await pool.query(
+        `SELECT level, score_value, description, min_value, max_value 
+         FROM scoringlevels WHERE indicator_code = $1 ORDER BY level ASC`,
+        [indicatorCode]
+      );
+      for (const row of levels.rows) {
+        const min = row.min_value;
+        const max = row.max_value;
+        if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
+          levelInfo = {
+            level: row.level,
+            score_value: row.score_value || 0,
+            description: row.description || ''
+          };
+          break;
+        }
+      }
+    } catch (e) { /* ignore */ }
+
+    res.json({
+      success: true,
+      value: finalValue,
+      unit: displayUnit,
+      level: levelInfo.level,
+      score: levelInfo.score_value,
+      description: levelInfo.description
+    });
+
+  } catch (err) {
+    console.error('Lỗi /cndl/preview:', err);
+    res.status(500).json({ success: false, message: 'Lỗi máy chủ' });
+  }
+});
+
+// GET /edit_cndl/:id - Chỉnh sửa 1 bản ghi
+app.get('/edit_cndl/:id', authenticateToken, checkRole('admin'), async (req, res) => {
+  try {
+    const assessmentId = req.params.id;
+    const result = await pool.query(
+      `SELECT a.*, i.name AS indicator_name, i.code AS indicator_code, i.unit_code, i.domain_id
+       FROM Assessments_Template a
+       JOIN Indicators i ON a.indicator_id = i.indicator_id
+       WHERE a.assessment_id = $1`,
+      [assessmentId]
+    );
+
+    if (!result.rows[0]) {
+      return res.redirect(`/qldl?error=${encodeURIComponent('Không tìm thấy dữ liệu')}`);
+    }
+
+    const item = result.rows[0];
+    const filesRes = await pool.query(
+      'SELECT param_name AS param, file_name, file_type FROM assessment_files WHERE assessment_id = $1',
+      [assessmentId]
+    );
+    item.files = filesRes.rows;
+
+    res.render('edit_cndl', {
+      user: req.user,
+      table: 'Assessments_Template',
+      item,
+      fields: ['city', 'year', 'indicator_code', 'value', 'unit_code', 'score_awarded', 'assessor', 'level', 'description'],
+      paramFields: paramFields[item.indicator_code] || [],
+      error: req.query.error || null,
+      success: req.query.success || null
+    });
+  } catch (err) {
+    console.error('Lỗi GET /edit_cndl:', err);
+    res.redirect(`/qldl?error=${encodeURIComponent('Lỗi tải dữ liệu')}`);
+  }
+});
+
+// POST /edit_cndl/:id - Cập nhật 1 bản ghi
+app.post(
+  '/edit_cndl/:id',
+  authenticateToken,
+  checkRole('admin'),
+  upload.any(),
+  [
+    body('value')
+      .optional()
+      .trim()
+      .customSanitizer(v => String(v).replace(/,/g, '.').replace(/[^\d.-]/g, ''))
+      .custom(v => v === '' || (!isNaN(parseFloat(v)) && isFinite(parseFloat(v))))
+      .withMessage('Giá trị phải là số hợp lệ'),
+    body('params.*')
+      .optional()
+      .trim()
+      .customSanitizer(v => String(v).replace(/,/g, '.').replace(/[^\d.-]/g, ''))
+      .custom(v => v === '' || (!isNaN(parseFloat(v)) && isFinite(parseFloat(v))))
+      .withMessage('Tham số phải là số hợp lệ')
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.redirect(`/edit_cndl/${req.params.id}?error=${encodeURIComponent(errors.array()[0].msg)}`);
+    }
+
+    try {
+      const assessmentId = req.params.id;
+      const { value, params: rawParams } = req.body;
+      const assessor = req.user.username;
+      const ip = req.ip;
+      const userAgent = req.get('User-Agent');
+
+      const assessmentRes = await pool.query(
+        `SELECT a.*, i.code AS indicator_code, i.indicator_id, i.domain_id, i.unit_code
+         FROM Assessments_Template a
+         JOIN Indicators i ON a.indicator_id = i.indicator_id
+         WHERE a.assessment_id = $1`,
+        [assessmentId]
+      );
+
+      if (!assessmentRes.rows[0]) {
+        return res.redirect(`/qldl?error=${encodeURIComponent('Không tìm thấy dữ liệu')}`);
+      }
+
+      const { indicator_id, domain_id, unit_code, indicator_code, city, year } = assessmentRes.rows[0];
+
+      const params = rawParams ? Object.fromEntries(
+        Object.entries(rawParams).map(([k, v]) => [k, parseFloat(v) || 0])
+      ) : {};
+
+      let newValue = value ? parseFloat(value) : null;
+      if ((!newValue || newValue === 0) && Object.keys(params).length > 0 && formulas[indicator_code]) {
+        try {
+          newValue = formulas[indicator_code](params);
+        } catch (err) {
+          console.error(`Lỗi công thức ${indicator_code}:`, err);
+          newValue = 0;
+        }
+      }
+      newValue = isFinite(newValue) ? newValue : 0;
+      if (unit_code === 'percent') newValue = Math.max(0, Math.min(100, newValue));
+
+      const levelsRes = await pool.query(
+        'SELECT level, score_value, description, evaluation_criteria FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level',
+        [indicator_id]
+      );
+
+      let selectedLevel = { level: 1, score_value: 0, description: 'Không xác định' };
+      for (const lvl of levelsRes.rows) {
+        const { min_value, max_value } = parseRange(lvl.evaluation_criteria);
+        if ((min_value == null || newValue >= min_value) && (max_value == null || newValue <= max_value)) {
+          selectedLevel = { level: lvl.level, score_value: lvl.score_value, description: lvl.description };
+          break;
+        }
+      }
+
+      const oldRes = await pool.query('SELECT value, score_awarded, level, description, params FROM Assessments_Template WHERE assessment_id = $1', [assessmentId]);
+      const oldValues = oldRes.rows[0];
+
+      const valueStr = newValue.toFixed(6);
+      await pool.query(
+        `UPDATE Assessments_Template SET
+           value = $1, score_awarded = $2, assessor = $3, date = CURRENT_DATE,
+           level = $4, description = $5, params = $6, reference_file = NULL
+         WHERE assessment_id = $7`,
+        [valueStr, selectedLevel.score_value, assessor, selectedLevel.level, selectedLevel.description, JSON.stringify(params), assessmentId]
+      );
+
+      // Xử lý file
+      const files = req.files?.filter(f => f.fieldname.startsWith(`${indicator_code}[reference]`)) || [];
+      for (const file of files) {
+        const match = file.fieldname.match(/\[reference\]\[(.+?)\]$/);
+        if (!match || file.size > 5 * 1024 * 1024) continue;
+        const paramName = match[1];
+        await pool.query(
+          `INSERT INTO assessment_files (assessment_id, param_name, file_data, file_name, file_type)
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (assessment_id, param_name) DO UPDATE SET
+             file_data = EXCLUDED.file_data, file_name = EXCLUDED.file_name, file_type = EXCLUDED.file_type, uploaded_at = CURRENT_TIMESTAMP`,
+          [assessmentId, paramName, file.buffer, file.originalname, file.mimetype]
+        );
+      }
+
+      // Ghi lịch sử
+      await pool.query(
+        `INSERT INTO edit_history (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          'Assessments_Template', assessmentId,
+          JSON.stringify(oldValues),
+          JSON.stringify({ value: valueStr, score_awarded: selectedLevel.score_value, level: selectedLevel.level, description: selectedLevel.description, params }),
+          assessor, 'update', ip, userAgent
+        ]
+      );
+
+      res.redirect(`/qldl?success=${encodeURIComponent('Cập nhật thành công')}`);
+    } catch (err) {
+      console.error('Lỗi POST /edit_cndl:', err);
+      res.redirect(`/edit_cndl/${req.params.id}?error=${encodeURIComponent('Lỗi cập nhật')}`);
+    }
+  }
+);
+
+// Tuyến đường GET /total-score (ĐÃ SỬA ĐỦ)
+app.get('/total-score', authenticateToken, async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'total-score.ejs');
+
+    // Kiểm tra file tồn tại với xử lý lỗi tốt hơn
+    try {
+      await fs.access(viewPath, fs.constants.R_OK);
+    } catch (fileErr) {
+      throw new Error('File view không tồn tại hoặc không có quyền truy cập');
+    }
+
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+    const cacheKey = `total-score:${city}:${year}`;
+
+    // Sử dụng parameterized query để tránh SQL Injection
+    const dataQuery = `
+      SELECT 
+        city AS district,
+        ROUND(AVG(score_awarded) / 1000 * 100, 1) || '%' AS khi_hau,
+        ROUND(AVG(score_awarded), 0) || '/1000' AS diem,
+        CASE 
+          WHEN AVG(score_awarded) >= 800 THEN 'Level 5'
+          WHEN AVG(score_awarded) >= 600 THEN 'Level 4'
+          WHEN AVG(score_awarded) >= 400 THEN 'Level 3'
+          WHEN AVG(score_awarded) >= 200 THEN 'Level 2'
+          ELSE 'Level 1'
+        END AS level
+      FROM Assessments_Template
+      WHERE city = $1 AND year = $2
+      GROUP BY city
+    `;
+
+    let data = await getCachedOrQuery(cacheKey, dataQuery, [city, year]) || [];
+
+    // Lấy số ngày cập nhật
+    const updateDaysQuery = `
+      SELECT COUNT(DISTINCT date) AS update_days
+      FROM Assessments_Template
+      WHERE city = $1 AND year = $2
+    `;
+    const updateDaysResult = await pool.query(updateDaysQuery, [city, year]);
+    const updateDays = updateDaysResult.rows[0]?.update_days || 0;
+
+    // Dữ liệu mẫu nếu không có dữ liệu từ DB
+    const sampleData = data.length > 0 ? data : [
+      { district: 'TP. Hồ Chí Minh', khi_hau: '87.5%', diem: '875/1000', level: 'Level 5' }
+    ];
+
+    // Thêm thời gian cập nhật (đồng bộ với múi giờ +07)
+    const updatedAt = new Date().toLocaleString('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour12: false
+    });
+    sampleData.forEach(item => item.updated_at = updatedAt);
+
+    // Dữ liệu geojson giả lập (thay bằng API thực tế sau)
+    const geojson = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'TP. Hồ Chí Minh' },
+          geometry: { type: 'Point', coordinates: [106.7009, 10.7769] }
+        }
+      ]
+    };
+
+    res.render('total-score', {
+      data: sampleData,
+      geojson: geojson, // Thêm geojson để tránh lỗi render
+      user: req.user,
+      error: req.query.error || null,
+      success: req.query.success || null,
+      selectedYear: year,
+      years: [2023, 2024, 2025],
+      updateDays
+    });
+  } catch (err) {
+    console.error('❌ Lỗi trong route /total-score:', err.stack); // Ghi stack trace để debug
+    res.status(500).render('error', {
+      error: 'Không tìm thấy trang tổng điểm hoặc lỗi khi tải dữ liệu',
+      success: null,
+    });
+  }
+});
+
+// DÙNG RAM THAY REDIS – NHANH, NHẸ, KHÔNG LỖI
+const cache = new Map();
+
+async function getCachedOrQuery(cacheKey, query, params = []) {
+  try {
+    // Kiểm tra cache trong RAM
+    if (cache.has(cacheKey)) {
+      console.log(`CACHE HIT: ${cacheKey}`);
+      return cache.get(cacheKey);
+    }
+
+    // Nếu không có → query DB
+    const result = await pool.query(query, params);
+    const data = result.rows;
+
+    // Lưu vào cache 1 giờ
+    cache.set(cacheKey, data);
+    setTimeout(() => cache.delete(cacheKey), 3600 * 1000);
+
+    console.log(`CACHE MISS → DB: ${cacheKey}`);
+    return data;
+  } catch (err) {
+    console.error('Lỗi cache hoặc query:', err.message);
+    // Nếu lỗi → vẫn cố query DB
+    try {
+      const result = await pool.query(query, params);
+      return result.rows;
+    } catch (dbErr) {
+      console.error('Lỗi DB:', dbErr.message);
+      return [];
+    }
+  }
+}
+// Tuyến đường GET /forgot-password
+app.get('/forgot-password', async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'forgot-password.ejs');
+    await fs.access(viewPath);
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.render('forgot-password', {
+      error: req.query.error || null,
+      success: req.query.success || null
+    });
+  } catch (err) {
+    console.error('❌ Tệp forgot-password.ejs không tồn tại:', err.message);
+    res.status(500).render('error', {
+      error: 'Không tìm thấy trang quên mật khẩu',
+      success: null
+    });
+  }
+});
+
+// Tuyến đường POST /forgot-password
+app.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    const result = await pool.query('SELECT * FROM Users WHERE email = $1', [email]);
+    if (result.rows.length === 0) {
+      return res.redirect('/forgot-password?error=Email không tồn tại');
+    }
+    // TODO: Thêm logic gửi email đặt lại mật khẩu (dùng nodemailer)
+    res.redirect('/forgot-password?success=Yêu cầu đặt lại mật khẩu đã được gửi');
+  } catch (err) {
+    console.error('❌ Lỗi xử lý yêu cầu quên mật khẩu:', err.message);
+    res.redirect('/forgot-password?error=Có lỗi xảy ra, vui lòng thử lại');
+  }
+});
+
+// Tuyến đường GET /reset-password
+app.get('/reset-password', async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'reset-password.ejs');
+    await fs.access(viewPath);
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    
+    const { token } = req.query;
+    if (!token) {
+      return res.redirect('/forgot-password?error=Token không hợp lệ');
+    }
+
+    try {
+      jwt.verify(token, process.env.JWT_SECRET);
+      res.render('reset-password', {
+        error: null,
+        success: null,
+        token
+      });
+    } catch (err) {
+      return res.redirect('/forgot-password?error=Token không hợp lệ hoặc đã hết hạn');
+    }
+  } catch (err) {
+    console.error('❌ Tệp reset-password.ejs không tồn tại:', err.message);
+    res.status(500).render('error', {
+      error: 'Không tìm thấy trang đặt lại mật khẩu',
+      success: null
+    });
+  }
+});
+
+// Tuyến đường POST /reset-password
+app.post('/reset-password', async (req, res) => {
+  try {
+    const { token, password, 'confirm-password': confirmPassword } = req.body;
+    
+    if (!token) {
+      return res.redirect('/forgot-password?error=Token không hợp lệ');
+    }
+    
+    if (password !== confirmPassword) {
+      return resoser
+      res.redirect(`/reset-password?token=${token}&error=Mật khẩu xác nhận không khớp`);
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+      return res.redirect('/forgot-password?error=Token không hợp lệ hoặc đã hết hạn');
+    }
+
+    const { email } = decoded;
+    const result = await pool.query('SELECT * FROM Users WHERE email = $1', [email]);
+    if (result.rows.length === 0) {
+      return res.redirect('/forgot-password?error=Email không tồn tại');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await pool.query('UPDATE Users SET password = $1 WHERE email = $2', [hashedPassword, email]);
+
+    res.redirect('/login?success=Mật khẩu đã được đặt lại thành công');
+  } catch (err) {
+    console.error('❌ Lỗi xử lý đặt lại mật khẩu:', err.message);
+    res.redirect(`/reset-password?token=${req.body.token || ''}&error=Có lỗi xảy ra, vui lòng thử lại`);
+  }
+});
+
+// ==================== GET /qldl ====================
+app.get('/qldl', authenticateToken, checkRole('admin'), async (req, res) => {
+  let client;
+  try {
+    const user = req.user;
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    // 1. Lấy assessments
+    const assessmentsRes = await client.query(
+      `
+      SELECT 
+        a.*, 
+        d.name AS domain_name, 
+        i.name AS indicator_name,
+        COALESCE(a.date::text, '') AS date_str
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      ORDER BY a.year DESC, a.domain_id, a.indicator_id
+      `,
+      [city, year]
+    );
+
+    // 2. Lấy danh sách năm
+    const yearsRes = await client.query(
+      'SELECT DISTINCT year FROM Assessments_Template WHERE city = $1 ORDER BY year DESC',
+      [city]
+    );
+    const years = yearsRes.rows.map(r => r.year);
+
+    // 3. Lấy file (1 query)
+    const ids = assessmentsRes.rows.map(r => r.assessment_id);
+    const fileMap = {};
+    if (ids.length > 0) {
+      const fileRes = await client.query(
+        `SELECT assessment_id, param_name AS param, file_name 
+         FROM assessment_files 
+         WHERE assessment_id = ANY($1::int[])`,
+        [ids]
+      );
+      fileRes.rows.forEach(f => {
+        if (!fileMap[f.assessment_id]) fileMap[f.assessment_id] = [];
+        fileMap[f.assessment_id].push({ param: f.param, file_name: f.file_name });
+      });
+    }
+
+    // 4. Gắn file + chuẩn hóa date
+    const assessments = assessmentsRes.rows.map(row => {
+      const date = row.date_str ? new Date(row.date_str) : null;
+      return {
+        ...row,
+        files: fileMap[row.assessment_id] || [],
+        date_obj: date,
+        date_iso: date ? date.toISOString().split('T')[0] : '',
+        month: date ? date.getMonth() + 1 : '',
+        year_display: date ? date.getFullYear() : ''
+      };
+    });
+
+    await client.query('COMMIT');
+
+    res.render('qldl', {
+      user,
+      assessments,
+      years,
+      selectedYear: year,
+      error: req.query.error || null,
+      success: req.query.success || null,
+    });
+  } catch (err) {
+    if (client) await client.query('ROLLBACK').catch(() => {});
+    console.error('Lỗi GET /qldl:', err.message, err.stack);
+    res.render('qldl', {
+      user: req.user || { username: 'Unknown', role: 'admin' },
+      assessments: [],
+      years: [],
+      selectedYear: null,
+      error: 'Lỗi hệ thống: ' + err.message,
+      success: null,
+    });
+  } finally {
+    if (client) client.release();
+  }
+});
+
+// ==================== POST /qldl/delete/:id ====================
+app.post('/qldl/delete/:id', authenticateToken, checkRole('admin'), async (req, res) => {
+  let client;
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.redirect('/qldl?error=ID không hợp lệ');
+
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    const oldRes = await client.query(
+      `SELECT a.*, i.code FROM Assessments_Template a
+       JOIN Indicators i ON a.indicator_id = i.indicator_id
+       WHERE a.assessment_id = $1`, [id]
+    );
+
+    if (oldRes.rows.length === 0) {
+      await client.query('COMMIT');
+      return res.redirect('/qldl?error=Không tìm thấy');
+    }
+
+    const old = oldRes.rows[0];
+    await client.query(
+      `INSERT INTO edit_history (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      ['Assessments_Template', id, JSON.stringify(old), '{}', req.user.username, 'delete', req.ip, req.get('User-Agent')]
+    );
+
+    await client.query('DELETE FROM assessment_files WHERE assessment_id = $1', [id]);
+    await client.query('DELETE FROM Assessments_Template WHERE assessment_id = $1', [id]);
+
+    await client.query('COMMIT');
+    res.redirect('/qldl?success=Xóa thành công');
+  } catch (err) {
+    if (client) await client.query('ROLLBACK').catch(() => {});
+    console.error('Lỗi DELETE:', err);
+    res.redirect('/qldl?error=Lỗi xóa');
+  } finally {
+    if (client) client.release();
+  }
+});
+
+// Tuyến đường GET /doimatkhau
+app.get('/doimatkhau', authenticateToken, async (req, res) => {
+  try {
+    const viewPath = path.join(__dirname, 'views', 'doimatkhau.ejs');
+    const errorViewPath = path.join(__dirname, 'views', 'error.ejs');
+    
+    try {
+      await fs.access(viewPath);
+    } catch (err) {
+      console.error(`❌ Tệp doimatkhau.ejs không tồn tại tại: ${viewPath}`);
+      try {
+        await fs.access(errorViewPath);
+        return res.status(500).render('error', {
+          user: req.user,
+          error: 'Không tìm thấy giao diện đổi mật khẩu',
+          success: null
+        });
+      } catch (err) {
+        console.error(`❌ Tệp error.ejs không tồn tại tại: ${errorViewPath}`);
+        return res.status(500).json({
+          error: 'Không tìm thấy giao diện đổi mật khẩu hoặc trang lỗi',
+          success: null
+        });
+      }
+    }
+    
+    console.log(`✅ Truy cập /doimatkhau, user: ${req.user.username}`);
+    res.render('doimatkhau', {
+      user: req.user,
+      error: req.query.error || null,
+      success: req.query.success || null
+    });
+  } catch (err) {
+    console.error('❌ Lỗi GET /doimatkhau:', err.message, err.stack);
+    try {
+      await fs.access(path.join(__dirname, 'views', 'error.ejs'));
+      res.status(500).render('error', {
+        user: req.user,
+        error: 'Lỗi server khi render trang đổi mật khẩu',
+        success: null
+      });
+    } catch (err) {
+      console.error(`❌ Tệp error.ejs không tồn tại tại: ${path.join(__dirname, 'views', 'error.ejs')}`);
+      res.status(500).json({
+        error: 'Lỗi server và không tìm thấy trang lỗi',
+        success: null
+      });
+    }
+  }
+});
+
+// Tuyến đường POST /doimatkhau
+app.post(
+  '/doimatkhau',
+  authenticateToken,
+  [
+    body('oldPassword').trim().notEmpty().withMessage('Mật khẩu cũ không được để trống'),
+    body('newPassword')
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
+      .withMessage('Mật khẩu mới phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt'),
+    body('confirmPassword')
+      .custom((value, { req }) => value === req.body.newPassword)
+      .withMessage('Mật khẩu xác nhận không khớp')
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      console.warn('⚠️ Lỗi validation /doimatkhau:', errors.array());
+      return res.redirect(`/doimatkhau?error=${encodeURIComponent(errors.array()[0].msg)}`);
+    }
+
+    const { oldPassword, newPassword } = req.body;
+    const username = req.user.username;
+
+    try {
+      const result = await pool.query('SELECT password FROM users WHERE username = $1', [username]);
+      if (result.rows.length === 0) {
+        console.warn(`⚠️ Không tìm thấy người dùng: ${username}`);
+        return res.redirect(`/doimatkhau?error=${encodeURIComponent('Không tìm thấy người dùng')}`);
+      }
+
+      const user = result.rows[0];
+      if (!bcrypt.compareSync(oldPassword, user.password)) {
+        console.warn(`⚠️ Mật khẩu cũ không đúng cho người dùng: ${username}`);
+        return res.redirect(`/doimatkhau?error=${encodeURIComponent('Mật khẩu cũ không đúng')}`);
+      }
+
+      const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+      await pool.query('UPDATE users SET password = $1 WHERE username = $2', [hashedNewPassword, username]);
+
+      await pool.query(
+        `INSERT INTO edit_history (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          'users',
+          username,
+          JSON.stringify({ password: '******' }),
+          JSON.stringify({ password: '******' }),
+          username,
+          'update',
+          req.ip,
+          req.get('User-Agent')
+        ]
+      );
+
+      console.log(`✅ Đổi mật khẩu thành công cho người dùng: ${username}`);
+      res.redirect(`/doimatkhau?success=${encodeURIComponent('Đổi mật khẩu thành công')}`);
+    } catch (err) {
+      console.error('❌ Lỗi POST /doimatkhau:', err.message, err.stack);
+      res.redirect(`/doimatkhau?error=${encodeURIComponent('Lỗi khi đổi mật khẩu')}`);
+    }
+  }
+);
+
+// Tuyến đường GET /xbtk
+app.get('/xbtk', authenticateToken, async (req, res) => {
+  res.render('xbtk', {
+    user: req.user,
+    error: req.query.error,
+    success: req.query.success,
+  });
+});
+
+// Tuyến đường GET /export/excel
+app.get('/export/excel', authenticateToken, async (req, res) => {
+  try {
+    const year = req.query.year || new Date().getFullYear();
+    const assessmentsRes = await pool.query(
+      `
+      SELECT a.*, d.name AS domain_name, i.name AS indicator_name
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      `,
+      ['TP. Hồ Chí Minh', year]
+    );
+    const data = assessmentsRes.rows;
+
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Dữ liệu Climate Smart City');
+    worksheet.columns = [
+      { header: 'ID', key: 'assessment_id', width: 10 },
+      { header: 'Năm', key: 'year', width: 10 },
+      { header: 'Lĩnh vực', key: 'domain_name', width: 30 },
+      { header: 'Chỉ số', key: 'indicator_name', width: 30 },
+      { header: 'Giá trị', key: 'value', width: 15 },
+      { header: 'Điểm', key: 'score_awarded', width: 10 },
+      { header: 'Ngày cập nhật', key: 'date', width: 15 },
+    ];
+    worksheet.addRows(data);
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="baocao.xlsx"');
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Lỗi xuất Excel:', err);
+    res.redirect('/dashboard?error=Lỗi khi xuất Excel');
+  }
+});
+// Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
+app.post('/upload/pdf-to-word', authenticateToken, checkRole('admin'), upload.single('pdfFile'), async (req, res) => {
+  try {
+    console.log('File received:', req.file);
+
+    if (!req.file) {
+      return res.redirect('/xbtk?error=Không có file được tải lên hoặc file không hợp lệ');
+    }
+
+    // Lưu vào DB (dùng buffer)
+    await pool.query(
+      `INSERT INTO file_uploads (filename, original_name, mimetype, size, uploaded_by, file_data)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [
+        req.file.filename || `file_${Date.now()}`,
+        req.file.originalname,
+        req.file.mimetype,
+        req.file.size,
+        req.user.username,
+        req.file.buffer
+      ]
+    );
+
+    res.redirect('/xbtk?success=Tải file lên thành công');
+  } catch (err) {
+    console.error('Lỗi POST /upload/pdf-to-word:', err.message);
+    const errorMsg = err.message.includes('table') ? 'Lỗi cơ sở dữ liệu'
+                   : err.message.includes('permission') ? 'Lỗi quyền'
+                   : 'Lỗi khi tải lên file';
+    res.redirect(`/xbtk?error=${encodeURIComponent(errorMsg)}`);
+  }
+});
+// Tuyến đường GET /export/pdf
+app.get('/export/pdf', authenticateToken, async (req, res) => {
+  try {
+    const year = req.query.year || new Date().getFullYear();
+    const assessmentsRes = await pool.query(
+      `
+      SELECT a.*, d.name AS domain_name, i.name AS indicator_name
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      `,
+      ['TP. Hồ Chí Minh', year]
+    );
+    const data = assessmentsRes.rows;
+
+    const doc = new PDFDocument({ margin: 50 });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="baocao.pdf"');
+
+    doc.pipe(res);
+    doc.fontSize(20).text('Báo cáo Climate Smart City - TP. Hồ Chí Minh', { align: 'center' });
+    doc.moveDown();
+    doc.fontSize(12).text(`Tạo ngày: ${new Date().toLocaleString('vi-VN')}`);
+    doc.moveDown();
+
+    data.forEach((row, index) => {
+      doc.fontSize(14).text(`Chỉ số: ${row.indicator_name}`, { underline: true });
+      doc.fontSize(12).text(`Lĩnh vực: ${row.domain_name}`);
+      doc.text(`Giá trị: ${row.value || 'N/A'}`);
+      doc.text(`Điểm: ${row.score_awarded || 'N/A'}`);
+      doc.text(`Ngày cập nhật: ${new Date(row.date).toLocaleDateString('vi-VN')}`);
+      if (index < data.length - 1) doc.moveDown(2);
+    });
+
+    doc.end();
+  } catch (err) {
+    console.error('Lỗi xuất PDF:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất PDF');
+  }
+});
+
+// Tuyến đường GET /lichsu
+app.get('/lichsu', authenticateToken, async (req, res) => {
+  try {
+    const user = req.user;
+    const historyRes = await pool.query(
+      `
+      SELECT id, table_name, record_id, old_values, new_values, changed_by, timestamp
+      FROM edit_history
+      ORDER BY timestamp DESC
+      LIMIT 100
+      `
+    );
+    res.render('lichsu', {
+      user,
+      history: historyRes.rows,
+      error: req.query.error || null,
+      success: req.query.success || null,
+    });
+  } catch (err) {
+    console.error('Lỗi GET /lichsu:', err);
+    res.render('lichsu', {
+      user: req.user,
+      history: [],
+      error: 'Lỗi khi lấy lịch sử',
+      success: null,
+    });
+  }
+});
+
+// Tuyến đường GET /hsnd
+app.get('/hsnd', authenticateToken, checkRole('admin'), async (req, res) => {
+  try {
+    const result = await pool.query('SELECT username, role FROM users');
+    const users = result.rows;
+    res.render('hsnd', {
+      user: req.user,
+      users: users,
+      error: req.query.error || null,
+      success: req.query.success || null,
+    });
+  } catch (err) {
+    console.error('❌ Lỗi GET /hsnd:', err.message);
+    res.render('hsnd', {
+      user: req.user,
+      users: [],
+      error: 'Lỗi khi lấy danh sách người dùng',
+      success: null,
+    });
+  }
+});
+
+// Tuyến đường POST /hsnd/update-role
+app.post(
+  '/hsnd/update-role',
+  authenticateToken,
+  checkRole('admin'),
+  [
+    body('selectedUser').trim().notEmpty().withMessage('Vui lòng chọn người dùng'),
+    body('newRole').isIn(['user', 'admin']).withMessage('Vai trò không hợp lệ'),
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.redirect(`/hsnd?error=${encodeURIComponent(errors.array()[0].msg)}`);
+    }
+    const { selectedUser, newRole } = req.body;
+    try {
+      const oldQuery = await pool.query('SELECT username, role FROM users WHERE username = $1', [selectedUser]);
+      if (oldQuery.rows.length === 0) {
+        return res.redirect(`/hsnd?error=${encodeURIComponent('Không tìm thấy người dùng')}`);
+      }
+      const oldValues = oldQuery.rows[0];
+      await pool.query('UPDATE users SET role = $1 WHERE username = $2', [newRole, selectedUser]);
+      await pool.query(
+        `INSERT INTO edit_history (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          'users',
+          selectedUser,
+          JSON.stringify(oldValues),
+          JSON.stringify({ username: selectedUser, role: newRole }),
+          req.user.username,
+          'update',
+          req.ip,
+          req.get('User-Agent'),
+        ]
+      );
+      res.redirect(`/hsnd?success=${encodeURIComponent('Cập nhật vai trò thành công')}`);
+    } catch (err) {
+      console.error('❌ Lỗi POST /hsnd/update-role:', err.message);
+      res.redirect(`/hsnd?error=${encodeURIComponent('Lỗi khi cập nhật vai trò')}`);
+    }
+  }
+);
+
+// Tuyến đường GET /about
+app.get('/about', (req, res) => {
+  res.render('about');
+});
+
+// Tuyến đường GET /contact
+app.get('/contact', (req, res) => {
+  try {
+    res.render('contact', { message: null });
+  } catch (error) {
+    console.error('Lỗi khi render contact.ejs:', error);
+    res.status(500).send('Lỗi máy chủ nội bộ. Vui lòng thử lại sau.');
+  }
+});
+
+// Tuyến đường POST /contact
+app.post('/contact', async (req, res) => {
+  try {
+    const { name, email, subject, message } = req.body;
+
+    if (!name || !email || !message) {
+      return res.render('contact', {
+        message: { type: 'error', text: 'Vui lòng điền đầy đủ thông tin bắt buộc!' }
+      });
+    }
+
+    res.render('contact', {
+      message: { type: 'success', text: 'Tin nhắn đã được gửi thành công!' }
+    });
+  } catch (error) {
+    console.error('Lỗi trong POST /contact:', error);
+    res.render('contact', {
+      message: { type: 'error', text: 'Lỗi khi gửi tin nhắn. Vui lòng thử lại!' }
+    });
+  }
+});
+
+// Tuyến đường POST /refresh-token
+app.post('/refresh-token', (req, res) => {
+  const token = req.cookies.token;
+  if (!token) return res.status(401).json({ error: 'Không có token' });
+  try {
+    const user = jwt.verify(token, process.env.JWT_SECRET, { ignoreExpiration: true });
+    const newToken = jwt.sign({ username: user.username, role: user.role }, process.env.JWT_SECRET, { expiresIn: '24h' });
+    res.cookie('token', newToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production' });
+    res.json({ success: 'Làm mới token thành công' });
+  } catch (err) {
+    console.error('❌ Lỗi làm mới token:', err.message);
+    res.clearCookie('token');
+    res.status(401).json({ error: 'Token không hợp lệ' });
+  }
+});
+
+// Tuyến đường GET /logout
+app.get('/logout', (req, res) => {
+  res.clearCookie('token');
+  res.redirect('/?success=Đăng xuất thành công');
+});
+
+// Khởi động server
+(async () => {
+  try {
+    if (process.env.INIT_DB === 'true') {
+      await initializeDatabase();
+      console.log('✅ Cơ sở dữ liệu đã được khởi tạo.');
+    } else {
+      console.log('⏩ Bỏ qua khởi tạo cơ sở dữ liệu.');
+    }
+    await ensureConstraints();
+  } catch (err) {
+    console.error('❌ Lỗi khởi động server:', err);
+    process.exit(1);
+  }
+})();
+
+// Xuất Express app cho Vercel
+module.exports = app;
+
+// Nếu chạy local thì dùng port 3000
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`✅ Local server running at http://localhost:${PORT}`);
+  });
+}

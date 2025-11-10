@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGIS Climate Smart City - TP. Hồ Chí Minh</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body {
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        
+        .main-container {
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease-in-out;
+        }
+        
+        .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(45deg, var(--primary-color), #0056b3);
+            color: white;
+            transform: translateX(5px) scale(1.02);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+        
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 30px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(45deg, var(--primary-color), #0056b3);
+            color: white;
+            border-radius: 15px;
+            padding: 60px 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 123, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.05"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.1;
+        }
+        
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .hero-section .lead {
+            font-size: 1.25rem;
+            margin-bottom: 40px;
+        }
+        
+        .btn-hero {
+            background: linear-gradient(45deg, #ffffff, #f8f9fa);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-hero:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .field-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 20px;
+            transition: transform 0.2s ease;
+            height: 100%;
+        }
+        
+        .field-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .field-header {
+            background: linear-gradient(45deg, var(--primary-color), #0056b3);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), #0056b3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+            font-size: 2rem;
+        }
+        
+        .level-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .level-1 { background: #f8f9fa; color: #6c757d; }
+        .level-2 { background: #fff3cd; color: #856404; }
+        .level-3 { background: #d1ecf1; color: #0c5460; }
+        .level-4 { background: #d4edda; color: #155724; }
+        .level-5 { background: #cce5ff; color: #004085; }
+        
+        .domain-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: -10px;
+        }
+        
+        .domain-row .col-md {
+            padding: 10px;
+            flex: 1 1 20%;
+            max-width: 20%;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .demo-badge {
+            background: linear-gradient(45deg, var(--success-color), #20c997);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* QR Code Section */
+        .qr-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            max-width: 240px;
+            margin: 20px auto;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .qr-section:hover {
+            transform: translateY(-5px);
+        }
+        .qr-section img {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            .hero-section {
+                padding: 40px 20px;
+            }
+            .main-content {
+                padding: 15px;
+                margin: 10px;
+            }
+            .domain-row .col-md {
+                flex: 1 1 50%;
+                max-width: 50%;
+            }
+            .qr-section {
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid main-container">
+        <div class="row">
+            <!-- Sidebar (giữ nguyên) -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="position-sticky pt-3 px-3">
+                    <div class="text-center mb-4">
+                        <h5 class="text-muted">Climate Smart City</h5>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/">
+                                <i class="fas fa-home"></i> Trang Chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/login">
+                                <i class="fas fa-sign-in-alt"></i> Đăng Nhập
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/register">
+                                <i class="fas fa-user-plus"></i> Đăng Ký
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/about">
+                                <i class="fas fa-info-circle"></i> Giới Thiệu
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/contact">
+                                <i class="fas fa-envelope"></i> Liên Hệ
+                            </a>
+                        </li>
+                    </ul>
+                    <hr>
+                    <div class="text-center">
+                        <p class="mb-2">Khách viếng thăm</p>
+                        <span class="badge bg-secondary">Guest</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content - TRANG CHỦ -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="main-content">
+                    <!-- HERO SECTION -->
+                    <div class="hero-section">
+                        <p class="lead mb-5">Hệ thống đánh giá và quản lý Thành phố Thông minh thích ứng Biến đổi Khí hậu<br><small class="opacity-75">TP. Hồ Chí Minh</small></p>
+                        <div class="mt-5">
+                            <small class="text-white-50">
+                                <i class="fas fa-users me-1"></i> Đã có 3 người dùng | 
+                                <i class="fas fa-chart-line me-1"></i> Cập nhật realtime
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- DEMO DATA - Điểm Tổng Hợp -->
+                    <div class="row mb-5">
+                        <div class="col-12">
+                            <div class="field-card">
+                                <div class="field-header d-flex justify-content-between align-items-center">
+                                    <h5><i class="fas fa-chart-line me-2"></i>Điểm Tổng Hợp (Demo)</h5>
+                                    <span class="demo-badge"><i class="fas fa-eye me-1"></i>Mẫu</span>
+                                </div>
+                                <div class="card-body text-center">
+                                    <h3 class="display-4 text-primary mb-3">100</h3>
+                                    <p class="lead mb-2">Điểm Tổng Hợp 5 Lĩnh Vực</p>
+                                    <p class="level-badge level-3 mb-4">Level 1</p>
+                                    
+                                    <div class="row text-center">
+                                        <div class="col-md-2"><i class="fas fa-bolt fa-2x text-primary"></i><br><small>Năng Lượng</small></div>
+                                        <div class="col-md-2"><i class="fas fa-city fa-2x text-info"></i><br><small>Quy Hoạch</small></div>
+                                        <div class="col-md-2"><i class="fas fa-bus fa-2x text-success"></i><br><small>Giao Thông</small></div>
+                                        <div class="col-md-3"><i class="fas fa-tint fa-2x text-warning"></i><br><small>Quản Lý Nước</small></div>
+                                        <div class="col-md-3"><i class="fas fa-recycle fa-2x text-danger"></i><br><small>Chất Thải</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5 DOMAIN CARDS -->
+                    <div class="row domain-row mb-5">
+                        <div class="col-md">
+                            <div class="field-card text-center">
+                                <div class="icon-circle mb-3"><i class="fas fa-bolt"></i></div>
+                                <h5 class="text-primary">Năng Lượng</h5>
+                                <h3 class="mb-2">100</h3>
+                                <p class="text-muted">/ 800 điểm</p>
+                                <span class="level-badge level-4">Level 1</span>
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="field-card text-center">
+                                <div class="icon-circle mb-3"><i class="fas fa-city"></i></div>
+                                <h5 class="text-primary">Quy Hoạch</h5>
+                                <h3 class="mb-2">0</h3>
+                                <p class="text-muted">/ 700 điểm</p>
+                                <span class="level-badge level-3">Level 1</span>
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="field-card text-center">
+                                <div class="icon-circle mb-3"><i class="fas fa-bus"></i></div>
+                                <h5 class="text-primary">Giao Thông</h5>
+                                <h3 class="mb-2">0</h3>
+                                <p class="text-muted">/ 1000 điểm</p>
+                                <span class="level-badge level-2">Level 1</span>
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="field-card text-center">
+                                <div class="icon-circle mb-3"><i class="fas fa-tint"></i></div>
+                                <h5 class="text-primary">Quản Lý Nước</h5>
+                                <h3 class="mb-2">0</h3>
+                                <p class="text-muted">/ 800 điểm</p>
+                                <span class="level-badge level-5">Level 1</span>
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="field-card text-center">
+                                <div class="icon-circle mb-3"><i class="fas fa-recycle"></i></div>
+                                <h5 class="text-primary">Chất Thải</h5>
+                                <h3 class="mb-2">0</h3>
+                                <p class="text-muted">/ 800 điểm</p>
+                                <span class="level-badge level-4">Level 1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTA SECTION + QR CODE -->
+                    <div class="text-center py-5 bg-light rounded-3">
+                        <h3 class="text-primary mb-4">
+                            <i class="fas fa-rocket me-2"></i>
+                            Bắt Đầu Ngay Hôm Nay!
+                        </h3>
+                        <p class="lead text-muted mb-4">Truy cập đầy đủ tính năng sau 30 giây đăng ký</p>
+                        <div class="d-grid gap-3 d-md-flex justify-content-md-center mb-4">
+                            <a href="/login" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-sign-in-alt me-2"></i>Đăng Nhập Ngay
+                            </a>
+                            <a href="/register" class="btn btn-outline-primary btn-lg px-5">
+                                <i class="fas fa-user-plus me-2"></i>Tạo Tài Khoản
+                            </a>
+                        </div>
+
+                        <!-- MÃ QR ĐƯỢC CHÈN TẠI ĐÂY -->
+                        <div class="qr-section">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-qrcode me-2"></i>Quét để truy cập nhanh
+                            </h6>
+                            <img 
+                                src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://webgis-climate-smart-city-av31.vercel.app/" 
+                                alt="QR Code truy cập WebGIS Climate Smart City"
+                                class="img-fluid"
+                            >
+                            <p class="mt-3 mb-0 text-muted small">
+                                <i class="fas fa-mobile-alt me-1"></i> Dùng điện thoại quét để vào ngay
+                            </p>
+                        </div>
+
+                        <div class="mt-4">
+                            <small class="text-muted">
+                                <i class="fas fa-lock me-1"></i>Miễn phí • <i class="fas fa-shield-alt me-1"></i>An toàn • <i class="fas fa-clock me-1"></i>Nhanh chóng
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.field-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+    </script>
+</body>
+</html>

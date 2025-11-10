@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Liên hệ với WebGIS Climate Smart City để gửi câu hỏi hoặc phản hồi về dự án thành phố thông minh bền vững.">
+    <title>Liên Hệ - WebGIS Climate Smart City</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-dark: #0056b3;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #2d2d2d;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.7;
+            animation: gradientShift 15s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        .main-container {
+            min-height: 100vh;
+            padding: 3rem 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            position: sticky;
+            top: 2rem;
+            animation: slideInLeft 0.6s ease-in-out;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-logo img {
+            max-width: 120px;
+            border-radius: 10px;
+        }
+
+        .nav-link {
+            color: var(--text-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            margin: 0.6rem 0;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+        }
+
+        .main-content, .contact-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            animation: fadeIn 0.6s ease-in-out;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .contact-header {
+            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px 15px 0 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+            outline: none;
+        }
+
+        .btn-primary, .btn-primary-custom {
+            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius 30px;
+            padding: 0.9rem 2.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s ease;
+        }
+
+        .btn-primary:hover, .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.5);
+            background: linear-gradient(45deg, var(--primary-dark), var(--primary-color));
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .contact-item {
+            display: grid;
+            grid-template-columns: 50px 1fr;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            margin-bottom: 1.2rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 123, 255, 0.1);
+        }
+
+        .contact-item:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.15);
+        }
+
+        .contact-item i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .contact-item a, .contact-item div {
+            font-size: 1rem;
+            color: #444;
+        }
+
+        .contact-item strong {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .text-primary {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .text-primary:hover {
+            text-decoration: underline;
+            transform: scale(1.05);
+        }
+
+        .alert {
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            animation: bounceIn 0.6s ease-in-out;
+            position: relative;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .alert.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1.h2 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .text-muted {
+            font-size: 1.1rem;
+            color: #6c757d;
+        }
+
+        .invalid-feedback, .valid-feedback {
+            font-size: 0.9rem;
+        }
+
+        .form-text {
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                margin-bottom: 2rem;
+                position: relative;
+                top: 0;
+            }
+
+            .main-content, .contact-card {
+                padding: 1.5rem;
+            }
+
+            h1.h2 {
+                font-size: 2.2rem;
+            }
+
+            .contact-header {
+                font-size: 1.3rem;
+            }
+
+            .contact-item {
+                grid-template-columns: 40px 1fr;
+            }
+
+            .contact-item i {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .contact-card {
+                padding: 1.5rem;
+            }
+
+            .btn-primary, .btn-primary-custom {
+                padding: 0.7rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .form-control, .form-select {
+                padding: 0.7rem 1rem;
+                font-size: 0.95rem;
+            }
+
+            h1.h2 {
+                font-size: 1.8rem;
+            }
+
+            .contact-item i {
+                font-size: 1.5rem;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid main-container">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-3 d-md-block sidebar">
+                <div class="position-sticky pt-3 px-3">
+                    <div class="sidebar-logo">
+                        <img src="/images/1_Gemini_Generated_Image_d4hdoyd4hdoyd4hd.png" alt="WebGIS Logo" /> <!-- Thay bằng đường dẫn logo thực tế -->
+                    </div>
+                    <div class="text-center mb-4">
+                        <h4 class="text-primary mb-2">WebGIS</h4>
+                        <h5 class="text-muted">Climate Smart City</h5>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">
+                                <i class="fas fa-home"></i> Trang Chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/login">
+                                <i class="fas fa-sign-in-alt"></i> Đăng Nhập
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/register">
+                                <i class="fas fa-user-plus"></i> Đăng Ký
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/about">
+                                <i class="fas fa-info-circle"></i> Giới Thiệu
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/contact">
+                                <i class="fas fa-envelope"></i> Liên Hệ
+                            </a>
+                        </li>
+                    </ul>
+                    <hr>
+                    <div class="text-center">
+                        <p class="mb-2">Khách viếng thăm</p>
+                        <span class="badge bg-secondary rounded-pill px-3 py-2">Guest</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-9 px-md-4 main-content">
+                <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+                    <div>
+                        <h1 class="h2 fw-bold">Liên Hệ Với Chúng Tôi</h1>
+                        <p class="text-muted">Gửi câu hỏi hoặc phản hồi để hỗ trợ dự án Climate Smart City</p>
+                    </div>
+                </div>
+
+                <% if (message) { %>
+                    <div class="alert alert-<%= message.type === 'error' ? 'danger' : 'success' %> alert-dismissible fade show animate__animated animate__bounceIn" id="messageToast">
+                        <i class="fas fa-<%= message.type === 'success' ? 'check-circle' : 'exclamation-triangle' %> me-2"></i><%= message.text %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                    </div>
+                <% } %>
+
+                <div class="row justify-content-center">
+                    <!-- Form Liên Hệ -->
+                    <div class="col-lg-7">
+                        <div class="contact-card animate__animated animate__fadeInUp">
+                            <div class="contact-header">
+                                <h5><i class="fas fa-paper-plane me-2"></i>Gửi Tin Nhắn</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <form action="/contact" method="POST" id="contactForm" class="needs-validation" novalidate>
+                                    <div class="mb-4">
+                                        <label for="name" class="form-label"><i class="fas fa-user me-1"></i>Họ và Tên *</label>
+                                        <input type="text" class="form-control" id="name" name="name" placeholder="Nhập họ và tên" required pattern="[A-Za-z\sÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾệểỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴÝỶỸýỹ]{2,50}" title="Họ tên phải từ 2-50 ký tự, chỉ chứa chữ cái và khoảng trắng">
+                                        <div class="invalid-feedback">Vui lòng nhập họ tên hợp lệ (2-50 ký tự, chỉ chữ cái và khoảng trắng).</div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="email" class="form-label"><i class="fas fa-envelope me-1"></i>Email *</label>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="Nhập email" required>
+                                        <div class="invalid-feedback">Vui lòng nhập email hợp lệ.</div>
+                                        <div class="form-text">Chúng tôi sẽ phản hồi qua email này.</div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="subject" class="form-label"><i class="fas fa-tag me-1"></i>Chủ Đề</label>
+                                        <input type="text" class="form-control" id="subject" name="subject" placeholder="Nhập chủ đề" minlength="5" maxlength="100">
+                                        <div class="invalid-feedback">Chủ đề phải từ 5-100 ký tự.</div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="message" class="form-label"><i class="fas fa-comment me-1"></i>Tin Nhắn *</label>
+                                        <textarea class="form-control" id="message" name="message" placeholder="Nhập tin nhắn của bạn" rows="5" required minlength="10" maxlength="1000"></textarea>
+                                        <div class="invalid-feedback">Tin nhắn phải từ 10-1000 ký tự.</div>
+                                        <div class="form-text">Vui lòng mô tả chi tiết vấn đề hoặc yêu cầu của bạn.</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary-custom w-100" id="submitBtn">
+                                        <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                                        <i class="fas fa-paper-plane me-2"></i>Gửi Tin Nhắn
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông Tin Liên Hệ -->
+                    <div class="col-lg-5">
+                        <div class="contact-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                            <div class="contact-header">
+                                <h5><i class="fas fa-info-circle me-2"></i>Thông Tin Liên Hệ</h5>
+                            </div>
+                            <div class="card-body p-4 contact-info">
+                                <div class="contact-item animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+                                    <i class="fas fa-envelope"></i>
+                                    <div>
+                                        <strong>Email</strong><br>
+                                        <a href="mailto:info@webgis-climate.vn" class="text-primary">info@webgis-climate.vn</a>
+                                    </div>
+                                </div>
+                                <div class="contact-item animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                                    <i class="fas fa-phone"></i>
+                                    <div>
+                                        <strong>Điện Thoại</strong><br>
+                                        <a href="tel:+84281234567" class="text-primary">+84 856421972</a>
+                                    </div>
+                                </div>
+                                <div class="contact-item animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <div>
+                                        <strong>Địa Chỉ</strong><br>
+                                        227 đường Nguyễn Văn Cừ, Phường Chợ Quán<br>
+                                        TP. Hồ Chí Minh, Việt Nam
+                                    </div>
+                                </div>
+                                <div class="contact-item animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+                                    <i class="fas fa-clock"></i>
+                                    <div>
+                                        <strong>Giờ Làm Việc</strong><br>
+                                        Thứ 2 - Thứ 6: 8:00 - 17:00
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        // Form validation and enhancements
+        (function() {
+            'use strict';
+
+            const form = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                if (!this.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                } else {
+                    submitBtn.querySelector('.spinner-border').classList.remove('d-none');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span><i class="fas fa-spinner fa-spin me-2"></i>Đang gửi...';
+                }
+                this.classList.add('was-validated');
+            });
+
+            // Alert animation
+            const messageToast = document.getElementById('messageToast');
+            if (messageToast) {
+                setTimeout(() => messageToast.classList.add('show'), 100);
+                setTimeout(() => {
+                    messageToast.classList.remove('show');
+                    setTimeout(() => messageToast.remove(), 400);
+                }, 5000);
+            }
+
+            // Real-time validation
+            document.querySelectorAll('input, textarea').forEach(input => {
+                input.addEventListener('input', () => {
+                    if (input.checkValidity()) {
+                        input.classList.remove('is-invalid');
+                        input.classList.add('is-valid');
+                    } else {
+                        input.classList.remove('is-valid');
+                        input.classList.add('is-invalid');
+                    }
+                    checkFormValidity();
+                });
+            });
+
+            // Form validity and button state
+            function checkFormValidity() {
+                const allValid = form.checkValidity();
+                submitBtn.disabled = !allValid;
+                submitBtn.innerHTML = allValid
+                    ? '<i class="fas fa-paper-plane me-2"></i>Sẵn Sàng Gửi!'
+                    : '<i class="fas fa-paper-plane me-2"></i>Gửi Tin Nhắn';
+                submitBtn.classList.toggle('btn-success', allValid);
+                submitBtn.classList.toggle('btn-primary-custom', !allValid);
+            }
+
+            // Initial check
+            checkFormValidity();
+
+            // Accessibility: Focus management
+            document.querySelectorAll('input, textarea').forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement.querySelector('.form-label').classList.add('text-primary');
+                });
+                input.addEventListener('blur', () => {
+                    input.parentElement.querySelector('.form-label').classList.remove('text-primary');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
