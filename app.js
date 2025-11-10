@@ -966,15 +966,6 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
   }
 });
 
-let serviceAccount;
-try {
-  const keyContent = process.env.GMAIL_1_KEY_FILE_CONTENT;
-  if (!keyContent) throw new Error("Thiếu GMAIL_1_KEY_FILE_CONTENT");
-  serviceAccount = JSON.parse(keyContent);
-} catch (err) {
-  console.error("Failed to load Google Service Account:", err.message);
-  process.exit(1);
-}
 
 // === THÊM SAU app = express() ===
 app.use(cors({
@@ -987,16 +978,22 @@ app.use(cors({
 // === CHO PHÉP PREFLIGHT ===
 app.options('*', cors());
 
-// === HÀM KHỞI TẠO RESUMABLE UPLOAD (CHỈ 1 LẦN) ===
+// === HÀM KHỞI TẠO RESUMABLE UPLOAD (CHỈ 1 LẦN) ===// === HÀM KHỞI TẠO RESUMABLE UPLOAD (ĐÃ SỬA) ===
 async function initResumableUpload(filename, mimetype = 'application/octet-stream') {
   try {
-    const keyString = process.env.GMAIL_1_KEY;
+    const keyString = process.env.GMAIL_1_KEY_FILE_CONTENT;
     const folderId = process.env.GMAIL_1_FOLDER;
-    if (!keyString || !folderId) {
-      throw new Error('Thiếu GMAIL_1_KEY hoặc GMAIL_1_FOLDER trong .env');
+
+    if (!keyString) throw new Error('Thiếu GMAIL_1_KEY_FILE_CONTENT trong .env');
+    if (!folderId) throw new Error('Thiếu GMAIL_1_FOLDER trong .env');
+
+    let key;
+    try {
+      key = JSON.parse(keyString);
+    } catch (e) {
+      throw new Error('GMAIL_1_KEY_FILE_CONTENT không phải JSON hợp lệ');
     }
 
-    const key = JSON.parse(keyString);
     const auth = new google.auth.GoogleAuth({
       credentials: key,
       scopes: ['https://www.googleapis.com/auth/drive'],
@@ -1006,24 +1003,32 @@ async function initResumableUpload(filename, mimetype = 'application/octet-strea
     const accessToken = (await client.getAccessToken())?.token;
     if (!accessToken) throw new Error('Không lấy được access token');
 
-    const metadata = { name: filename, mimeType: mimetype, parents: [folderId] };
+    const metadata = {
+      name: `${Date.now()}_${filename}`, // ← Đặt tên duy nhất
+      mimeType: mimetype,
+      parents: [folderId]
+    };
 
-    const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+    // ← SỬA URL: thêm uploadType=resumable
+    const uploadUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true';
+
+    const response = await fetch(uploadUrl, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
       },
       body: JSON.stringify(metadata),
     });
 
     if (!response.ok) {
-      const err = await response.text();
-      throw new Error(`Google API lỗi: ${response.status} - ${err}`);
+      const text = await response.text();
+      console.error('Google API Error:', response.status, text);
+      throw new Error(`Google Drive API lỗi: ${response.status} - ${text.substring(0, 200)}`);
     }
 
     const sessionUrl = response.headers.get('Location');
-    if (!sessionUrl) throw new Error('Không nhận được session URL');
+    if (!sessionUrl) throw new Error('Không nhận được Location header từ Google');
 
     return sessionUrl;
   } catch (err) {
@@ -1036,16 +1041,22 @@ async function initResumableUpload(filename, mimetype = 'application/octet-strea
 app.post('/api/init-drive-upload', authenticateToken, checkRole('admin'), async (req, res) => {
   const { filename, mimetype } = req.body;
 
+  console.log('Init upload request:', { filename, mimetype }); // ← DEBUG
+
   if (!filename?.trim()) {
     return res.status(400).json({ error: 'Thiếu filename' });
   }
 
   try {
-    const sessionUrl = await initResumableUpload(filename.trim(), mimetype);
+    const sessionUrl = await initResumableUpload(filename.trim(), mimetype || 'application/octet-stream');
+    console.log('Session URL:', sessionUrl); // ← DEBUG
     res.json({ sessionUrl });
   } catch (err) {
     console.error('Lỗi init upload:', err.message);
-    res.status(500).json({ error: 'Lỗi khởi tạo upload' });
+    res.status(500).json({
+      error: 'Lỗi khởi tạo upload',
+      details: err.message // ← Gửi chi tiết về frontend
+    });
   }
 });
 
