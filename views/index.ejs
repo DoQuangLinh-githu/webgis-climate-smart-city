@@ -58,7 +58,7 @@
 
         .main-content { 
             background: rgba(255, 255, 255, 0.95); 
-            backdrop-filter: blur(10px); 
+            backdrop-filter: blur(10px);
             border-radius: 15px; 
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); 
             border: 1px solid rgba(255, 255, 255, 0.18); 
@@ -96,7 +96,7 @@
         .level-4 { background: #d4edda; color: #155724; }
         .level-5 { background: #cce5ff; color: #004085; }
 
-        /* QR Section - Nổi bật full width */
+        /* QR Section - ĐÃ ĐƯỢC DỌN SẠCH & CHỈNH KÍCH THƯỚC */
         .qr-section {
             background: white;
             border-radius: 20px;
@@ -130,7 +130,10 @@
 
         @media (max-width: 768px) {
             .qr-section { padding: 30px 20px; margin: 20px auto; }
-            .qr-section img { width: 160px; height: 160px; }
+            .qr-section img { 
+                width: 160px; 
+                height: 160px; 
+            }
             .qr-title { font-size: 1.6rem; }
             .main-content { padding: 20px; }
         }
@@ -178,7 +181,6 @@
                                 <p class="level-badge level-<%= overallLevel || 1 %>">Level <%= overallLevel || 1 %></p>
                                 <p class="text-muted mt-3"><small>Xu hướng sẽ hiển thị khi có dữ liệu năm 2025 để so sánh.</small></p>
 
-                                <!-- Thanh tiến độ 5 lĩnh vực -->
                                 <div class="mt-4">
                                     <h6 class="text-center mb-3">Tiến Độ Các Lĩnh Vực</h6>
                                     <% const domainNames = ['', 'Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải']; %>
@@ -219,14 +221,16 @@
                     <% } %>
                 </div>
 
-                <!-- QR CODE NỔI BẬT FULL WIDTH - ĐÃ XÓA HOÀN TOÀN BẢNG DỮ LIỆU -->
+                <!-- QR CODE - ĐÃ SỬA HOÀN CHỈNH, KHÔNG CÒN LẶP CHỮ -->
                 <div class="qr-section">
                     <div class="qr-title">
-                        <i class="fas fa-qrcode fa-3x mb-3"></i><br>
+                        <i class="fas fa-qrcode fa-3x mb-3 d-block"></i>
                         Quét Mã QR Để Truy Cập Nhanh
                     </div>
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=https://webgis-climate-smart-city-av31.vercel.app/" 
+                    
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://webgis-climate-smart-city-av31.vercel.app/" 
                          alt="QR Code Trang Chủ">
+                         
                     <div class="mt-4">
                         <p class="fw-bold text-primary fs-4 mb-2">WebGIS Climate Smart City</p>
                         <p class="text-muted lead">
@@ -235,6 +239,7 @@
                             <i class="fas fa-bolt text-warning"></i> Truy cập tức thì
                         </p>
                     </div>
+                    
                     <div class="mt-4">
                         <a href="https://webgis-climate-smart-city-av31.vercel.app/" 
                            class="btn btn-primary btn-lg px-5 py-3 shadow">
