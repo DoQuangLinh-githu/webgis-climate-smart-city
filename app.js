@@ -1823,9 +1823,8 @@ app.post('/reset-password', async (req, res) => {
     }
     
     if (password !== confirmPassword) {
-      return resoser
-      res.redirect(`/reset-password?token=${token}&error=Mật khẩu xác nhận không khớp`);
-    }
+  return res.redirect(`/reset-password?token=${token}&error=Mật khẩu xác nhận không khớp`);
+}
 
     let decoded;
     try {
