@@ -9,6 +9,10 @@
     <style>
         :root {
             --primary-color: #007bff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
             --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
         
@@ -30,6 +34,8 @@
             height: fit-content;
             position: sticky;
             top: 20px;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease-in-out;
         }
         
         .nav-link { 
@@ -46,7 +52,7 @@
         .nav-link:hover, .nav-link.active { 
             background: linear-gradient(45deg, var(--primary-color), #0056b3); 
             color: white; 
-            transform: translateX(5px); 
+            transform: translateX(5px) scale(1.02); 
             box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3); 
         }
 
@@ -55,16 +61,19 @@
             backdrop-filter: blur(10px); 
             border-radius: 15px; 
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); 
+            border: 1px solid rgba(255, 255, 255, 0.18); 
             padding: 30px; 
-            animation: fadeIn 0.6s ease-in-out; 
+            margin-bottom: 20px; 
+            animation: fadeIn 0.5s ease-in-out; 
         }
 
         .field-card { 
             background: white; 
             border-radius: 12px; 
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); 
-            border-left: 5px solid var(--primary-color); 
-            transition: transform 0.3s ease; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+            border-left: 4px solid var(--primary-color); 
+            margin-bottom: 20px; 
+            transition: transform 0.2s ease; 
         }
         .field-card:hover { transform: translateY(-5px); }
 
@@ -73,61 +82,57 @@
             color: white; 
             padding: 15px 20px; 
             border-radius: 8px 8px 0 0; 
-            font-weight: 600;
         }
 
         .level-badge { 
-            padding: 6px 16px; 
-            border-radius: 30px; 
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            font-size: 0.9em; 
             font-weight: bold; 
-            font-size: 0.9rem; 
         }
-        .level-1 { background: #e9ecef; color: #495057; }
+        .level-1 { background: #f8f9fa; color: #6c757d; }
         .level-2 { background: #fff3cd; color: #856404; }
         .level-3 { background: #d1ecf1; color: #0c5460; }
         .level-4 { background: #d4edda; color: #155724; }
         .level-5 { background: #cce5ff; color: #004085; }
 
-        /* QR Section - Đẹp, vừa mắt trên mọi thiết bị */
+        /* QR Section - Nổi bật full width */
         .qr-section {
             background: white;
             border-radius: 20px;
             padding: 40px 30px;
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
             text-align: center;
-            max-width: 560px;
-            margin: 50px auto;
             transition: all 0.4s ease;
+            max-width: 600px;
+            margin: 40px auto;
         }
         .qr-section:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.22);
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
         }
-        .qr-image {
-            width: 290px;
-            height: 290px;
-            border-radius: 18px;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
-            margin: 25px auto;
-            display: block;
-            border: 8px solid #f8f9fa;
+        .qr-section img {
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            width: 260px;
+            height: 260px;
+            margin: 20px 0;
         }
         .qr-title {
-            font-size: 1.9rem;
+            font-size: 2rem;
             font-weight: 800;
             color: var(--primary-color);
+            margin-bottom: 10px;
         }
 
+        @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        @media (max-width: 576px) {
-            .qr-image { width: 240px; height: 240px; }
+        @media (max-width: 768px) {
+            .qr-section { padding: 30px 20px; margin: 20px auto; }
+            .qr-section img { width: 200px; height: 200px; }
             .qr-title { font-size: 1.6rem; }
-            .qr-section { padding: 30px 20px; margin: 30px auto; }
             .main-content { padding: 20px; }
-        }
-        @media (min-width: 577px) and (max-width: 768px) {
-            .qr-image { width: 270px; height: 270px; }
         }
     </style>
 </head>
@@ -149,42 +154,44 @@
                     </ul>
                     <hr>
                     <div class="text-center">
-                        <p class="mb-2 small">Khách viếng thăm</p>
-                        <span class="badge bg-secondary">Guest</span>
+                        <p class="mb-2">Khách viếng thăm</p>
+                        <span class="badge bg-secondary fs-6">Guest</span>
                     </div>
                 </div>
             </nav>
 
             <!-- Main Content -->
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
-                <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
                     <h1 class="h2">TRANG CHỦ</h1>
-                    <p class="text-muted mb-0">Thành phố Thông minh thích ứng Biến đổi Khí hậu</p>
+                    <p class="text-muted">Hệ thống đánh giá và quản lý Thành phố Thông minh thích ứng Biến đổi Khí hậu</p>
                 </div>
 
-                <!-- Điểm Tổng Hợp -->
+                <!-- Điểm Tổng Hợp + 5 lĩnh vực (giữ nguyên) -->
                 <div class="row mb-4">
                     <div class="col-12">
                         <div class="field-card">
                             <div class="field-header"><h5>CLIMATE SMART CITY</h5></div>
-                            <div class="card-body text-center py-5">
-                                <h3 class="display-3 fw-bold"><%= totalScore || 0 %></h3>
+                            <div class="card-body text-center">
+                                <h3 class="display-4"><%= totalScore || 0 %></h3>
                                 <p class="lead">Điểm Tổng Hợp của 5 lĩnh vực</p>
                                 <p class="level-badge level-<%= overallLevel || 1 %>">Level <%= overallLevel || 1 %></p>
-                                <small class="text-muted d-block mt-3">Cập nhật dữ liệu năm 2025 để xem xu hướng</small>
+                                <p class="text-muted mt-3"><small>Xu hướng sẽ hiển thị khi có dữ liệu năm 2025 để so sánh.</small></p>
 
-                                <div class="mt-5">
-                                    <h6 class="mb-4">Tiến độ các lĩnh vực</h6>
+                                <!-- Thanh tiến độ 5 lĩnh vực -->
+                                <div class="mt-4">
+                                    <h6 class="text-center mb-3">Tiến Độ Các Lĩnh Vực</h6>
                                     <% const domainNames = ['', 'Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải']; %>
                                     <% const colors = ['', 'bg-primary', 'bg-info', 'bg-success', 'bg-warning', 'bg-danger']; %>
+                                    <% const maxScores = [0, 100, 100, 120, 100, 100]; %>
                                     <% for(let i = 1; i <= 5; i++) { %>
                                         <% const score = domainScores[i] || 0; %>
-                                        <% const max = domains.find(d => d.domain_id === i)?.max_score || (i===3?120:100); %>
+                                        <% const max = domains.find(d => d.domain_id === i)?.max_score || maxScores[i]; %>
                                         <% const percent = max > 0 ? Math.round((score / max) * 100) : 0; %>
-                                        <div class="mb-3 text-start">
-                                            <div class="d-flex justify-content-between small mb-1">
-                                                <strong><%= domainNames[i] %></strong>
-                                                <span><%= score %> / <%= max %> (<%= percent %>%)</span>
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between">
+                                                <small><strong><%= domainNames[i] %></strong></small>
+                                                <small><%= score %> / <%= max %> (<%= percent %>%)</small>
                                             </div>
                                             <div class="progress" style="height: 10px;">
                                                 <div class="progress-bar <%= colors[i] %>" style="width: <%= percent %>%;"></div>
@@ -198,39 +205,40 @@
                 </div>
 
                 <!-- 5 Domain Cards -->
-                <div class="row g-4 mb-5">
+                <div class="row domain-row g-4 mb-5">
                     <% for(let i = 1; i <= 5; i++) { %>
                         <div class="col-md-6 col-lg col-12">
                             <div class="field-card h-100">
                                 <div class="field-header"><h5><%= domainNames[i] %></h5></div>
                                 <div class="card-body text-center py-4">
                                     <h3 class="mb-0"><%= domainScores[i] || 0 %></h3>
-                                    <p class="text-muted">/ <%= domains.find(d => d.domain_id === i)?.max_score || (i===3?120:100) %> điểm</p>
+                                    <p class="text-muted">/ <%= domains.find(d => d.domain_id === i)?.max_score || (i === 3 ? 120 : 100) %> điểm</p>
                                 </div>
                             </div>
                         </div>
                     <% } %>
                 </div>
 
-                <!-- QR Code - Kích thước vừa đẹp nhất 2025 -->
+                <!-- QR CODE NỔI BẬT FULL WIDTH - ĐÃ XÓA HOÀN TOÀN BẢNG DỮ LIỆU -->
                 <div class="qr-section">
                     <div class="qr-title">
                         <i class="fas fa-qrcode fa-3x mb-3"></i><br>
                         Quét Mã QR Để Truy Cập Nhanh
                     </div>
-                    
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://webgis-climate-smart-city-av31.vercel.app/" 
-                         alt="QR Code Climate Smart City" 
-                         class="qr-image">
-
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=https://webgis-climate-smart-city-av31.vercel.app/" 
+                         alt="QR Code Trang Chủ">
                     <div class="mt-4">
                         <p class="fw-bold text-primary fs-4 mb-2">WebGIS Climate Smart City</p>
-                        <p class="text-muted lead mb-4">
-                            Miễn phí • An toàn • Tức thì
+                        <p class="text-muted lead">
+                            <i class="fas fa-check-circle text-success"></i> Miễn phí 100% &nbsp;&nbsp;
+                            <i class="fas fa-shield-alt text-info"></i> An toàn bảo mật &nbsp;&nbsp;
+                            <i class="fas fa-bolt text-warning"></i> Truy cập tức thì
                         </p>
+                    </div>
+                    <div class="mt-4">
                         <a href="https://webgis-climate-smart-city-av31.vercel.app/" 
-                           class="btn btn-primary btn-lg px-5 py-3 shadow-lg">
-                            <i class="fas fa-external-link-alt"></i> Mở ngay
+                           class="btn btn-primary btn-lg px-5 py-3 shadow">
+                            <i class="fas fa-external-link-alt"></i> Mở ngay trên trình duyệt
                         </a>
                     </div>
                 </div>
