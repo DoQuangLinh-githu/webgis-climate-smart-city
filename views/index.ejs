@@ -233,31 +233,43 @@
 <body>
     <div class="container-fluid main-container">
         <div class="row">
-            <!-- Sidebar -->
+            <!-- Sidebar (giữ nguyên) -->
             <nav class="col-md-3 col-lg-2 d-md-block sidebar">
-                <div class="position-sticky pt-3">
-                    <h5 class="text-center">Climate Smart City</h5>
+                <div class="position-sticky pt-3 px-3">
+                    <div class="text-center mb-4">
+                        <h5 class="text-muted">Climate Smart City</h5>
+                    </div>
                     <ul class="nav flex-column">
-                        <li class="nav-item"><a class="nav-link active" href="/dashboard">Dashboard</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/cndl">Cập Nhật Dữ Liệu</a></li>
-                        <% if (user && user.role === 'admin') { %>
-                        <li class="nav-item"><a class="nav-link" href="/qldl">Quản Lý Dữ Liệu</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/lichsu">Lịch Sử</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/doimatkhau">Đổi Mật Khẩu</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/hsnd">Hồ Sơ</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/total-score">Tổng Điểm</a></li>
-                        <% } %>
-                        <li class="nav-item"><a class="nav-link" href="/xbtk">Xuất Báo Cáo</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/logout">Đăng Xuất</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/">
+                                <i class="fas fa-home"></i> Trang Chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/login">
+                                <i class="fas fa-sign-in-alt"></i> Đăng Nhập
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/register">
+                                <i class="fas fa-user-plus"></i> Đăng Ký
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/about">
+                                <i class="fas fa-info-circle"></i> Giới Thiệu
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/contact">
+                                <i class="fas fa-envelope"></i> Liên Hệ
+                            </a>
+                        </li>
                     </ul>
                     <hr>
                     <div class="text-center">
-                        <p>Người dùng: <strong><%= user ? user.username : 'Guest' %></strong></p>
-                        <% if (user && user.role === 'admin') { %>
-                            <span class="badge bg-primary">Quản trị</span>
-                        <% } else { %>
-                            <span class="badge bg-secondary">Người dùng</span>
-                        <% } %>
+                        <p class="mb-2">Khách viếng thăm</p>
+                        <span class="badge bg-secondary">Guest</span>
                     </div>
                 </div>
             </nav>
