@@ -814,6 +814,86 @@ app.get('/', async (req, res) => {
   }
 });
 
+// ==================== TRANG CHỦ CHO GUEST (PHIÊN BẢN CHỈ XEM) ====================
+app.get('/', async (req, res) => {
+  let client;
+  try {
+    const year = new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+
+    client = await pool.connect();
+
+    // Lấy domains và indicators (cần cho toàn bộ trang)
+    const domainsRes = await client.query('SELECT * FROM Domains ORDER BY domain_id');
+    const indicatorsRes = await client.query('SELECT * FROM Indicators ORDER BY domain_id, indicator_id');
+
+    const domains = domainsRes.rows;
+    const indicators = indicatorsRes.rows;
+
+    // Lấy assessments của năm hiện tại
+    const assessmentsRes = await client.query(
+      `SELECT 
+         a.*, 
+         COALESCE(a.date::text, '') AS date_str
+       FROM Assessments_Template a
+       WHERE a.city = $1 AND a.year = $2
+       ORDER BY a.domain_id, a.indicator_id`,
+      [city, year]
+    );
+
+    const assessments = assessmentsRes.rows;
+
+    // Tính điểm từng lĩnh vực và tổng điểm
+    const domainScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    let totalScore = 0;
+
+    assessments.forEach(ass => {
+      const score = parseFloat(ass.score_awarded) || 0;
+      domainScores[ass.domain_id] = (domainScores[ass.domain_id] || 0) + score;
+      totalScore += score;
+    });
+
+    // Tính overall level (giả sử level theo khoảng điểm tổng – bạn có thể chỉnh lại)
+    let overallLevel = 1;
+    if (totalScore >= 450) overallLevel = 5;
+    else if (totalScore >= 380) overallLevel = 4;
+    else if (totalScore >= 300) overallLevel = 3;
+    else if (totalScore >= 200) overallLevel = 2;
+
+    // GeoJSON (nếu có bảng geojson_data hoặc file)
+    let geojson = null;
+    try {
+      const geoRes = await client.query(`SELECT geojson_data FROM city_boundary WHERE city = $1`, [city]);
+      if (geoRes.rows.length > 0 && geoRes.rows[0].geojson_data) {
+        geojson = JSON.parse(geoRes.rows[0].geojson_data);
+      }
+    } catch (e) {
+      console.log('Không tải được GeoJSON:', e.message);
+    }
+
+    res.render('index', {
+      totalScore: Math.round(totalScore),
+      overallLevel,
+      domainScores,
+      domains,
+      assessments,
+      indicators: indicators,
+      geojson,
+      error: null,
+      success: null
+    });
+
+  } catch (err) {
+    console.error('Lỗi render trang chủ guest:', err.message, err.stack);
+    res.status(500).render('error', {
+      error: 'Lỗi hệ thống khi tải dữ liệu trang chủ. Vui lòng thử lại sau.',
+      success: null
+    });
+  } finally {
+    if (client) client.release();
+  }
+});
+
 // Tuyến đường GET /login
 app.get('/login', async (req, res) => {
   try {
