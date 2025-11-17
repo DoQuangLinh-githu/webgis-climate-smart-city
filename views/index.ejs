@@ -40,7 +40,6 @@
             animation: slideInLeft 0.5s ease-in-out;
         }
         
-        /* Các style khác giữ nguyên như cũ... */
         .nav-link { color: #495057; padding: 12px 20px; border-radius: 10px; margin: 5px 10px; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px; font-weight: 500; }
         .nav-link:hover, .nav-link.active { background: linear-gradient(45deg, var(--primary-color), #0056b3); color: white; transform: translateX(5px) scale(1.02); box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3); }
         .main-content { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 15px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); padding: 30px; margin-bottom: 20px; animation: fadeIn 0.5s ease-in-out; }
@@ -56,11 +55,31 @@
         .domain-row { display: flex; flex-wrap: wrap; margin: -10px; }
         .domain-row .col-md { padding: 10px; flex: 1 1 20%; max-width: 20%; }
         .chart-container { position: relative; height: 300px; margin-top: 20px; }
-        .qr-section { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); max-width: 240px; margin: 20px auto; text-align: center; transition: transform 0.3s ease; }
-        .qr-section:hover { transform: translateY(-5px); }
-        .qr-section img { border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        
+        /* QR Section - Nổi bật hơn */
+        .qr-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            transition: transform 0.3s ease;
+            margin: 20px 0;
+        }
+        .qr-section:hover { transform: translateY(-8px) scale(1.02); }
+        .qr-section img {
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            width: 200px;
+            height: 200px;
+        }
+        .qr-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
 
-        /* Ẩn hoàn toàn bản đồ */
         #map { display: none !important; height: 0 !important; }
 
         @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -68,7 +87,7 @@
         
         @media (max-width: 768px) {
             .domain-row .col-md { flex: 1 1 50%; max-width: 50%; }
-            .qr-section { max-width: 200px; }
+            .qr-section img { width: 160px; height: 160px; }
             .main-content { padding: 15px; }
         }
     </style>
@@ -104,8 +123,8 @@
                     <p class="text-muted">Hệ thống đánh giá và quản lý Thành phố Thông minh thích ứng Biến đổi Khí hậu</p>
                 </div>
 
-                <!-- Toàn bộ nội dung cũ giữ nguyên 100% (điểm tổng hợp, 5 lĩnh vực, bảng dữ liệu, QR code...) -->
-                <!-- (Mình giữ nguyên hết phần này như file gốc của bạn để không làm thay đổi gì khác) -->
+                <!-- Điểm Tổng Hợp + 5 lĩnh vực + bảng dữ liệu giữ nguyên 100% như cũ -->
+                <!-- (Không thay đổi gì ở đây để tránh lỗi) -->
 
                 <!-- Điểm Tổng Hợp -->
                 <div class="row mb-4">
@@ -117,7 +136,7 @@
                                 <p class="lead">Điểm Tổng Hợp của 5 lĩnh vực</p>
                                 <p class="level-badge level-<%= overallLevel || 1 %>">Level <%= overallLevel || 1 %></p>
                                 <p class="text-muted text-center mt-3"><small>Xu hướng sẽ hiển thị khi có dữ liệu năm sau (2025) để so sánh.</small></p>
-                                <!-- Thanh tiến độ 5 lĩnh vực giữ nguyên -->
+                                <!-- Thanh tiến độ 5 lĩnh vực -->
                                 <div class="mt-4">
                                     <h6 class="text-center mb-3">Tiến Độ Các Lĩnh Vực</h6>
                                     <% const domainNames = ['', 'Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải']; %>
@@ -160,7 +179,7 @@
                     <% } %>
                 </div>
 
-                <!-- Bố cục 2 cột: Bảng dữ liệu + QR -->
+                <!-- Bố cục 2 cột: Bảng dữ liệu + QR (đã thay đổi hoàn toàn phần bên phải) -->
                 <div class="row">
                     <!-- Cột trái: Bảng dữ liệu -->
                     <div class="col-lg-8 mb-4">
@@ -173,7 +192,6 @@
                                 </div>
                             </div>
                             <div class="card-body p-0">
-                                <!-- Bảng dữ liệu giữ nguyên 100% -->
                                 <% if (assessments && assessments.length > 0) { %>
                                     <div class="table-responsive">
                                         <table class="table table-hover mb-0">
@@ -201,44 +219,23 @@
                                 <% } %>
                             </div>
                         </div>
-
-                        <!-- Bản đồ đã bị tắt hoàn toàn -->
                         <div id="map"></div>
                     </div>
 
-                    <!-- Cột phải: Lớp dữ liệu + QR (giữ nguyên) -->
+                    <!-- Cột phải: CHỈ CÒN QR CODE NỔI BẬT -->
                     <div class="col-lg-4">
-                        <!-- Nội dung lớp dữ liệu & QR giữ nguyên như cũ -->
-                        <div class="field-card mb-4">
-                            <div class="field-header"><h5>Chọn Lớp Dữ Liệu</h5></div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    <button class="btn btn-sm btn-primary" onclick="enableAllLayers()">Bật Tất Cả</button>
-                                    <button class="btn btn-sm btn-secondary" onclick="disableAllLayers()">Tắt Tất Cả</button>
-                                </div>
-                                <h6>Giao Thông</h6>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="roads"><label class="form-check-label" for="roads">Đường giao thông</label></div>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="aviation"><label class="form-check-label" for="aviation">Hàng không</label></div>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="trains"><label class="form-check-label" for="trains">Tàu</label></div>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="stations"><label class="form-check-label" for="stations">Ga</label></div>
-                                <h6 class="mt-3">Địa Lý</h6>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="rivers"><label class="form-check-label" for="rivers">Sông</label></div>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="province"><label class="form-check-label" for="province">Ranh giới tỉnh</label></div>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="ward"><label class="form-check-label" for="ward">Ranh giới Phường</label></div>
-                                <h6 class="mt-3">Điểm Nổi Bật</h6>
-                                <div class="form-check"><input class="form-check-input" type="checkbox" id="shops"><label class="form-check-label" for="shops">Cửa hàng</label></div>
-                                <hr>
-                                <h6>Hành Động Nhanh</h6>
-                                <a href="/xbtk" class="btn btn-sm btn-primary d-block mb-2">Xuất Báo Cáo</a>
-                            </div>
-                        </div>
-
-                        <!-- QR Code -->
                         <div class="qr-section">
-                            <h6 class="text-primary mb-3"><i class="fas fa-qrcode me-2"></i>Quét để truy cập nhanh</h6>
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://webgis-climate-smart-city-av31.vercel.app/" alt="QR Code" class="img-fluid">
-                            <p class="mt-3 mb-0 text-muted small"><i class="fas fa-mobile-alt me-1"></i> Dùng điện thoại quét để vào ngay</p>
-                            <div class="mt-3"><small class="text-muted"><i class="fas fa-lock me-1"></i>Miễn phí • <i class="fas fa-shield-alt me-1"></i>An toàn • <i class="fas fa-clock me-1"></i>Nhanh chóng</small></div>
+                            <div class="qr-title">
+                                <i class="fas fa-qrcode fa-2x mb-3 text-primary"></i><br>
+                                Quét Mã QR
+                            </div>
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://webgis-climate-smart-city-av31.vercel.app/" alt="QR Code Trang Chủ">
+                            <p class="mt-4 mb-1 fw-bold text-primary">Truy cập nhanh bằng điện thoại</p>
+                            <p class="text-muted small">
+                                <i class="fas fa-check-circle text-success"></i> Miễn phí &nbsp;&nbsp;
+                                <i class="fas fa-shield-alt text-info"></i> An toàn &nbsp;&nbsp;
+                                <i class="fas fa-bolt text-warning"></i> Tức thì
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -246,9 +243,7 @@
         </div>
     </div>
 
-    <!--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
     <script>
-        // Chỉ giữ lại 2 hàm nhỏ cho phần checkbox (không ảnh hưởng gì)
         function enableAllLayers() {
             document.querySelectorAll('.form-check-input').forEach(cb => cb.checked = true);
         }
