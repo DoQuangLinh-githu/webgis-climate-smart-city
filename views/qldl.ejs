@@ -152,7 +152,7 @@
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         .field-card:hover {
-            transform: comeY(-5px);
+            transform: translateY(-5px);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
         }
 
@@ -498,7 +498,6 @@
                                             <th>Mô tả</th>
                                             <th>Ngày cập nhật</th>
                                             <th>Hành động</th>
-                                            <th>Tài liệu</th>
                                         </tr>
                                     </thead>
                                     <tbody id="dataTableBody">
@@ -528,17 +527,6 @@
                                                             <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
                                                         </form>
                                                     </div>
-                                                </td>
-                                                <td>
-                                                    <% if (ass.files && ass.files.length > 0) { %>
-                                                        <% ass.files.forEach(file => { %>
-                                                            <a href="/api/file?id=<%= ass.assessment_id %>&param=<%= file.param %>" target="_blank" class="d-block text-decoration-none">
-                                                                <%= file.file_name %>
-                                                            </a>
-                                                        <% }) %>
-                                                    <% } else { %>
-                                                        <span class="text-muted">—</span>
-                                                    <% } %>
                                                 </td>
                                             </tr>
                                         <% }) %>
