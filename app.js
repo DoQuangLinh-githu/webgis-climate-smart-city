@@ -765,55 +765,6 @@ function parseRange(criteria) {
   }
   return { min_value: null, max_value: null };
 }
-
-// Tuyến đường GET /
-app.get('/', async (req, res) => {
-  try {
-    const viewPath = path.join(__dirname, 'views', 'index.ejs');
-    await fs.access(viewPath);
-    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-    
-    const year = parseInt(req.query.year) || new Date().getFullYear();
-    const city = 'TP. Hồ Chí Minh';
-    const cacheKey = `data:${city}:${year}`;
-    
-    const data = await getCachedOrQuery(cacheKey, `
-      SELECT 
-        city AS district,
-        ROUND(AVG(score_awarded) / 1000 * 100, 1) || '%' AS khi_hau,
-        ROUND(AVG(score_awarded), 0) || '/1000' AS diem,
-        CASE 
-          WHEN AVG(score_awarded) >= 800 THEN 'Level 5'
-          WHEN AVG(score_awarded) >= 600 THEN 'Level 4'
-          WHEN AVG(score_awarded) >= 400 THEN 'Level 3'
-          WHEN AVG(score_awarded) >= 200 THEN 'Level 2'
-          ELSE 'Level 1'
-        END AS level
-      FROM Assessments_Template
-      WHERE city = '${city}' AND year = ${year}
-      GROUP BY city
-    `);
-    
-    const sampleData = data.length > 0 ? data : [
-      { district: 'TP. Hồ Chí Minh', khi_hau: '87.5%', diem: '875/1000', level: 'Level 5' }
-    ];
-    
-    res.render('index', {
-      data: sampleData,
-      error: req.query.error || null,
-      success: req.query.success || null,
-      selectedYear: year,
-      years: [2023, 2024, 2025]
-    });
-  } catch (err) {
-    console.error('❌ Lỗi trong route gốc:', err.message);
-    res.status(500).render('error', {
-      error: 'Không tìm thấy trang chính hoặc lỗi khi tải dữ liệu',
-      success: null,
-    });
-  }
-});
-
 // ==================== TRANG CHỦ CHO GUEST (PHIÊN BẢN CHỈ XEM) ====================
 app.get('/', async (req, res) => {
   let client;
