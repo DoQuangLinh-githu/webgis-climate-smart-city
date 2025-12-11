@@ -51,7 +51,8 @@ const upload = multer({
     }
   }
 });
-
+//data
+app.use('/data', express.static('data'));
 // Công Thức Tính toán
 const formulas = {
   'ENI_RWE': (p) => {
