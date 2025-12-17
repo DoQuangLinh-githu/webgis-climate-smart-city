@@ -303,51 +303,18 @@
                         </div>
                     </div>
                 </div>
-                <!-- PHẦN BẢN ĐỒ ĐÃ ĐƯỢC LÀM ĐẸP HOÀN TOÀN -->
-                <div style="margin: 3rem 0; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); background: white;">
-                    <!-- Tiêu đề bản đồ -->
-                    <div style="background: linear-gradient(135deg, #1e40af, #3b82f6, #60a5fa); padding: 2.2rem 1.5rem; text-align: center; color: white;">
-                        <h1 style="margin:0; font-size: 2.4rem; font-weight: 900; letter-spacing: 1px; text-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-                            Bản đồ Quy hoạch GTVT & Hiện trạng TP.HCM
-                        </h1>
-                        <p style="margin: 0.8rem 0 0; font-size: 1.2rem; opacity: 0.95; font-weight: 500;">
-                            Thời kỳ 2021-2030, tầm nhìn đến năm 2050
-                        </p>
-                    </div>
+                <!-- Bản đồ đánh giá mức độ thông minh với khí hậu của TP.HCM năm 2025-->
+                <div class="map-header">
+                    <h1>Bản đồ đánh giá mức độ thông minh với khí hậu của TP.HCM năm 2025</h1>
+                </div>
+                <div class="map-container">
+                    <iframe src="ban_do.html" class="map-frame" allowfullscreen loading="lazy"></iframe>
 
-                    <!-- Iframe bản đồ -->
-                    <iframe src="ban_do.html" 
-                            style="width: 100%; height: 620px; border: none; display: block;" 
-                            allowfullscreen 
-                            loading="lazy">
-                    </iframe>
-
-                    <!-- 4 ô thống kê đẹp lung linh -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.8rem; padding: 2.5rem; background: linear-gradient(135deg, #f8fafc, #e2e8f0);">
-                        <div style="background: white; padding: 2rem; border-radius: 18px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.15); transition: all 0.4s ease; border: 1px solid #e2e8f0;"
-                             onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 25px 50px rgba(0,0,0,0.25)'"
-                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 12px 35px rgba(0,0,0,0.15)'">
-                            <h2 style="margin:0; font-size: 3.2rem; font-weight: 900; color: #3b82f6;">312</h2>
-                            <p style="margin: 0.8rem 0 0; color: #64748b; font-weight: 600; font-size: 1.1rem;">Phường / Xã / Thị trấn</p>
-                        </div>
-                        <div style="background: white; padding: 2rem; border-radius: 18px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.15); transition: all 0.4s ease; border: 1px solid #e2e8f0;"
-                             onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 25px 50px rgba(0,0,0,0.25)'"
-                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 12px 35px rgba(0,0,0,0.15)'">
-                            <h2 style="margin:0; font-size: 3.2rem; font-weight: 900; color: #10b981;">2.095 km</h2>
-                            <p style="margin: 0.8rem 0 0; color: #64748b; font-weight: 600; font-size: 1.1rem;">Đường bộ hiện hữu</p>
-                        </div>
-                        <div style="background: white; padding: 2rem; border-radius: 18px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.15); transition: all 0.4s ease; border: 1px solid #e2e8f0;"
-                             onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 25px 50px rgba(0,0,0,0.25)'"
-                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 12px 35px rgba(0,0,0,0.15)'">
-                            <h2 style="margin:0; font-size: 3.2rem; font-weight: 900; color: #f59e0b;">285 km</h2>
-                            <p style="margin: 0.8rem 0 0; color: #64748b; font-weight: 600; font-size: 1.1rem;">Đường sắt quy hoạch</p>
-                        </div>
-                        <div style="background: white; padding: 2rem; border-radius: 18px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.15); transition: all 0.4s ease; border: 1px solid #e2e8f0;"
-                             onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 25px 50px rgba(0,0,0,0.25)'"
-                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 12px 35px rgba(0,0,0,0.15)'">
-                            <h2 style="margin:0; font-size: 3.2rem; font-weight: 900; color: #ec4899;">8</h2>
-                            <p style="margin: 0.8rem 0 0; color: #64748b; font-weight: 600; font-size: 1.1rem;">Lớp dữ liệu hiện trạng</p>
-                        </div>
+                    <div class="stats">
+                        <div class="card"><h2>1.650 nghìn tỷ VND</h2><p>GRDP ước tính năm 2025</p></div>
+                        <div class="card"><h2>9,8 triệu</h2><p>Dân số</p></div>
+                        <div class="card"><h2>2.095 km²</h2><p>Diện tích</p></div>
+                        <div class="card"><h2>312</h2><p>Phường / Xã / Thị trấn</p></div>
                     </div>
                 </div>
 
