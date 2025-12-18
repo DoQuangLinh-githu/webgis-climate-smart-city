@@ -2063,42 +2063,61 @@ app.get('/xbtk', authenticateToken, async (req, res) => {
   });
 });
 
-// Tuyến đường GET /export/excel
+// ==================== EXPORT EXCEL ====================
 app.get('/export/excel', authenticateToken, async (req, res) => {
   try {
     const year = req.query.year || new Date().getFullYear();
-    const assessmentsRes = await pool.query(
+    const city = 'TP. Hồ Chí Minh';
+
+    const result = await pool.query(
       `
-      SELECT a.*, d.name AS domain_name, i.name AS indicator_name
+      SELECT 
+        a.year,
+        d.name AS domain_name,
+        i.name AS indicator_name,
+        a.value,
+        a.score_awarded,
+        a.date
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       JOIN Indicators i ON a.indicator_id = i.indicator_id
       WHERE a.city = $1 AND a.year = $2
+      ORDER BY d.domain_id, i.indicator_id
       `,
-      ['TP. Hồ Chí Minh', year]
+      [city, year]
     );
-    const data = assessmentsRes.rows;
 
+    const data = result.rows;
+
+    const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Dữ liệu Climate Smart City');
+    const worksheet = workbook.addWorksheet(`CSC_${year}`);
+
     worksheet.columns = [
-      { header: 'ID', key: 'assessment_id', width: 10 },
       { header: 'Năm', key: 'year', width: 10 },
       { header: 'Lĩnh vực', key: 'domain_name', width: 30 },
-      { header: 'Chỉ số', key: 'indicator_name', width: 30 },
+      { header: 'Chỉ số', key: 'indicator_name', width: 35 },
       { header: 'Giá trị', key: 'value', width: 15 },
       { header: 'Điểm', key: 'score_awarded', width: 10 },
-      { header: 'Ngày cập nhật', key: 'date', width: 15 },
+      { header: 'Ngày cập nhật', key: 'date', width: 15 }
     ];
+
     worksheet.addRows(data);
 
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="baocao.xlsx"');
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="baocao_csc_${year}.xlsx"`
+    );
+
     await workbook.xlsx.write(res);
     res.end();
   } catch (err) {
-    console.error('Lỗi xuất Excel:', err);
-    res.redirect('/dashboard?error=Lỗi khi xuất Excel');
+    console.error('Lỗi export Excel:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo Excel');
   }
 });
 // Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
@@ -2133,45 +2152,64 @@ app.post('/upload/pdf-to-word', authenticateToken, checkRole('admin'), upload.si
     res.redirect(`/xbtk?error=${encodeURIComponent(errorMsg)}`);
   }
 });
-// Tuyến đường GET /export/pdf
+// ==================== EXPORT PDF ====================
 app.get('/export/pdf', authenticateToken, async (req, res) => {
   try {
     const year = req.query.year || new Date().getFullYear();
-    const assessmentsRes = await pool.query(
+    const city = 'TP. Hồ Chí Minh';
+
+    const result = await pool.query(
       `
-      SELECT a.*, d.name AS domain_name, i.name AS indicator_name
+      SELECT 
+        a.year,
+        d.name AS domain_name,
+        i.name AS indicator_name,
+        a.value,
+        a.score_awarded,
+        a.date
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       JOIN Indicators i ON a.indicator_id = i.indicator_id
       WHERE a.city = $1 AND a.year = $2
+      ORDER BY d.domain_id, i.indicator_id
       `,
-      ['TP. Hồ Chí Minh', year]
+      [city, year]
     );
-    const data = assessmentsRes.rows;
 
+    const data = result.rows;
+
+    const PDFDocument = require('pdfkit');
     const doc = new PDFDocument({ margin: 50 });
+
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename="baocao.pdf"');
+    res.setHeader('Content-Disposition', `attachment; filename="baocao_csc_${year}.pdf"`);
 
     doc.pipe(res);
-    doc.fontSize(20).text('Báo cáo Climate Smart City - TP. Hồ Chí Minh', { align: 'center' });
-    doc.moveDown();
-    doc.fontSize(12).text(`Tạo ngày: ${new Date().toLocaleString('vi-VN')}`);
-    doc.moveDown();
 
+    // Tiêu đề
+    doc.fontSize(18).text('BÁO CÁO CLIMATE SMART CITY', { align: 'center' });
+    doc.moveDown();
+    doc.fontSize(12).text(`Thành phố: ${city}`);
+    doc.text(`Năm đánh giá: ${year}`);
+    doc.text(`Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`);
+    doc.moveDown(2);
+
+    // Nội dung
     data.forEach((row, index) => {
-      doc.fontSize(14).text(`Chỉ số: ${row.indicator_name}`, { underline: true });
-      doc.fontSize(12).text(`Lĩnh vực: ${row.domain_name}`);
-      doc.text(`Giá trị: ${row.value || 'N/A'}`);
-      doc.text(`Điểm: ${row.score_awarded || 'N/A'}`);
-      doc.text(`Ngày cập nhật: ${new Date(row.date).toLocaleDateString('vi-VN')}`);
-      if (index < data.length - 1) doc.moveDown(2);
+      doc
+        .fontSize(13)
+        .text(`${index + 1}. ${row.indicator_name}`, { underline: true });
+      doc.fontSize(11).text(`Lĩnh vực: ${row.domain_name}`);
+      doc.text(`Giá trị: ${row.value ?? 'N/A'}`);
+      doc.text(`Điểm: ${row.score_awarded ?? 'N/A'}`);
+      doc.text(`Ngày cập nhật: ${row.date ? new Date(row.date).toLocaleDateString('vi-VN') : 'N/A'}`);
+      doc.moveDown();
     });
 
     doc.end();
   } catch (err) {
-    console.error('Lỗi xuất PDF:', err);
-    res.redirect('/xbtk?error=Lỗi khi xuất PDF');
+    console.error('Lỗi export PDF:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
   }
 });
 

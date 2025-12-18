@@ -394,16 +394,23 @@
                 <% } %>
 
                 <div class="field-card animate__animated animate__fadeIn">
-                    <div class="field-header">
-                        <h5>Xuất Báo Cáo</h5>
+                <div class="field-header">
+                    <h5>Xuất Báo Cáo</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="mb-3">Chọn định dạng báo cáo để xuất dữ liệu:</p>
+                    <div class="filter-group mb-3">
+                    <a href="/export/pdf?year=<%= new Date().getFullYear() %>" 
+                        class="btn btn-primary">
+                        <i class="fas fa-file-pdf me-2"></i>Xuất Báo Cáo PDF
+                    </a>
+
+                    <a href="/export/excel?year=<%= new Date().getFullYear() %>" 
+                        class="btn btn-primary">
+                        <i class="fas fa-file-excel me-2"></i>Xuất Báo Cáo Excel
+                    </a>
                     </div>
-                    <div class="card-body p-4">
-                        <p class="mb-3">Chọn định dạng báo cáo để xuất dữ liệu:</p>
-                        <div class="filter-group mb-3">
-                            <a href="/export/pdf" class="btn btn-primary"><i class="fas fa-file-pdf me-2"></i>Xuất Báo Cáo PDF</a>
-                            <a href="/export/excel" class="btn btn-primary"><i class="fas fa-file-excel me-2"></i>Xuất Báo Cáo Excel</a>
-                        </div>
-                    </div>
+                </div>
                 </div>
 
                 <% if (user && user.role === 'admin') { %>
