@@ -1596,21 +1596,26 @@ app.get('/total-score', authenticateToken, async (req, res) => {
 
     // Sử dụng parameterized query để tránh SQL Injection
     const dataQuery = `
-      SELECT 
-        city AS district,
-        ROUND(AVG(score_awarded) / 1000 * 100, 1) || '%' AS khi_hau,
-        ROUND(AVG(score_awarded), 0) || '/1000' AS diem,
-        CASE 
-          WHEN AVG(score_awarded) >= 800 THEN 'Level 5'
-          WHEN AVG(score_awarded) >= 600 THEN 'Level 4'
-          WHEN AVG(score_awarded) >= 400 THEN 'Level 3'
-          WHEN AVG(score_awarded) >= 200 THEN 'Level 2'
-          ELSE 'Level 1'
-        END AS level
-      FROM Assessments_Template
-      WHERE city = $1 AND year = $2
-      GROUP BY city
-    `;
+    SELECT 
+      city AS district,
+
+      ROUND(AVG(score_awarded), 0) AS total_score,
+
+      ROUND(AVG(score_awarded) / 1000 * 100, 1) AS percent_score,
+
+      CASE 
+        WHEN (AVG(score_awarded) / 1000 * 100) >= 80 THEN 5
+        WHEN (AVG(score_awarded) / 1000 * 100) >= 60 THEN 4
+        WHEN (AVG(score_awarded) / 1000 * 100) >= 40 THEN 3
+        WHEN (AVG(score_awarded) / 1000 * 100) >= 20 THEN 2
+        ELSE 1
+      END AS overall_level
+
+    FROM Assessments_Template
+    WHERE city = $1 AND year = $2
+    GROUP BY city
+  `;
+
 
     let data = await getCachedOrQuery(cacheKey, dataQuery, [city, year]) || [];
 
