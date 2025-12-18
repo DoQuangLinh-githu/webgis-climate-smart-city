@@ -243,7 +243,7 @@
                                     <h6 class="text-center mb-3">Tiến Độ Các Lĩnh Vực</h6>
                                     <% const domainNames = ['', 'Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải']; %>
                                     <% const colors = ['', 'bg-primary', 'bg-info', 'bg-success', 'bg-warning', 'bg-danger']; %>
-                                    <% const maxScores = [0, 100, 100, 120, 100, 100]; %>
+                                    <% const maxScores = [0, 800, 700, 1000, 800, 800]; %>
                                     <% for(let i = 1; i <= 5; i++) { %>
                                         <% const score = domainScores[i] || 0; %>
                                         <% const max = domains.find(d => d.domain_id === i)?.max_score || maxScores[i]; %>
