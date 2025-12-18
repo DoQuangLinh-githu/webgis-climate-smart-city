@@ -195,7 +195,7 @@
                     <div class="alert alert-success animate__animated animate__bounceIn"><%= success %></div>
                 <% } %>
 
-                <!-- Row for Điểm Tổng Hợp (giữ nguyên) -->
+                <!-- Điểm Tổng Hợp + Tiến độ 5 lĩnh vực -->
                 <div class="row mb-4">
                     <div class="col-12">
                         <div class="field-card">
@@ -207,8 +207,8 @@
                                 <p class="lead">Điểm Tổng Hợp của 5 lĩnh vực</p>
                                 <p class="level-badge level-<%= overallLevel || 1 %>">Level <%= overallLevel || 1 %></p>
 
-                                <p class="text-muted text-center mt-3"><small>
-                                    Xu hướng sẽ hiển thị khi có dữ liệu năm sau (2025) để so sánh.
+                                <p class="text-muted mt-3"><small>
+                                    Xu hướng sẽ hiển thị khi có dữ liệu năm 2025 để so sánh.
                                 </small></p>
 
                                 <!-- 5 THANH TIẾN ĐỘ MÀU -->
@@ -228,10 +228,13 @@
                                                 <small><strong><%= domainNames[i] %></strong></small>
                                                 <small><%= score %> / <%= max %> (<%= percent %>%)</small>
                                             </div>
-                                            <div class="progress">
-                                                <div class="progress-bar <%= colors[i] %>" role="progressbar" 
-                                                     style="width: <%= percent %>%;" 
-                                                     aria-valuenow="<%= percent %>" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress" style="height: 10px;">
+                                                <div class="progress-bar <%= colors[i] %>" 
+                                                    role="progressbar" 
+                                                    style="width: <%= percent %>%;" 
+                                                    aria-valuenow="<%= percent %>" 
+                                                    aria-valuemin="0" 
+                                                    aria-valuemax="100">
                                                 </div>
                                             </div>
                                         </div>
