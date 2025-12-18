@@ -805,13 +805,15 @@ app.get('/', async (req, res) => {
       totalScore += score;
     });
 
-    // Tính overall level (giả sử level theo khoảng điểm tổng – bạn có thể chỉnh lại)
-    let overallLevel = 1;
-    if (totalScore >= 450) overallLevel = 5;
-    else if (totalScore >= 380) overallLevel = 4;
-    else if (totalScore >= 300) overallLevel = 3;
-    else if (totalScore >= 200) overallLevel = 2;
+    // ===== TÍNH LEVEL THEO % TỔNG 5 LĨNH VỰC (CHUẨN) =====
+    const MAX_TOTAL_SCORE = 4100;
+    const percentTotal = (totalScore / MAX_TOTAL_SCORE) * 100;
 
+    let overallLevel = 1;
+    if (percentTotal >= 80) overallLevel = 5;
+    else if (percentTotal >= 60) overallLevel = 4;
+    else if (percentTotal >= 40) overallLevel = 3;
+    else if (percentTotal >= 20) overallLevel = 2;
     // GeoJSON (nếu có bảng geojson_data hoặc file)
     let geojson = null;
     try {
