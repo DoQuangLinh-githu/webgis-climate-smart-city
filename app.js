@@ -21,7 +21,7 @@ console.log('🚀 Khởi động hệ thống WebGIS Climate Smart City...');
 
 // Express app
 const app = express();
-
+let currentOverallLevel = 3;
 // Sửa: Thêm trust proxy cho Vercel
 app.set('trust proxy', 1);
 
@@ -814,6 +814,7 @@ app.get('/', async (req, res) => {
     else if (percentTotal >= 60) overallLevel = 4;
     else if (percentTotal >= 40) overallLevel = 3;
     else if (percentTotal >= 20) overallLevel = 2;
+    currentOverallLevel = overallLevel;
     // GeoJSON (nếu có bảng geojson_data hoặc file)
     let geojson = null;
     try {
@@ -985,6 +986,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
     const totalMaxScore = domains.reduce((sum, d) => sum + (d.max_score || 0), 0);
     const overallLevel = Math.min(5, Math.ceil((totalScore / totalMaxScore) * 5));
+    currentOverallLevel = overallLevel;
 
     const geojson = await getGeoJSON(city);
 
@@ -1079,7 +1081,7 @@ app.post(
       const uploadedFiles = [];
 
       // === XỬ LÝ DỮ LIỆU NESTED TỪ req.body ===
-      const params = {}; // { ENI_RWE: { params: {}, reference: {} }, ... }
+      const params = {};
       for (const key of Object.keys(req.body)) {
         const match = key.match(/^(.+?)\[params\]\[(.+?)\]$/);
         const refMatch = key.match(/^(.+?)\[reference\]\[(.+?)\]\[\]$/);
@@ -1202,8 +1204,6 @@ app.post(
           try {
             // 1. Upload lên Google Drive
             driveLink = await uploadToNextDrive(file.buffer, safeFileName, file.mimetype);
-
-            // === ĐOẠN MỚI: ĐÃ THAY THẾ HOÀN TOÀN ===
             // Sau khi upload Drive thành công
             await client.query(
               `INSERT INTO assessment_files
@@ -2360,13 +2360,15 @@ app.post('/refresh-token', (req, res) => {
     res.status(401).json({ error: 'Token không hợp lệ' });
   }
 });
-
 // Tuyến đường GET /logout
 app.get('/logout', (req, res) => {
   res.clearCookie('token');
   res.redirect('/?success=Đăng xuất thành công');
 });
-
+// API cho ban_do.html lấy Level tổng (đồng bộ với trang chủ và dashboard)
+app.get('/api/total-level', (req, res) => {
+  res.json({ level: currentOverallLevel });
+});
 // Khởi động server
 (async () => {
   try {

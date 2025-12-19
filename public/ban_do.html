@@ -128,7 +128,7 @@
       {id:'river',name:'Sông & kênh rạch',file:'hien_trang_song_noi_tinh_WGS84.geojson',color:'#0369a1',visible:false},
       {id:'dike',name:'Hệ thống đê điều',file:'hien_trang_he_thong_de_dieu_WGS84.geojson',color:'#1e40af',visible:false},
       {id:'landuse',name:'Sử dụng đất 2020',file:'hien_trang_su_dung_dat_cap_tinh_WGS84.geojson',color:'#7c2d12',visible:false},
-      {id:'city',name:'Ranh giới TP.HCM',file:'tp_hcm_WGS84.geojson',color:'#16a34a',visible:false,width:4},
+      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',color:'#16a34a',visible:false,width:4},
       {id:'ward',name:'Phường/Xã/Thị trấn',file:'phuong_xa_WGS84.geojson',color:'#f59e0b',visible:false,opacity:0.15}
     ];
 
@@ -196,5 +196,61 @@
       }
     };
   </script>
+  <script>
+// === ĐỒNG BỘ MÀU VIỀN TP.HCM THEO LEVEL TỔNG ===
+const levelStrokeColors = {
+  1: '#6c757d',  // Xám nhạt
+  2: '#856404',  // Vàng cam đậm
+  3: '#0c5460',  // Xanh dương đậm (Level 3 hiện tại)
+  4: '#058824',  // Xanh lá đậm
+  5: '#930710'   // Đỏ đậm
+};
+
+// Lấy Level từ server
+async function getCurrentLevel() {
+  try {
+    const res = await fetch('/api/total-level');
+    if (res.ok) {
+      const data = await res.json();
+      return data.level || 3;
+    }
+  } catch (err) {
+    console.warn('Không lấy được level, dùng mặc định Level 3');
+  }
+  return 3;
+}
+
+// Đồng bộ màu cho layer TP.HCM
+async function syncCityLayerColor() {
+  const level = await getCurrentLevel();
+  const strokeColor = levelStrokeColors[level] || '#0c5460';
+
+  map.getLayers().getArray().forEach(layer => {
+    const layerName = layer.get('name') || '';
+    const layerId = layer.get('id') || '';
+    const sourceUrl = layer.getSource()?.getUrl?.() || '';
+
+    if (
+      layerName.includes('thích nghi') ||
+      layerName.includes('BĐKH') ||
+      layerId === 'city' ||
+      sourceUrl.includes('tp_hcm_WGS84.geojson')
+    ) {
+      layer.setStyle(new ol.style.Style({
+        stroke: new ol.style.Stroke({
+          color: strokeColor,
+          width: 6
+        }),
+        fill: new ol.style.Fill({
+          color: 'rgba(255,255,255,0.05)'
+        })
+      }));
+    }
+  });
+}
+
+// Chạy tự động mỗi khi map render
+map.on('postrender', syncCityLayerColor);
+</script>
 </body>
 </html>
