@@ -2365,10 +2365,6 @@ app.get('/logout', (req, res) => {
   res.clearCookie('token');
   res.redirect('/?success=Đăng xuất thành công');
 });
-// API cho ban_do.html lấy Level tổng (đồng bộ với trang chủ và dashboard)
-app.get('/api/total-level', (req, res) => {
-  res.json({ level: currentOverallLevel });
-});
 // Khởi động server
 (async () => {
   try {

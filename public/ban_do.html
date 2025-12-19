@@ -74,7 +74,7 @@
 
   <div id="map"></div>
 
-  <!-- Panel điều khiển -->
+  <!-- Panel điều khiển (chỉ còn danh sách layer) -->
   <div id="controls">
     <div id="layer-list"></div>
   </div>
@@ -118,7 +118,7 @@
     map.addOverlay(overlay);
     document.getElementById('popup-closer').onclick = () => { overlay.setPosition(undefined); return false; };
 
-    // Cấu hình lớp - RIÊNG LAYER CITY KHÔNG ĐẶT MÀU CỐ ĐỊNH
+    // Cấu hình lớp
     const layersConfig = [
       {id:'rail',name:'Tuyến đường sắt',file:'hien_trang_tuyen_duong_sat_WGS84.geojson',color:'#7F7F7F',visible:false},
       {id:'road',name:'Mạng lưới đường bộ',file:'hien_trang_mang_luoi_duong_bo_WGS84.geojson',color:'#dc2626',visible:false},
@@ -126,7 +126,7 @@
       {id:'river',name:'Sông & kênh rạch',file:'hien_trang_song_noi_tinh_WGS84.geojson',color:'#0369a1',visible:false},
       {id:'dike',name:'Hệ thống đê điều',file:'hien_trang_he_thong_de_dieu_WGS84.geojson',color:'#1e40af',visible:false},
       {id:'landuse',name:'Sử dụng đất 2020',file:'hien_trang_su_dung_dat_cap_tinh_WGS84.geojson',color:'#7c2d12',visible:false},
-      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',color:null,visible:false,width:6}, // color: null → sẽ do script đồng bộ quyết định
+      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',color:'#16a34a',visible:false,width:4},
       {id:'ward',name:'Phường/Xã/Thị trấn',file:'phuong_xa_WGS84.geojson',color:'#f59e0b',visible:false,opacity:0.15}
     ];
 
@@ -135,9 +135,7 @@
     layersConfig.forEach(cfg => {
       const div = document.createElement('div');
       div.className = 'layer-item';
-      // Nếu layer city không có color → dùng màu tạm để hiển thị trong panel (có thể thay bằng màu mặc định)
-      const displayColor = cfg.color || '#16a34a';
-      div.innerHTML = `<div class="layer-color" style="background:${displayColor}"></div>
+      div.innerHTML = `<div class="layer-color" style="background:${cfg.color}"></div>
                        <span style="flex:1">${cfg.name}</span>
                        <label class="switch"><input type="checkbox" ${cfg.visible?'checked':''}><span class="slider"></span></label>`;
       document.getElementById('layer-list').appendChild(div);
@@ -146,23 +144,59 @@
       fetch(`data/${cfg.file}`)
         .then(r => r.ok ? r.json() : Promise.reject())
         .then(geojson => {
+          let styleConfig;
+
+          if (cfg.id === 'city') {
+            // Lấy level từ URL parameter (do index.ejs truyền qua ?level=...)
+            const urlParams = new URLSearchParams(window.location.search);
+            const level = parseInt(urlParams.get('level')) || 1; // mặc định level 1
+
+            // Màu đồng bộ với badge level trên trang chủ
+            const levelColors = {
+              1: '#f8f9fa',  // xám nhạt
+              2: '#fff3cd',  // vàng nhạt
+              3: '#d1ecf1',  // xanh dương nhạt
+              4: '#d4edda',  // xanh lá nhạt
+              5: '#f8d7da'   // đỏ nhạt (cảnh báo cao)
+            };
+
+            const fillColor = levelColors[level] || '#16a34a'; // fallback màu cũ
+            const strokeColor = {
+              1: '#6c757d',
+              2: '#856404',
+              3: '#0c5460',
+              4: '#058824',
+              5: '#dc3545'   // viền đỏ đậm cho level 5
+            }[level] || '#16a34a';
+
+            styleConfig = new ol.style.Style({
+              stroke: new ol.style.Stroke({
+                color: strokeColor,
+                width: cfg.width || 4
+              }),
+              fill: new ol.style.Fill({
+                color: fillColor + 'bb'  // độ trong suốt ~73% để nhìn rõ nền bản đồ
+              })
+            });
+
+          } else {
+            // Các layer khác giữ nguyên màu cấu hình cũ
+            styleConfig = new ol.style.Style({
+              stroke: new ol.style.Stroke({color: cfg.color, width: cfg.width || 2.5}),
+              fill: new ol.style.Fill({color: cfg.color + (cfg.opacity ? Math.round(cfg.opacity*255).toString(16).padStart(2,'0') : '33')})
+            });
+          }
+
           const layer = new ol.layer.Vector({
             source: new ol.source.Vector({
               features: new ol.format.GeoJSON().readFeatures(geojson, {
                 dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'
               })
             }),
-            style: new ol.style.Style({
-              stroke: new ol.style.Stroke({
-                color: cfg.color || '#ffffff',  // nếu cfg.color = null thì dùng màu trắng tạm
-                width: cfg.width || 2.5
-              }),
-              fill: new ol.style.Fill({
-                color: (cfg.color || '#ffffff') + (cfg.opacity ? Math.round(cfg.opacity*255).toString(16).padStart(2,'0') : '33')
-              })
-            }),
+            style: styleConfig,
             visible: cfg.visible
           });
+
           map.addLayer(layer);
           layerObjects[cfg.id] = layer;
           cb.addEventListener('change', () => layer.setVisible(cb.checked));
@@ -201,55 +235,6 @@
         document.exitFullscreen();
       }
     };
-
-    // === ĐỒNG BỘ MÀU VIỀN CHO LAYER "MỨC ĐỘ THÍCH NGHI VỚI BĐKH" THEO LEVEL TỔNG ===
-    const levelStrokeColors = {
-      1: '#6c757d',  // Level 1: Xám đậm
-      2: '#856404',  // Level 2: Vàng cam đậm
-      3: '#0c5460',  // Level 3: Xanh dương đậm (hiện tại)
-      4: '#058824',  // Level 4: Xanh lá đậm
-      5: '#930710'   // Level 5: Đỏ đậm (xuất sắc)
-    };
-
-    async function getCurrentLevel() {
-      try {
-        const res = await fetch('/api/total-level');
-        if (res.ok) {
-          const data = await res.json();
-          return data.level || 3;
-        }
-      } catch (err) {
-        console.warn('Không lấy được level từ server, dùng mặc định Level 3');
-      }
-      return 3;
-    }
-
-    async function syncCityLayerColor() {
-      const level = await getCurrentLevel();
-      const strokeColor = levelStrokeColors[level] || '#0c5460';
-
-      map.getLayers().getArray().forEach(layer => {
-        const layerId = layer.get('id') || '';
-        const source = layer.getSource();
-        const sourceUrl = source ? (source.getUrl ? source.getUrl() : '') : '';
-
-        if (layerId === 'city' || sourceUrl.includes('tp_hcm_WGS84.geojson')) {
-          layer.setStyle(new ol.style.Style({
-            stroke: new ol.style.Stroke({
-              color: strokeColor,
-              width: 6
-            }),
-            fill: new ol.style.Fill({
-              color: 'rgba(255,255,255,0.05)'
-            })
-          }));
-        }
-      });
-    }
-
-    // Chạy tự động khi map render và chạy lại sau 1 giây để chắc chắn layer đã load
-    map.on('postrender', syncCityLayerColor);
-    setTimeout(syncCityLayerColor, 1000);
   </script>
 </body>
 </html>
