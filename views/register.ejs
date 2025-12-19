@@ -56,7 +56,7 @@
         .sidebar-logo {
             display: flex;
             justify-content: center;
-            margin-bottom: 1.5rum;
+            margin-bottom: 1.5rem;
         }
 
         .sidebar-logo img {
@@ -249,84 +249,32 @@
             margin-top: 5px;
             background: #e2e8f0;
             transition: all 0.3s ease;
+            width: 100%;
         }
 
-        .password-strength.weak {
-            background: linear-gradient(to right, var(--danger-color) 33%, #e2e8f0 33%);
-        }
-
-        .password-strength.medium {
-            background: linear-gradient(to right, var(--warning-color) 66%, #e2e8f0 66%);
-        }
-
-        .password-strength.strong {
-            background: var(--success-color);
-        }
+        .password-strength.weak { background: var(--danger-color); width: 33%; }
+        .password-strength.medium { background: var(--warning-color); width: 66%; }
+        .password-strength.strong { background: var(--success-color); width: 100%; }
 
         @media (max-width: 992px) {
-            .sidebar {
-                margin-bottom: 2rem;
-                position: relative;
-                top: 0;
-            }
-
-            .main-content {
-                padding: 1.5rem;
-            }
-
-            .form-card {
-                max-width: 100%;
-            }
+            .sidebar { margin-bottom: 2rem; position: relative; top: 0; }
+            .main-content { padding: 1.5rem; }
+            .form-card { max-width: 100%; }
         }
 
         @media (max-width: 576px) {
-            .main-container {
-                padding: 1.5rem 1rem;
-            }
-
-            .form-card {
-                padding: 1.5rem;
-            }
-
-            .form-header {
-                font-size: 1.3rem;
-            }
-
-            .btn-primary, .btn-primary-custom {
-                padding: 0.7rem 1.5rem;
-                font-size: 1rem;
-            }
-
-            .btn-outline-secondary {
-                padding: 0.4rem 0.8rem;
-                font-size: 0.9rem;
-            }
-
-            .modal-body {
-                padding: 1.5rem;
-            }
+            .main-container { padding: 1.5rem 1rem; }
+            .form-card { padding: 1.5rem; }
+            .form-header { font-size: 1.3rem; }
+            .btn-primary, .btn-primary-custom { padding: 0.7rem 1.5rem; font-size: 1rem; }
+            .btn-outline-secondary { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+            .modal-body { padding: 1.5rem; }
         }
 
-        @keyframes slideInLeft {
-            from { transform: translateX(-100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes bounceIn {
-            from { opacity: 0; transform: scale(0.8); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
+        @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounceIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     </style>
 </head>
 <body>
@@ -336,38 +284,18 @@
             <nav class="col-md-3 col-lg-3 d-md-block sidebar">
                 <div class="position-sticky pt-3 px-3">
                     <div class="sidebar-logo">
-                        <img src="/logo.png" alt="WebGIS Logo" /> <!-- Thay bằng đường dẫn logo thực tế -->
+                        <img src="/logo.png" alt="WebGIS Logo" />
                     </div>
                     <div class="text-center mb-4">
                         <h4 class="text-primary mb-2">WebGIS</h4>
                         <h5 class="text-muted">Climate Smart City</h5>
                     </div>
                     <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link" href="/">
-                                <i class="fas fa-home"></i> Trang Chủ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/login">
-                                <i class="fas fa-sign-in-alt"></i> Đăng Nhập
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" href="/register">
-                                <i class="fas fa-user-plus"></i> Đăng Ký
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/about">
-                                <i class="fas fa-info-circle"></i> Giới Thiệu
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/contact">
-                                <i class="fas fa-envelope"></i> Liên Hệ
-                            </a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Trang Chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="/register"><i class="fas fa-user-plus"></i> Đăng Ký</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about"><i class="fas fa-info-circle"></i> Giới Thiệu</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/contact"><i class="fas fa-envelope"></i> Liên Hệ</a></li>
                     </ul>
                     <hr>
                     <div class="text-center">
@@ -414,15 +342,7 @@
 
                             <div class="mb-4 position-relative">
                                 <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Mật khẩu</label>
-                                <input 
-                                    type="password" 
-                                    class="form-control" 
-                                    id="password" 
-                                    name="password" 
-                                    placeholder="Nhập mật khẩu" 
-                                    required 
-                                    minlength="8" 
-                                    title="Mật khẩu phải có ít nhất 8 ký tự">
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8" title="Mật khẩu phải có ít nhất 8 ký tự">
                                 <button type="button" class="btn btn-outline-secondary position-absolute end-0 top-50 translate-middle-y" style="z-index: 10;" onclick="togglePassword('password')">
                                     <i class="fas fa-eye" id="password-toggle-icon"></i>
                                 </button>
@@ -467,32 +387,7 @@
         </div>
     </div>
 
-    <!-- Terms Modal -->
-    <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="termsModalLabel"><i class="fas fa-file-contract me-2"></i>Điều Khoản Dịch Vụ</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-                </div>
-                <div class="modal-body">
-                    <p><strong>1. Giới thiệu</strong></p>
-                    <p>Chào mừng bạn đến với WebGIS Climate Smart City - hệ thống quản lý và đánh giá chỉ số thành phố thông minh với khí hậu cho TP. Hồ Chí Minh.</p>
-                    <p><strong>2. Quyền và Trách Nhiệm</strong></p>
-                    <p>Bạn cam kết sử dụng hệ thống đúng mục đích, không chia sẻ thông tin đăng nhập và bảo mật dữ liệu.</p>
-                    <p><strong>3. Dữ Liệu</strong></p>
-                    <p>Tất cả dữ liệu được mã hóa và bảo mật theo chuẩn quốc tế. Chúng tôi chỉ sử dụng dữ liệu để cải thiện dịch vụ.</p>
-                    <p><strong>4. Hủy Bỏ</strong></p>
-                    <p>Bạn có thể hủy tài khoản bất cứ lúc nào. Chúng tôi có quyền tạm ngưng tài khoản vi phạm điều khoản.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Privacy Modal -->
+<!-- Privacy Modal -->
     <div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -528,7 +423,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script>
-        // Form validation and enhancements
         (function() {
             'use strict';
 
@@ -538,7 +432,7 @@
             const form = document.getElementById('registerForm');
             const passwordStrength = document.getElementById('password-strength');
 
-            // Password visibility toggle
+            // Toggle hiển thị mật khẩu
             window.togglePassword = function(fieldId) {
                 const input = document.getElementById(fieldId);
                 const icon = document.getElementById(`${fieldId}-toggle-icon`);
@@ -551,62 +445,68 @@
                 }
             }
 
-            // Password strength checker
-            function validatePassword() {
+            // Kiểm tra độ mạnh mật khẩu (chỉ để hiển thị thanh strength, không bắt buộc)
+            function updatePasswordStrength() {
                 const val = password.value;
-                const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-                const mediumRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/;
-                if (val.length >= 8) {
-                    if (strongRegex.test(val)) {
-                        password.classList.remove('is-invalid');
-                        password.classList.add('is-valid');
-                        passwordStrength.classList.remove('weak', 'medium');
-                        passwordStrength.classList.add('strong');
-                    } else if (mediumRegex.test(val)) {
-                        password.classList.remove('is-valid', 'is-invalid');
-                        passwordStrength.classList.remove('weak', 'strong');
-                        passwordStrength.classList.add('medium');
-                    } else {
-                        password.classList.remove('is-valid');
-                        password.classList.add('is-invalid');
-                        passwordStrength.classList.remove('medium', 'strong');
-                        passwordStrength.classList.add('weak');
-                    }
-                } else {
-                    password.classList.remove('is-valid', 'is-invalid');
-                    passwordStrength.classList.remove('weak', 'medium', 'strong');
+                passwordStrength.classList.remove('weak', 'medium', 'strong');
+
+                if (val.length === 0) return;
+
+                let strength = 'weak';
+                if (val.length >= 12) strength = 'strong';
+                else if (val.length >= 10) strength = 'medium';
+
+                // Bonus nếu có chữ hoa, số, ký tự đặc biệt
+                if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strength = 'medium';
+                if (/[A-Z]/.test(val) && /[0-9]/.test(val) && /[@$!%*?&]/.test(val)) strength = 'strong';
+
+                passwordStrength.classList.add(strength);
+            }
+
+            // Validation mật khẩu (chỉ kiểm tra độ dài)
+            function validatePassword() {
+                password.classList.remove('is-invalid', 'is-valid');
+                if (password.value.length >= 8) {
+                    password.classList.add('is-valid');
+                } else if (password.value.length > 0) {
+                    password.classList.add('is-invalid');
                 }
+                updatePasswordStrength();
                 validateConfirmPassword();
                 checkFormValidity();
             }
 
-            // Confirm password validation
+            // Validation xác nhận mật khẩu
             function validateConfirmPassword() {
-                if (confirmPassword.value && confirmPassword.value !== password.value) {
-                    confirmPassword.classList.add('is-invalid');
-                    confirmPassword.classList.remove('is-valid');
-                } else if (confirmPassword.value) {
-                    confirmPassword.classList.remove('is-invalid');
-                    confirmPassword.classList.add('is-valid');
-                } else {
-                    confirmPassword.classList.remove('is-invalid', 'is-valid');
+                confirmPassword.classList.remove('is-invalid', 'is-valid');
+                if (confirmPassword.value) {
+                    if (confirmPassword.value === password.value) {
+                        confirmPassword.classList.add('is-valid');
+                    } else {
+                        confirmPassword.classList.add('is-invalid');
+                    }
                 }
                 checkFormValidity();
             }
 
-            // Form validity and button state
+            // Kiểm tra toàn bộ form để enable/disable nút submit
             function checkFormValidity() {
-                const terms = document.getElementById('terms').checked;
-                const passwordValid = password.classList.contains('is-valid');
-                const confirmValid = confirmPassword.classList.contains('is-valid');
-                const allValid = form.checkValidity() && terms && passwordValid && confirmValid;
+                const termsChecked = document.getElementById('terms').checked;
+                const passwordValid = password.value.length >= 8;
+                const confirmValid = confirmPassword.value && confirmPassword.value === password.value;
+
+                const allValid = form.checkValidity() && termsChecked && passwordValid && confirmValid;
 
                 registerBtn.disabled = !allValid;
-                registerBtn.innerHTML = allValid
-                    ? '<i class="fas fa-user-plus me-2"></i>Sẵn Sàng Tạo!'
-                    : '<i class="fas fa-user-plus me-2"></i>Tạo Tài Khoản';
-                registerBtn.classList.toggle('btn-success', allValid);
-                registerBtn.classList.toggle('btn-primary-custom', !allValid);
+                if (allValid) {
+                    registerBtn.innerHTML = '<i class="fas fa-user-plus me-2"></i>Sẵn Sàng Tạo!';
+                    registerBtn.classList.remove('btn-primary-custom');
+                    registerBtn.classList.add('btn-success');
+                } else {
+                    registerBtn.innerHTML = '<i class="fas fa-user-plus me-2"></i>Tạo Tài Khoản';
+                    registerBtn.classList.remove('btn-success');
+                    registerBtn.classList.add('btn-primary-custom');
+                }
             }
 
             // Event listeners
@@ -617,9 +517,9 @@
                 el.addEventListener('change', checkFormValidity);
             });
 
-            // Form submission
+            // Submit form
             form.addEventListener('submit', function(e) {
-                if (!this.checkValidity() || !document.getElementById('terms').checked) {
+                if (!this.checkValidity() || !document.getElementById('terms').checked || password.value.length < 8 || confirmPassword.value !== password.value) {
                     e.preventDefault();
                     e.stopPropagation();
                 } else {
@@ -628,13 +528,6 @@
                     registerBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span><i class="fas fa-spinner fa-spin me-2"></i>Đang tạo...';
                 }
                 this.classList.add('was-validated');
-            });
-
-            // Modal focus management
-            document.querySelectorAll('.modal').forEach(modal => {
-                modal.addEventListener('shown.bs.modal', () => {
-                    modal.querySelector('.btn-close').focus();
-                });
             });
         })();
     </script>
