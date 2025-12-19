@@ -312,8 +312,9 @@
                         </h1>
                     </div>
 
-                    <!-- Iframe bản đồ -->
-                    <iframe src="ban_do.html" 
+                    <!-- Iframe bản đồ - ĐÃ SỬA ĐỂ TRUYỀN LEVEL -->
+                    <iframe src="ban_do.html?level=<%= overallLevel || 1 %>" 
+                            class="map-frame" 
                             style="width: 100%; height: 620px; border: none; display: block;" 
                             allowfullscreen 
                             loading="lazy">

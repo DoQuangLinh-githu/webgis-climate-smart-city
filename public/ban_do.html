@@ -28,11 +28,11 @@
       box-shadow:0 10px 40px rgba(0,0,0,0.6);
       border:1px solid rgba(255,255,255,0.1);
       transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: translateX(380px);
+      transform: translateX(380px); /* Mặc định ẩn */
     }
-
     #controls.open { transform: translateX(0); }
 
+    /* Nút toggle panel */
     #layer-toggle{
       position:absolute;
       bottom:15px;
@@ -51,28 +51,36 @@
     }
     #layer-toggle:hover{background:rgba(255,255,255,0.15);transform:scale(1.1);}
 
-    /* Bảng chú thích màu cho level */
+    /* Bảng chú thích màu (legend) */
     #level-legend {
       background: rgba(255,255,255,0.08);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 16px;
-      font-size: 13px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    #level-legend h5 {
+      margin: 0 0 10px 0;
+      color: #60a5fa;
+      font-weight: 600;
+      font-size: 14px;
     }
     .legend-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin: 6px 0;
+      gap: 12px;
+      margin: 7px 0;
     }
     .legend-color {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
       flex-shrink: 0;
-      border: 2px solid rgba(255,255,255,0.3);
+      border: 2px solid rgba(255,255,255,0.4);
     }
 
+    /* Danh sách layer */
     .layer-item{
       display:flex;align-items:center;gap:12px;padding:10px 0;font-size:13.5px;
       border-top:1px solid rgba(255,255,255,0.08);
@@ -86,6 +94,7 @@
     input:checked+.slider{background:#3b82f6}
     input:checked+.slider:before{transform:translateX(22px)}
 
+    /* Nút trên cùng bên phải */
     #top-right{position:absolute;top:15px;right:15px;z-index:1000;display:flex;gap:10px;}
     .btn-control{
       background:rgba(255,255,255,0.15);color:white;border:none;width:44px;height:44px;
@@ -94,6 +103,7 @@
     }
     .btn-control:hover{background:rgba(255,255,255,0.25);transform:scale(1.05)}
 
+    /* Popup */
     .ol-popup{
       position:absolute;background:rgba(15,23,42,0.98);color:white;padding:16px;border-radius:14px;
       min-width:300px;bottom:45px;left:-150px;box-shadow:0 12px 40px rgba(0,0,0,0.6);
@@ -112,29 +122,34 @@
 
   <div id="map"></div>
 
+  <!-- Nút mở/đóng panel -->
   <div id="layer-toggle" title="Mở/Đóng lớp bản đồ">
     <i class="fas fa-layer-group"></i>
   </div>
 
+  <!-- Panel điều khiển -->
   <div id="controls">
-    <!-- BẢNG CHÚ THÍCH MÀU MỚI -->
+    <!-- BẢNG CHÚ THÍCH MÀU -->
     <div id="level-legend">
-      <div style="font-weight:600; margin-bottom:8px; color:#60a5fa;">Mức độ thích nghi với BĐKH</div>
+      <h5>Mức độ thích nghi với BĐKH</h5>
       <div class="legend-item"><div class="legend-color" style="background:#f8f9fa; border-color:#6c757d;"></div><span>Level 1 - Rất thấp</span></div>
       <div class="legend-item"><div class="legend-color" style="background:#fff3cd; border-color:#856404;"></div><span>Level 2 - Thấp</span></div>
       <div class="legend-item"><div class="legend-color" style="background:#d1ecf1; border-color:#0c5460;"></div><span>Level 3 - Trung bình</span></div>
       <div class="legend-item"><div class="legend-color" style="background:#d4edda; border-color:#058824;"></div><span>Level 4 - Cao</span></div>
-      <div class="legend-item"><div class="legend-color" style="background:#cce5ff; border-color:#930710;"></div><span>Level 5 - Rất cao (cảnh báo)</span></div>
+      <div class="legend-item"><div class="legend-color" style="background:#cce5ff; border-color:#930710;"></div><span>Level 5 - Rất cao / Cảnh báo</span></div>
     </div>
 
+    <!-- Danh sách layer -->
     <div id="layer-list"></div>
   </div>
 
+  <!-- Nút trên cùng -->
   <div id="top-right">
     <button class="btn-control" id="satellite-btn" title="Chuyển nền vệ tinh"><i class="fas fa-satellite"></i></button>
     <button class="btn-control" id="fullscreen-btn" title="Toàn màn hình"><i class="fas fa-expand"></i></button>
   </div>
 
+  <!-- Popup -->
   <div id="popup" class="ol-popup" style="display:none;">
     <a href="#" id="popup-closer" class="close">×</a>
     <h4 id="popup-title">Thông tin đối tượng</h4>
@@ -142,8 +157,7 @@
   </div>
 
   <script>
-    // ... (giữ nguyên phần map, popup, toggle như cũ)
-
+    // Bản đồ nền
     const osm = new ol.layer.Tile({ source: new ol.source.OSM(), visible: true });
     const satellite = new ol.layer.Tile({
       source: new ol.source.XYZ({
@@ -162,15 +176,18 @@
       })
     });
 
+    // Popup
     const popup = document.getElementById('popup');
     const overlay = new ol.Overlay({ element: popup, autoPan: { animation: { duration: 250 } } });
     map.addOverlay(overlay);
     document.getElementById('popup-closer').onclick = () => { overlay.setPosition(undefined); return false; };
 
+    // Toggle panel
     const controls = document.getElementById('controls');
     const toggleBtn = document.getElementById('layer-toggle');
     toggleBtn.addEventListener('click', () => controls.classList.toggle('open'));
 
+    // Cấu hình lớp
     const layersConfig = [
       {id:'rail',name:'Tuyến đường sắt',file:'hien_trang_tuyen_duong_sat_WGS84.geojson',color:'#7F7F7F',visible:false},
       {id:'road',name:'Mạng lưới đường bộ',file:'hien_trang_mang_luoi_duong_bo_WGS84.geojson',color:'#dc2626',visible:false},
@@ -178,7 +195,7 @@
       {id:'river',name:'Sông & kênh rạch',file:'hien_trang_song_noi_tinh_WGS84.geojson',color:'#0369a1',visible:false},
       {id:'dike',name:'Hệ thống đê điều',file:'hien_trang_he_thong_de_dieu_WGS84.geojson',color:'#1e40af',visible:false},
       {id:'landuse',name:'Sử dụng đất 2020',file:'hien_trang_su_dung_dat_cap_tinh_WGS84.geojson',color:'#7c2d12',visible:false},
-      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',color:'#16a34a',visible:true,width:4},  // bật mặc định để thấy màu
+      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',color:'#16a34a',visible:true,width:4},
       {id:'ward',name:'Phường/Xã/Thị trấn',file:'phuong_xa_WGS84.geojson',color:'#f59e0b',visible:false,opacity:0.15}
     ];
 
@@ -199,9 +216,11 @@
           let styleConfig;
 
           if (cfg.id === 'city') {
+            // Lấy level từ trang chủ
             const urlParams = new URLSearchParams(window.location.search);
             const level = parseInt(urlParams.get('level')) || 1;
 
+            // Màu chính xác theo badge level trên index.ejs
             const levelStyles = {
               1: { fill: '#f8f9fa', stroke: '#6c757d' },
               2: { fill: '#fff3cd', stroke: '#856404' },
@@ -214,7 +233,7 @@
 
             styleConfig = new ol.style.Style({
               stroke: new ol.style.Stroke({ color: style.stroke, width: cfg.width || 4 }),
-              fill: new ol.style.Fill({ color: style.fill + 'aa' })
+              fill: new ol.style.Fill({ color: style.fill + 'aa' }) // opacity ~66%
             });
 
           } else {
@@ -226,7 +245,9 @@
 
           const layer = new ol.layer.Vector({
             source: new ol.source.Vector({
-              features: new ol.format.GeoJSON().readFeatures(geojson, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' })
+              features: new ol.format.GeoJSON().readFeatures(geojson, {
+                dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'
+              })
             }),
             style: styleConfig,
             visible: cfg.visible
@@ -239,7 +260,7 @@
         .catch(() => div.style.opacity = '0.5');
     });
 
-    // Các phần còn lại giữ nguyên (popup click, satellite, fullscreen...)
+    // Click hiển thị popup thông tin
     map.on('singleclick', evt => {
       let found = false;
       map.forEachFeatureAtPixel(evt.pixel, f => {
@@ -256,11 +277,13 @@
       if (!found) overlay.setPosition(undefined);
     });
 
+    // Nút chuyển nền vệ tinh
     document.getElementById('satellite-btn').onclick = () => {
       osm.setVisible(!osm.getVisible());
       satellite.setVisible(!satellite.getVisible());
     };
 
+    // Nút toàn màn hình
     document.getElementById('fullscreen-btn').onclick = () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen();
