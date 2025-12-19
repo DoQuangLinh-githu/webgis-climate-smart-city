@@ -12,13 +12,11 @@
     html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a;font-family:'Inter',sans-serif;color:white}
     #map{width:100%;height:100%}
 
-    /* Panel điều khiển - góc dưới bên phải */
+    /* Panel điều khiển - có thể thu gọn */
     #controls{
       position:absolute;
       bottom:15px;
       right:15px;
-      left:auto;
-      top:auto;
       z-index:1000;
       background:rgba(15,23,42,0.95);
       backdrop-filter:blur(12px);
@@ -29,6 +27,39 @@
       overflow-y:auto;
       box-shadow:0 10px 40px rgba(0,0,0,0.6);
       border:1px solid rgba(255,255,255,0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateX(380px); /* Mặc định ẩn ra ngoài bên phải */
+    }
+
+    /* Khi mở rộng */
+    #controls.open {
+      transform: translateX(0);
+    }
+
+    /* Nút toggle để mở/đóng panel */
+    #layer-toggle{
+      position:absolute;
+      bottom:15px;
+      right:15px;
+      z-index:1001;
+      background:rgba(15,23,42,0.95);
+      backdrop-filter:blur(12px);
+      width:52px;
+      height:52px;
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      box-shadow:0 8px 25px rgba(0,0,0,0.5);
+      border:1px solid rgba(255,255,255,0.1);
+      font-size:20px;
+      transition: all 0.3s ease;
+    }
+
+    #layer-toggle:hover{
+      background:rgba(255,255,255,0.15);
+      transform:scale(1.1);
     }
 
     .layer-item{
@@ -74,7 +105,12 @@
 
   <div id="map"></div>
 
-  <!-- Panel điều khiển (chỉ còn danh sách layer) -->
+  <!-- Nút toggle layer panel -->
+  <div id="layer-toggle" title="Mở/Đóng lớp bản đồ">
+    <i class="fas fa-layer-group"></i>
+  </div>
+
+  <!-- Panel điều khiển (mặc định thu gọn) -->
   <div id="controls">
     <div id="layer-list"></div>
   </div>
@@ -118,6 +154,18 @@
     map.addOverlay(overlay);
     document.getElementById('popup-closer').onclick = () => { overlay.setPosition(undefined); return false; };
 
+    // Toggle panel layer
+    const controls = document.getElementById('controls');
+    const toggleBtn = document.getElementById('layer-toggle');
+
+    toggleBtn.addEventListener('click', () => {
+      controls.classList.toggle('open');
+    });
+
+    // Optional: Tự động mở khi hover (nếu bạn muốn)
+    // toggleBtn.addEventListener('mouseenter', () => controls.classList.add('open'));
+    // controls.addEventListener('mouseleave', () => controls.classList.remove('open'));
+
     // Cấu hình lớp
     const layersConfig = [
       {id:'rail',name:'Tuyến đường sắt',file:'hien_trang_tuyen_duong_sat_WGS84.geojson',color:'#7F7F7F',visible:false},
@@ -147,40 +195,30 @@
           let styleConfig;
 
           if (cfg.id === 'city') {
-            // Lấy level từ URL parameter (do index.ejs truyền qua ?level=...)
             const urlParams = new URLSearchParams(window.location.search);
-            const level = parseInt(urlParams.get('level')) || 1; // mặc định level 1
+            const level = parseInt(urlParams.get('level')) || 1;
 
-            // Màu đồng bộ với badge level trên trang chủ
-            const levelColors = {
-              1: '#f8f9fa',  // xám nhạt
-              2: '#fff3cd',  // vàng nhạt
-              3: '#d1ecf1',  // xanh dương nhạt
-              4: '#d4edda',  // xanh lá nhạt
-              5: '#f8d7da'   // đỏ nhạt (cảnh báo cao)
+            const levelStyles = {
+              1: { fill: '#f8f9fa', stroke: '#6c757d' },
+              2: { fill: '#fff3cd', stroke: '#856404' },
+              3: { fill: '#d1ecf1', stroke: '#0c5460' },
+              4: { fill: '#d4edda', stroke: '#058824' },
+              5: { fill: '#cce5ff', stroke: '#930710' }
             };
 
-            const fillColor = levelColors[level] || '#16a34a'; // fallback màu cũ
-            const strokeColor = {
-              1: '#6c757d',
-              2: '#856404',
-              3: '#0c5460',
-              4: '#058824',
-              5: '#dc3545'   // viền đỏ đậm cho level 5
-            }[level] || '#16a34a';
+            const style = levelStyles[level] || { fill: '#16a34a', stroke: '#16a34a' };
 
             styleConfig = new ol.style.Style({
               stroke: new ol.style.Stroke({
-                color: strokeColor,
+                color: style.stroke,
                 width: cfg.width || 4
               }),
               fill: new ol.style.Fill({
-                color: fillColor + 'bb'  // độ trong suốt ~73% để nhìn rõ nền bản đồ
+                color: style.fill + 'aa'
               })
             });
 
           } else {
-            // Các layer khác giữ nguyên màu cấu hình cũ
             styleConfig = new ol.style.Style({
               stroke: new ol.style.Stroke({color: cfg.color, width: cfg.width || 2.5}),
               fill: new ol.style.Fill({color: cfg.color + (cfg.opacity ? Math.round(cfg.opacity*255).toString(16).padStart(2,'0') : '33')})
