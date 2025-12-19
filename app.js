@@ -311,7 +311,7 @@ app.use(
 
 // ==== Rate Limit ====
 const windowMs = parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000;
-const maxRequests = parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100;
+const maxRequests = parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 1000;
 
 app.use(
   rateLimit({
