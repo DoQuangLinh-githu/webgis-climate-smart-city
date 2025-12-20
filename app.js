@@ -17,7 +17,7 @@ const math = require('mathjs');
 const { Pool } = require('pg');
 const { uploadToNextDrive } = require('./drive-multi.js')
 
-console.log('🚀 Khởi động hệ thống WebGIS Climate Smart City...');
+console.log('🚀 Khởi động hệ thống Climate Smart City...');
 
 // Express app
 const app = express();
