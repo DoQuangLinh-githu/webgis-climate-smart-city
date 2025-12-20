@@ -448,7 +448,7 @@ const paramFields = {
     { key: 'CO2eb', label: 'Lượng phát thải CO2 cơ bản (tấn)' },
     { key: 'CO2et', label: 'Lượng phát thải CO2 hiện tại (tấn)' }
   ],
-  'R_S_water': [
+  'R_S-water': [
     { key: 'S_water_present', label: 'Diện tích mặt nước hiện tại (m²)' },
     { key: 'S_op_present', label: 'Diện tích không gian mở hiện tại (m²)' },
     { key: 'S_water_plan', label: 'Diện tích mặt nước theo kế hoạch (m²)' },
@@ -1066,7 +1066,7 @@ app.post(
 
       const indicatorCodes = [
         'ENI_RWE', 'SENIRE', 'EI_Save', 'EI_LR', 'SLI', 'GBpromo', 'VNGBI', 'R_CO2e',
-        'R_S_water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
+        'R_S-water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
         'NMT', 'PT_c', 'PT1000', 'STL', 'SRRW', 'RoadCap', 'AQstation', 'AQdata', 'CleanAirPlan', 'AQI_TDE',
         'WImanage', 'WI_loss', 'WI_rr', 'FloodRisk', 'Ewater', 'Ewwater', 'DigWater', 'R_USWA',
         'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
