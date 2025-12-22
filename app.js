@@ -1318,7 +1318,7 @@ app.get('/cndl', authenticateToken, async (req, res) => {
 });
 
 // Route POST /cndl/preview – ĐÃ SỬA (KHÔNG CÓ FORMULAS TRÙNG)
-app.post('/cndl/preview', authenticateToken, checkRole('admin'), async (req, res) => {
+app.post('/cndl/preview', authenticateToken, async (req, res) => {
   try {
     const { indicatorCode, params } = req.body;
 
