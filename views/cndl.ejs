@@ -1522,24 +1522,17 @@
                 <!-- Indicator 22: AQstation -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 22:Mật độ trạm quan trắc không khí tự động, liên tục</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá dựa trên lựa chọn điểm số từ 1 đến 5."></i>
+                        <h5>Chỉ số 22: Mật độ trạm quan trắc không khí tự động, liên tục</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa trong quản lý nước."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="AQstation_AQstation" name="AQstation[params][AQstation]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
-                                        <option value="1">1</option>
-                                        <option value="2">2</option>
-                                        <option value="3">3</option>
-                                        <option value="4">4</option>
-                                        <option value="5">5</option>
-                                    </select>
+                                    <input type="number" id="AQstation_AQstation" name="AQstation[params][AQstation]" class="form-control" step="0.1" min="1" max="5">
                                     <label for="AQstation_AQstation">
-                                        Điểm đánh giá (AQstation, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mật độ trạm quan trắc không khí tự động, liên tục (1-5)"></i>
+                                        Điểm đánh giá (AQstation)
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mật độ trạm quan trắc không khí tự động, liên tục"></i>
                                     </label>
                                 </div>
                             </div>
