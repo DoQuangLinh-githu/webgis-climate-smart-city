@@ -130,17 +130,8 @@
             outline: none;
         }
 
-        /* FIXED: Input group cho password */
-        .input-group {
-            position: relative;
-        }
-
         .input-group .form-control {
             padding-right: 3rem;
-        }
-
-        .input-group-text:hover {
-            color: var(--primary-color);
         }
 
         .btn-primary, .btn-primary-custom {
@@ -184,50 +175,6 @@
             text-decoration: underline;
         }
 
-        .alert {
-            border-radius: 12px;
-            padding: 1.2rem 1.5rem;
-            animation: bounceIn 0.6s ease-in-out;
-        }
-
-        .form-text, .form-check-label {
-            color: #6c757d;
-            font-size: 0.95rem;
-        }
-
-        .invalid-feedback, .valid-feedback {
-            font-size: 0.9rem;
-        }
-
-        .modal-content {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border-radius: 20px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        .modal-header {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
-            color: white;
-            border-radius: 15px 15px 0 0;
-            font-size: 1.3rem;
-            font-weight: 600;
-        }
-
-        .modal-body {
-            padding: 2rem;
-            font-size: 1rem;
-            line-height: 1.8;
-        }
-
-        .modal-footer .btn-secondary {
-            border-radius: 30px;
-            padding: 0.7rem 1.5rem;
-            transition: all 0.3s ease;
-        }
-
         .password-strength {
             height: 8px;
             border-radius: 8px;
@@ -241,23 +188,8 @@
         .password-strength.medium { background: var(--warning-color); width: 66%; }
         .password-strength.strong { background: var(--success-color); width: 100%; }
 
-        @media (max-width: 992px) {
-            .sidebar { margin-bottom: 2rem; position: relative; top: 0; }
-            .main-content { padding: 1.5rem; }
-            .form-card { max-width: 100%; }
-        }
-
-        @media (max-width: 576px) {
-            .main-container { padding: 1.5rem 1rem; }
-            .form-card { padding: 1.5rem; }
-            .form-header { font-size: 1.3rem; }
-            .btn-primary, .btn-primary-custom { padding: 0.7rem 1.5rem; font-size: 1rem; }
-            .modal-body { padding: 1.5rem; }
-        }
-
         @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes bounceIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
         @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     </style>
 </head>
@@ -298,7 +230,7 @@
                         <form method="POST" action="/register" class="needs-validation" novalidate id="registerForm">
                             <div class="mb-4">
                                 <label for="username" class="form-label"><i class="fas fa-user me-1"></i>Tên người dùng</label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tên người dùng" required pattern="[a-zA-Z0-9_]{3,20}" title="3-20 ký tự, chỉ chữ, số và gạch dưới">
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tên người dùng" required pattern="[a-zA-Z0-9_]{3,20}">
                                 <div class="invalid-feedback">Tên người dùng phải có 3-20 ký tự (chữ, số, gạch dưới)</div>
                                 <div class="form-text">Sẽ dùng để đăng nhập và hiển thị</div>
                             </div>
@@ -310,31 +242,26 @@
                                 <div class="form-text">Dùng để xác nhận và khôi phục mật khẩu</div>
                             </div>
 
-                            <!-- FIXED: Dùng input-group cho password -->
+                            <!-- Mật khẩu -->
                             <div class="mb-4">
                                 <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Mật khẩu</label>
                                 <div class="input-group">
-                                    <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8" title="Mật khẩu phải có ít nhất 8 ký tự">
-                                    <button class="btn btn-outline-secondary"
-                                            type="button"
-                                            onclick="togglePassword('password')">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
                                         <i class="fas fa-eye" id="password-icon"></i>
                                     </button>
-
                                 </div>
                                 <div class="invalid-feedback">Mật khẩu phải có ít nhất 8 ký tự</div>
                                 <div class="form-text">Độ dài tối thiểu: 8 ký tự</div>
                                 <div class="password-strength" id="password-strength"></div>
                             </div>
 
-                            <!-- FIXED: Dùng input-group cho confirm password -->
+                            <!-- Xác nhận mật khẩu -->
                             <div class="mb-4">
                                 <label for="confirmPassword" class="form-label"><i class="fas fa-lock me-1"></i>Xác nhận mật khẩu</label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required minlength="8">
-                                    <button class="btn btn-outline-secondary"
-                                            type="button"
-                                            onclick="togglePassword('confirmPassword')">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
                                         <i class="fas fa-eye" id="confirmPassword-icon"></i>
                                     </button>
                                 </div>
@@ -367,8 +294,7 @@
             </main>
         </div>
     </div>
-
-    <!-- Terms Modal -->
+<!-- Terms Modal -->
     <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -429,11 +355,11 @@
             const form = document.getElementById('registerForm');
             const passwordStrength = document.getElementById('password-strength');
 
-            // Toggle hiển thị mật khẩu
+            // Hàm toggle hiển thị/ẩn mật khẩu
             window.togglePassword = function(fieldId) {
                 const input = document.getElementById(fieldId);
                 const icon = document.getElementById(fieldId + '-icon');
-                
+
                 if (input.type === 'password') {
                     input.type = 'text';
                     icon.classList.remove('fa-eye');
@@ -445,7 +371,7 @@
                 }
             }
 
-            // Kiểm tra độ mạnh mật khẩu
+            // Cập nhật thanh độ mạnh mật khẩu
             function updatePasswordStrength() {
                 const val = password.value;
                 passwordStrength.classList.remove('weak', 'medium', 'strong');
@@ -457,13 +383,12 @@
                 if (val.length >= 12) strength = 'strong';
                 else if (val.length >= 10) strength = 'medium';
 
-                if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strength = 'medium';
+                if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strength = strength === 'weak' ? 'medium' : strength;
                 if (/[A-Z]/.test(val) && /[0-9]/.test(val) && /[@$!%*?&]/.test(val)) strength = 'strong';
 
                 passwordStrength.classList.add(strength);
             }
 
-            // Validation mật khẩu
             function validatePassword() {
                 password.classList.remove('is-invalid', 'is-valid');
                 if (password.value.length >= 8) {
@@ -476,7 +401,6 @@
                 checkFormValidity();
             }
 
-            // Validation xác nhận mật khẩu
             function validateConfirmPassword() {
                 confirmPassword.classList.remove('is-invalid', 'is-valid');
                 if (confirmPassword.value) {
@@ -489,7 +413,6 @@
                 checkFormValidity();
             }
 
-            // Kiểm tra toàn bộ form
             function checkFormValidity() {
                 const termsChecked = document.getElementById('terms').checked;
                 const passwordValid = password.value.length >= 8;
@@ -517,7 +440,6 @@
                 el.addEventListener('change', checkFormValidity);
             });
 
-            // Submit form
             form.addEventListener('submit', function(e) {
                 if (!this.checkValidity() || !document.getElementById('terms').checked || password.value.length < 8 || confirmPassword.value !== password.value) {
                     e.preventDefault();
@@ -530,7 +452,6 @@
                 this.classList.add('was-validated');
             });
 
-            // Initial check
             checkFormValidity();
         })();
     </script>
