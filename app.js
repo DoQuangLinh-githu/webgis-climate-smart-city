@@ -179,10 +179,8 @@ const formulas = {
     return isNaN(result) || !isFinite(result) ? 0 : Math.min(5, Math.max(0, result));
   },
   'AQstation': (p) => {
-    const aqstation = parseFloat(p.AQstation) || 0;
-    const a_city = parseFloat(p.A_city) || 1;
-    const result = aqstation / a_city;
-    return isNaN(result) || !isFinite(result) ? 0 : result;
+    const result = parseFloat(p.AQstation) || 0;
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(10, Math.max(0, result));
   },
   'AQdata': (p) => {
     const result = parseFloat(p.AQdata) || 0;

@@ -1523,37 +1523,28 @@
                 <div class="field-card">
                     <div class="field-header">
                         <h5>Chỉ số 22:Mật độ trạm quan trắc không khí tự động, liên tục</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên số trạm quan trắc trên diện tích."></i>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá dựa trên lựa chọn điểm số từ 1 đến 5."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" id="AQstation_AQstation" name="AQstation[params][AQstation]" class="form-control" step="any">
+                                    <select id="AQstation_AQstation" name="AQstation[params][AQstation]" class="form-select">
+                                        <option value="" disabled selected>Chọn điểm</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
                                     <label for="AQstation_AQstation">
-                                        Số trạm quan trắc không khí (AQstation, trạm)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Số trạm quan trắc không khí tự động, liên tục"></i>
+                                        Điểm đánh giá (AQstation, 1-5)
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mật độ trạm quan trắc không khí tự động, liên tục (1-5)"></i>
                                     </label>
                                 </div>
                             </div>
                             <div class="col-md-1 text-end">
                                 <a href="https://docs.google.com/spreadsheets/d/1Oagncd3wZB_2c_K373jhehi1rBTJIK9c/edit?gid=1230951820#gid=1230951820" target="_blank" title="Xem tài liệu hỗ trợ">
-                                    <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="row mb-3 align-items-end">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="number" id="A_city_AQstation" name="AQstation[params][A_city]" class="form-control" step="any">
-                                    <label for="A_city_AQstation">
-                                        Tổng diện tích thành phố (A_city, ha)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Tổng diện tích của thành phố"></i>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-1 text-end">
-                                <a href="https://docs.google.com/spreadsheets/d/1Km-wK_MSoWUTupZhU8EU0gQrnRhEuKZd/edit?gid=1440591943#gid=1440591943" target="_blank" title="Xem tài liệu hỗ trợ">
                                     <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                 </a>
                             </div>
@@ -1564,7 +1555,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Indicator 23: AQdata -->
                 <div class="field-card">
                     <div class="field-header">
@@ -1601,7 +1591,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Indicator 24: CleanAirPlan -->
                 <div class="field-card">
                     <div class="field-header">
