@@ -180,7 +180,7 @@ const formulas = {
   },
   'AQstation': (p) => {
     const result = parseFloat(p.AQstation) || 0;
-    return isNaN(result) || !isFinite(result) ? 0 : Math.min(10, Math.max(0, result));
+    return isNaN(result) || !isFinite(result) ? 0 : Math.max(0, result);
   },
   'AQdata': (p) => {
     const result = parseFloat(p.AQdata) || 0;
