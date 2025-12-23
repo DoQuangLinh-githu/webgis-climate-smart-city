@@ -124,10 +124,46 @@
             font-size: 1rem;
         }
 
+        /* FIXED: Thêm padding-right cho input có nút toggle */
+        .form-control.with-toggle {
+            padding-right: 3.5rem;
+        }
+
         .form-control:focus {
             border-color: var(--primary-color);
             box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
             outline: none;
+        }
+
+        /* FIXED: Style mới cho nút toggle password */
+        .password-toggle-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 5;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .password-toggle-btn:focus {
+            outline: none;
+            color: var(--primary-color);
+        }
+
+        /* FIXED: Container cho input và button */
+        .password-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
 
         .btn-primary, .btn-primary-custom {
@@ -188,15 +224,6 @@
             border-radius: 12px;
             padding: 1.2rem 1.5rem;
             animation: bounceIn 0.6s ease-in-out;
-            position: relative;
-            opacity: 0;
-            transform: translateY(-20px);
-            transition: opacity 0.4s ease, transform 0.4s ease;
-        }
-
-        .alert.show {
-            opacity: 1;
-            transform: translateY(0);
         }
 
         .form-text, .form-check-label {
@@ -284,7 +311,7 @@
             <nav class="col-md-3 col-lg-3 d-md-block sidebar">
                 <div class="position-sticky pt-3 px-3">
                     <div class="sidebar-logo">
-                        <img src="/logo.png" alt="WebGIS Logo" />
+                        <img src="https://via.placeholder.com/120" alt="WebGIS Logo" />
                     </div>
                     <div class="text-center mb-4">
                         <h5 class="text-muted">Climate Smart City</h5>
@@ -311,51 +338,44 @@
                         <h2><i class="fas fa-user-plus me-2"></i>Đăng Ký Tài Khoản</h2>
                     </div>
                     <div class="card-body p-4">
-                        <% if (success) { %>
-                            <div class="alert alert-success alert-dismissible fade show animate__animated animate__bounceIn" role="alert">
-                                <i class="fas fa-check-circle me-2"></i><%= success %>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                            </div>
-                        <% } %>
-                        <% if (error) { %>
-                            <div class="alert alert-danger alert-dismissible fade show animate__animated animate__bounceIn" role="alert">
-                                <i class="fas fa-exclamation-triangle me-2"></i><%= error %>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                            </div>
-                        <% } %>
-
                         <form method="POST" action="/register" class="needs-validation" novalidate id="registerForm">
                             <div class="mb-4">
                                 <label for="username" class="form-label"><i class="fas fa-user me-1"></i>Tên người dùng</label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tên người dùng" required pattern="[a-zA-Z0-9_]{3,20}" title="3-20 ký tự, chỉ chữ, số và gạch dưới" value="<%= typeof req !== 'undefined' && req.body?.username ? req.body.username : '' %>">
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tên người dùng" required pattern="[a-zA-Z0-9_]{3,20}" title="3-20 ký tự, chỉ chữ, số và gạch dưới">
                                 <div class="invalid-feedback">Tên người dùng phải có 3-20 ký tự (chữ, số, gạch dưới)</div>
                                 <div class="form-text">Sẽ dùng để đăng nhập và hiển thị</div>
                             </div>
 
                             <div class="mb-4">
                                 <label for="email" class="form-label"><i class="fas fa-envelope me-1"></i>Email</label>
-                                <input type="email" class="form-control" id="email" name="email" placeholder="Nhập email" required value="<%= typeof req !== 'undefined' && req.body?.email ? req.body.email : '' %>">
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Nhập email" required>
                                 <div class="invalid-feedback">Vui lòng nhập email hợp lệ</div>
                                 <div class="form-text">Dùng để xác nhận và khôi phục mật khẩu</div>
                             </div>
 
-                            <div class="mb-4 position-relative">
+                            <!-- FIXED: Cấu trúc mới cho trường mật khẩu -->
+                            <div class="mb-4">
                                 <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Mật khẩu</label>
-                                <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8" title="Mật khẩu phải có ít nhất 8 ký tự">
-                                <button type="button" class="btn btn-outline-secondary position-absolute end-0 top-50 translate-middle-y" style="z-index: 10;" onclick="togglePassword('password')">
-                                    <i class="fas fa-eye" id="password-toggle-icon"></i>
-                                </button>
+                                <div class="password-input-wrapper">
+                                    <input type="password" class="form-control with-toggle" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8" title="Mật khẩu phải có ít nhất 8 ký tự">
+                                    <button type="button" class="password-toggle-btn" onclick="togglePassword('password')">
+                                        <i class="fas fa-eye" id="password-toggle-icon"></i>
+                                    </button>
+                                </div>
                                 <div class="invalid-feedback">Mật khẩu phải có ít nhất 8 ký tự</div>
                                 <div class="form-text">Độ dài tối thiểu: 8 ký tự</div>
                                 <div class="password-strength mt-2" id="password-strength"></div>
                             </div>
 
-                            <div class="mb-4 position-relative">
+                            <!-- FIXED: Cấu trúc mới cho trường xác nhận mật khẩu -->
+                            <div class="mb-4">
                                 <label for="confirmPassword" class="form-label"><i class="fas fa-lock me-1"></i>Xác nhận mật khẩu</label>
-                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required minlength="8">
-                                <button type="button" class="btn btn-outline-secondary position-absolute end-0 top-50 translate-middle-y" style="z-index: 10;" onclick="togglePassword('confirmPassword')">
-                                    <i class="fas fa-eye" id="confirmPassword-toggle-icon"></i>
-                                </button>
+                                <div class="password-input-wrapper">
+                                    <input type="password" class="form-control with-toggle" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required minlength="8">
+                                    <button type="button" class="password-toggle-btn" onclick="togglePassword('confirmPassword')">
+                                        <i class="fas fa-eye" id="confirmPassword-toggle-icon"></i>
+                                    </button>
+                                </div>
                                 <div class="invalid-feedback">Mật khẩu xác nhận không khớp</div>
                             </div>
 
@@ -386,7 +406,33 @@
         </div>
     </div>
 
-<!-- Privacy Modal -->
+    <!-- Terms Modal -->
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="termsModalLabel"><i class="fas fa-file-contract me-2"></i>Điều Khoản Dịch Vụ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>1. Chấp Nhận Điều Khoản</strong></p>
+                    <p>Bằng cách đăng ký và sử dụng Climate Smart City, bạn đồng ý tuân thủ các điều khoản này.</p>
+                    <p><strong>2. Quyền và Nghĩa Vụ</strong></p>
+                    <ul>
+                        <li>Bảo mật thông tin đăng nhập</li>
+                        <li>Không chia sẻ tài khoản</li>
+                        <li>Sử dụng dữ liệu đúng mục đích</li>
+                        <li>Tuân thủ quy định pháp luật</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
     <div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -403,14 +449,6 @@
                         <li>Token JWT có thời hạn 24h</li>
                         <li>Kết nối HTTPS an toàn</li>
                         <li>Backup dữ liệu hàng ngày</li>
-                    </ul>
-                    <p><strong>3. Chia Sẻ Dữ Liệu</strong></p>
-                    <p>Chúng tôi không chia sẻ dữ liệu cá nhân với bên thứ ba, trừ khi có yêu cầu pháp lý.</p>
-                    <p><strong>4. Quyền Của Bạn</strong></p>
-                    <ul>
-                        <li>Xem, sửa, xóa dữ liệu cá nhân</li>
-                        <li>Hủy tài khoản bất cứ lúc nào</li>
-                        <li>Nhận thông báo qua email</li>
                     </ul>
                 </div>
                 <div class="modal-footer">
@@ -431,20 +469,23 @@
             const form = document.getElementById('registerForm');
             const passwordStrength = document.getElementById('password-strength');
 
-            // Toggle hiển thị mật khẩu
+            // FIXED: Toggle hiển thị mật khẩu
             window.togglePassword = function(fieldId) {
                 const input = document.getElementById(fieldId);
                 const icon = document.getElementById(`${fieldId}-toggle-icon`);
+                
                 if (input.type === 'password') {
                     input.type = 'text';
-                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
                 } else {
                     input.type = 'password';
-                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
                 }
             }
 
-            // Kiểm tra độ mạnh mật khẩu (chỉ để hiển thị thanh strength, không bắt buộc)
+            // Kiểm tra độ mạnh mật khẩu
             function updatePasswordStrength() {
                 const val = password.value;
                 passwordStrength.classList.remove('weak', 'medium', 'strong');
@@ -455,14 +496,13 @@
                 if (val.length >= 12) strength = 'strong';
                 else if (val.length >= 10) strength = 'medium';
 
-                // Bonus nếu có chữ hoa, số, ký tự đặc biệt
                 if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strength = 'medium';
                 if (/[A-Z]/.test(val) && /[0-9]/.test(val) && /[@$!%*?&]/.test(val)) strength = 'strong';
 
                 passwordStrength.classList.add(strength);
             }
 
-            // Validation mật khẩu (chỉ kiểm tra độ dài)
+            // Validation mật khẩu
             function validatePassword() {
                 password.classList.remove('is-invalid', 'is-valid');
                 if (password.value.length >= 8) {
@@ -488,7 +528,7 @@
                 checkFormValidity();
             }
 
-            // Kiểm tra toàn bộ form để enable/disable nút submit
+            // Kiểm tra toàn bộ form
             function checkFormValidity() {
                 const termsChecked = document.getElementById('terms').checked;
                 const passwordValid = password.value.length >= 8;
