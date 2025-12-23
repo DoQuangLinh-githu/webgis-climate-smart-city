@@ -12,7 +12,7 @@
     html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f172a;font-family:'Inter',sans-serif;color:white}
     #map{width:100%;height:100%}
 
-    /* Panel điều khiển - thu gọn/mở rộng */
+    /* Panel chính */
     #controls{
       position:absolute;
       bottom:15px;
@@ -28,11 +28,16 @@
       box-shadow:0 10px 40px rgba(0,0,0,0.6);
       border:1px solid rgba(255,255,255,0.1);
       transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: translateX(380px); /* Mặc định ẩn */
     }
-    #controls.open { transform: translateX(0); }
 
-    /* Nút toggle panel */
+    /* Trạng thái chỉ hiển thị legend */
+    #controls.legend-only #layer-list { display: none; }
+    #controls.legend-only { width: 340px; }
+
+    /* Trạng thái mở rộng hiển thị cả layer */
+    #controls.full { width: 340px; }
+
+    /* Nút toggle */
     #layer-toggle{
       position:absolute;
       bottom:15px;
@@ -51,36 +56,38 @@
     }
     #layer-toggle:hover{background:rgba(255,255,255,0.15);transform:scale(1.1);}
 
-    /* Bảng chú thích màu (legend) */
+    /* Bảng chú thích mức độ */
     #level-legend {
       background: rgba(255,255,255,0.08);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
       margin-bottom: 18px;
-      font-size: 13.5px;
-      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 13.8px;
+      border: 1px solid rgba(255,255,255,0.12);
     }
     #level-legend h5 {
-      margin: 0 0 10px 0;
+      margin: 0 0 14px 0;
       color: #60a5fa;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 15px;
+      text-align: center;
     }
     .legend-item {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 7px 0;
+      margin: 10px 0;
     }
     .legend-color {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       flex-shrink: 0;
-      border: 2px solid rgba(255,255,255,0.4);
+      border: 2px solid rgba(255,255,255,0.5);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
 
-    /* Danh sách layer */
+    /* Danh sách layer - mặc định ẩn khi chỉ xem legend */
     .layer-item{
       display:flex;align-items:center;gap:12px;padding:10px 0;font-size:13.5px;
       border-top:1px solid rgba(255,255,255,0.08);
@@ -94,7 +101,7 @@
     input:checked+.slider{background:#3b82f6}
     input:checked+.slider:before{transform:translateX(22px)}
 
-    /* Nút trên cùng bên phải */
+    /* Nút trên cùng */
     #top-right{position:absolute;top:15px;right:15px;z-index:1000;display:flex;gap:10px;}
     .btn-control{
       background:rgba(255,255,255,0.15);color:white;border:none;width:44px;height:44px;
@@ -122,24 +129,24 @@
 
   <div id="map"></div>
 
-  <!-- Nút mở/đóng panel -->
-  <div id="layer-toggle" title="Mở/Đóng lớp bản đồ">
+  <!-- Nút toggle layer -->
+  <div id="layer-toggle" title="Mở/Đóng danh sách lớp bản đồ">
     <i class="fas fa-layer-group"></i>
   </div>
 
-  <!-- Panel điều khiển -->
-  <div id="controls">
-    <!-- BẢNG CHÚ THÍCH MÀU -->
+  <!-- Panel chính: luôn có legend, layer list ẩn/mở khi toggle -->
+  <div id="controls" class="legend-only">
+    <!-- Bảng chú thích mức độ - LUÔN HIỂN THỊ -->
     <div id="level-legend">
       <h5>Mức độ thích nghi với BĐKH</h5>
       <div class="legend-item"><div class="legend-color" style="background:#f65e5e; border-color:#E53935;"></div><span>Level 1 - Rất thấp</span></div>
-      <div class="legend-item"><div class="legend-color" style="background:#ecc131; border-color:#FB8C00;"></div><span>Level 2 - Thấp</span></div>
+      <div class="legend-item"><div class="legend-color" style="background:#FB8C00; border-color:#f77e1a;"></div><span>Level 2 - Thấp</span></div>
       <div class="legend-item"><div class="legend-color" style="background:#FDD835; border-color:#FDD835;"></div><span>Level 3 - Trung bình</span></div>
       <div class="legend-item"><div class="legend-color" style="background:#4cf073; border-color:#43A047;"></div><span>Level 4 - Cao</span></div>
-      <div class="legend-item"><div class="legend-color" style="background:#4594e9; border-color:#1E88E5;"></div><span>Level 5 - Rất cao / Cảnh báo </span></div>
+      <div class="legend-item"><div class="legend-color" style="background:#4594e9; border-color:#1E88E5;"></div><span>Level 5 - Rất cao / Cảnh báo</span></div>
     </div>
 
-    <!-- Danh sách layer -->
+    <!-- Danh sách layer - mặc định ẨN, hiện khi nhấn nút -->
     <div id="layer-list"></div>
   </div>
 
@@ -182,12 +189,14 @@
     map.addOverlay(overlay);
     document.getElementById('popup-closer').onclick = () => { overlay.setPosition(undefined); return false; };
 
-    // Toggle panel
+    // Toggle giữa chỉ legend và full layer list
     const controls = document.getElementById('controls');
     const toggleBtn = document.getElementById('layer-toggle');
-    toggleBtn.addEventListener('click', () => controls.classList.toggle('open'));
+    toggleBtn.addEventListener('click', () => {
+      controls.classList.toggle('legend-only');
+    });
 
-    // Cấu hình lớp
+    // Cấu hình layer
     const layersConfig = [
       {id:'rail',name:'Tuyến đường sắt',file:'hien_trang_tuyen_duong_sat_WGS84.geojson',color:'#7F7F7F',visible:false},
       {id:'road',name:'Mạng lưới đường bộ',file:'hien_trang_mang_luoi_duong_bo_WGS84.geojson',color:'#dc2626',visible:false},
@@ -195,72 +204,88 @@
       {id:'river',name:'Sông & kênh rạch',file:'hien_trang_song_noi_tinh_WGS84.geojson',color:'#0369a1',visible:false},
       {id:'dike',name:'Hệ thống đê điều',file:'hien_trang_he_thong_de_dieu_WGS84.geojson',color:'#1e40af',visible:false},
       {id:'landuse',name:'Sử dụng đất 2020',file:'hien_trang_su_dung_dat_cap_tinh_WGS84.geojson',color:'#7c2d12',visible:false},
-      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',color:'#16a34a',visible:true,width:4},
+      {id:'city',name:'Mức độ thích nghi với BĐKH',file:'tp_hcm_WGS84.geojson',visible:true,width:4},
       {id:'ward',name:'Phường/Xã/Thị trấn',file:'phuong_xa_WGS84.geojson',color:'#f59e0b',visible:false,opacity:0.15}
     ];
 
     const layerObjects = {};
 
     layersConfig.forEach(cfg => {
-      const div = document.createElement('div');
-      div.className = 'layer-item';
-      div.innerHTML = `<div class="layer-color" style="background:${cfg.color}"></div>
-                       <span style="flex:1">${cfg.name}</span>
-                       <label class="switch"><input type="checkbox" ${cfg.visible?'checked':''}><span class="slider"></span></label>`;
-      document.getElementById('layer-list').appendChild(div);
-      const cb = div.querySelector('input');
+      // Tạo switch chỉ cho các layer KHÔNG phải 'city' (city luôn bật)
+      if (cfg.id !== 'city') {
+        const div = document.createElement('div');
+        div.className = 'layer-item';
+        div.innerHTML = `<div class="layer-color" style="background:${cfg.color}"></div>
+                         <span style="flex:1">${cfg.name}</span>
+                         <label class="switch"><input type="checkbox" ${cfg.visible?'checked':''}><span class="slider"></span></label>`;
+        document.getElementById('layer-list').appendChild(div);
+        const cb = div.querySelector('input');
+        var layer; // khai báo trước để dùng trong catch
 
-      fetch(`data/${cfg.file}`)
-        .then(r => r.ok ? r.json() : Promise.reject())
-        .then(geojson => {
-          let styleConfig;
+        fetch(`data/${cfg.file}`)
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(geojson => {
+            const styleConfig = new ol.style.Style({
+              stroke: new ol.style.Stroke({color: cfg.color || '#888', width: cfg.width || 2.5}),
+              fill: new ol.style.Fill({color: (cfg.color || '#888') + (cfg.opacity ? Math.round(cfg.opacity*255).toString(16).padStart(2,'0') : '33')})
+            });
 
-          if (cfg.id === 'city') {
-            // Lấy level từ trang chủ
+            layer = new ol.layer.Vector({
+              source: new ol.source.Vector({
+                features: new ol.format.GeoJSON().readFeatures(geojson, {
+                  dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'
+                })
+              }),
+              style: styleConfig,
+              visible: cfg.visible
+            });
+
+            map.addLayer(layer);
+            layerObjects[cfg.id] = layer;
+            if (cb) cb.addEventListener('change', () => layer.setVisible(cb.checked));
+          })
+          .catch(() => {
+            if (div) div.style.opacity = '0.5';
+          });
+      } else {
+        // Layer city - luôn load, không có switch
+        fetch(`data/${cfg.file}`)
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(geojson => {
             const urlParams = new URLSearchParams(window.location.search);
-            const level = parseInt(urlParams.get('level')) || 1;
+            const level = parseInt(urlParams.get('level')) || 3;
 
-            // Màu chính xác theo badge level trên index.ejs
             const levelStyles = {
-            1: { fill: '#f65e5e', stroke: '#E53935' },
-            2: { fill: '#ecc131', stroke: '#FB8C00' },
-            3: { fill: '#FDD835', stroke: '#FDD835' },
-            4: { fill: '#4cf073', stroke: '#43A047' },
-            5: { fill: '#4594e9', stroke: '#1E88E5' }
-          };
+              1: { fill: '#f65e5e', stroke: '#E53935' },
+              2: { fill: '#FB8C00', stroke: '#f77e1a' },
+              3: { fill: '#FDD835', stroke: '#FDD835' },
+              4: { fill: '#4cf073', stroke: '#43A047' },
+              5: { fill: '#4594e9', stroke: '#1E88E5' }
+            };
 
             const style = levelStyles[level] || { fill: '#16a34a', stroke: '#16a34a' };
 
-            styleConfig = new ol.style.Style({
+            const styleConfig = new ol.style.Style({
               stroke: new ol.style.Stroke({ color: style.stroke, width: cfg.width || 4 }),
-              fill: new ol.style.Fill({ color: style.fill + 'aa' }) // opacity ~66%
+              fill: new ol.style.Fill({ color: style.fill + 'aa' })
             });
 
-          } else {
-            styleConfig = new ol.style.Style({
-              stroke: new ol.style.Stroke({color: cfg.color, width: cfg.width || 2.5}),
-              fill: new ol.style.Fill({color: cfg.color + (cfg.opacity ? Math.round(cfg.opacity*255).toString(16).padStart(2,'0') : '33')})
+            const layer = new ol.layer.Vector({
+              source: new ol.source.Vector({
+                features: new ol.format.GeoJSON().readFeatures(geojson, {
+                  dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'
+                })
+              }),
+              style: styleConfig,
+              visible: true
             });
-          }
 
-          const layer = new ol.layer.Vector({
-            source: new ol.source.Vector({
-              features: new ol.format.GeoJSON().readFeatures(geojson, {
-                dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'
-              })
-            }),
-            style: styleConfig,
-            visible: cfg.visible
+            map.addLayer(layer);
           });
-
-          map.addLayer(layer);
-          layerObjects[cfg.id] = layer;
-          cb.addEventListener('change', () => layer.setVisible(cb.checked));
-        })
-        .catch(() => div.style.opacity = '0.5');
+      }
     });
 
-    // Click hiển thị popup thông tin
+    // Click hiển thị popup
     map.on('singleclick', evt => {
       let found = false;
       map.forEachFeatureAtPixel(evt.pixel, f => {
@@ -277,13 +302,13 @@
       if (!found) overlay.setPosition(undefined);
     });
 
-    // Nút chuyển nền vệ tinh
+    // Nút vệ tinh
     document.getElementById('satellite-btn').onclick = () => {
       osm.setVisible(!osm.getVisible());
       satellite.setVisible(!satellite.getVisible());
     };
 
-    // Nút toàn màn hình
+    // Nút fullscreen
     document.getElementById('fullscreen-btn').onclick = () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen();
