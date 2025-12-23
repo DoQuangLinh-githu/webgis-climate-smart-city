@@ -355,10 +355,17 @@
             const form = document.getElementById('registerForm');
             const passwordStrength = document.getElementById('password-strength');
 
-            // Hàm toggle hiển thị/ẩn mật khẩu
+            if (!password || !confirmPassword || !registerBtn || !form || !passwordStrength) {
+                console.error('Một số phần tử form không tồn tại!');
+                return;
+            }
+
+            // Hàm toggle hiển thị/ẩn mật khẩu - QUAN TRỌNG NHẤT
             window.togglePassword = function(fieldId) {
                 const input = document.getElementById(fieldId);
                 const icon = document.getElementById(fieldId + '-icon');
+
+                if (!input || !icon) return;
 
                 if (input.type === 'password') {
                     input.type = 'text';
@@ -369,7 +376,7 @@
                     icon.classList.remove('fa-eye-slash');
                     icon.classList.add('fa-eye');
                 }
-            }
+            };
 
             // Cập nhật thanh độ mạnh mật khẩu
             function updatePasswordStrength() {
@@ -383,8 +390,12 @@
                 if (val.length >= 12) strength = 'strong';
                 else if (val.length >= 10) strength = 'medium';
 
-                if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strength = strength === 'weak' ? 'medium' : strength;
-                if (/[A-Z]/.test(val) && /[0-9]/.test(val) && /[@$!%*?&]/.test(val)) strength = 'strong';
+                if (/[A-Z]/.test(val) && /[0-9]/.test(val)) {
+                    if (strength === 'weak') strength = 'medium';
+                }
+                if (/[A-Z]/.test(val) && /[0-9]/.test(val) && /[@$!%*?&]/.test(val)) {
+                    strength = 'strong';
+                }
 
                 passwordStrength.classList.add(strength);
             }
@@ -421,6 +432,7 @@
                 const allValid = form.checkValidity() && termsChecked && passwordValid && confirmValid;
 
                 registerBtn.disabled = !allValid;
+
                 if (allValid) {
                     registerBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Sẵn Sàng Đăng Ký!';
                     registerBtn.classList.remove('btn-primary-custom');
@@ -435,6 +447,7 @@
             // Event listeners
             password.addEventListener('input', validatePassword);
             confirmPassword.addEventListener('input', validateConfirmPassword);
+
             document.querySelectorAll('input, .form-check-input').forEach(el => {
                 el.addEventListener('input', checkFormValidity);
                 el.addEventListener('change', checkFormValidity);
@@ -445,13 +458,15 @@
                     e.preventDefault();
                     e.stopPropagation();
                 } else {
-                    registerBtn.querySelector('.spinner-border').classList.remove('d-none');
+                    const spinner = registerBtn.querySelector('.spinner-border');
+                    if (spinner) spinner.classList.remove('d-none');
                     registerBtn.disabled = true;
                     registerBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Đang tạo tài khoản...';
                 }
                 this.classList.add('was-validated');
             });
 
+            // Khởi tạo trạng thái ban đầu
             checkFormValidity();
         })();
     </script>
