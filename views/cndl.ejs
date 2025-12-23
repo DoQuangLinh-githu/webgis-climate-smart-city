@@ -421,7 +421,7 @@
                 <!-- Indicator 1: ENI_RWE -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
+                        <h5>Chỉ số 1:Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên năng lượng tái tạo và tổng tiêu thụ."></i>
                     </div>
                     <div class="card-body p-3">
@@ -515,7 +515,7 @@
                 <!-- Indicator 2: SENIRE -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Năng lượng tái tạo trong tổng nguồn cung năng lượng sơ cấp</h5>
+                        <h5>Chỉ số2:Năng lượng tái tạo trong tổng nguồn cung năng lượng sơ cấp</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Chỉ số phần trăm năng lượng điện từ các nguồn năng lượng tái tạo trong tổng cung năng lượng."></i>
                     </div>
                     <div class="card-body p-3">
@@ -557,11 +557,55 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Indicator 3: EI_Save -->
+                <!-- Indicator 3: R_CO2e -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số tiết kiệm điện</h5>
+                        <h5>Chỉ số 3:Giảm phát thải CO2 từ tiêu thụ nhiên liệu hóa thạch</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên lượng phát thải CO2 từ năng lượng hóa thạch."></i>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row mb-3 align-items-end">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" id="CO2eb_R_CO2e" name="R_CO2e[params][CO2eb]" class="form-control" step="any">
+                                    <label for="CO2eb_R_CO2e">
+                                        Phát thải CO2 kịch bản BAU (CO2eb, tCO2e)
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Phát thải CO2 trong kịch bản kinh doanh thông thường"></i>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <a href="https://drive.google.com/drive/folders/1DMPVC3GcswYjzOrIXD_Gw8Y5OIIzjVK1" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="row mb-3 align-items-end">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" id="CO2et_R_CO2e" name="R_CO2e[params][CO2et]" class="form-control" step="any">
+                                    <label for="CO2et_R_CO2e">
+                                        Phát thải CO2 kịch bản chuyển đổi (CO2et, tCO2e)
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Phát thải CO2 trong kịch bản chuyển đổi xanh"></i>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <a href="https://drive.google.com/drive/folders/1LAPN_-EHCNv-xeqRSXaUpSQ9NspBri4_" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button type="button" class="btn preview-btn" data-indicator="R_CO2e">Xem trước kết quả</button>
+                        <div class="chart-container" id="chart_R_CO2e">
+                            <canvas id="rCo2eChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Indicator 4: EI_Save -->
+                <div class="field-card">
+                    <div class="field-header">
+                        <h5>Chỉ số 4:Chỉ số tiết kiệm điện</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên lượng điện tiết kiệm và tổng tiêu thụ điện."></i>
                     </div>
                     <div class="card-body p-3">
@@ -604,10 +648,10 @@
                     </div>
                 </div>
 
-                <!-- Indicator 4: EI_LR -->
+                <!-- Indicator 5: EI_LR -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Hiệu quả vận hành hệ thống điện thông minh</h5>
+                        <h5>Chỉ số 5:Hiệu quả vận hành hệ thống điện thông minh</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên điện năng đưa vào và giao đến người tiêu dùng."></i>
                     </div>
                     <div class="card-body p-3">
@@ -650,10 +694,10 @@
                     </div>
                 </div>
 
-                <!-- Indicator 5: SLI -->
+                <!-- Indicator 6: SLI -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Hệ thống chiếu sáng đường phố tiết kiệm năng lượng</h5>
+                        <h5>Chỉ số 6:Hệ thống chiếu sáng đường phố tiết kiệm năng lượng</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên số đèn tiết kiệm năng lượng và tự động hóa."></i>
                     </div>
                     <div class="card-body p-3">
@@ -712,10 +756,10 @@
                     </div>
                 </div>
 
-                <!-- Indicator 6: GBpromo -->
+                <!-- Indicator 7: GBpromo -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Mức độ thúc đẩy các công trình xanh</h5>
+                        <h5>Chỉ số 7:Mức độ thúc đẩy các công trình xanh</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá dựa trên chính sách thúc đẩy công trình xanh."></i>
                     </div>
                     <div class="card-body p-3">
@@ -749,10 +793,10 @@
                     </div>
                 </div>
 
-                <!-- Indicator 7: VNGBI -->
+                <!-- Indicator 8: VNGBI -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Xây dựng các công trình xanh</h5>
+                        <h5>Chỉ số 8:Xây dựng các công trình xanh</h5>
                         <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên số tòa nhà xanh và diện tích xây dựng."></i>
                     </div>
                     <div class="card-body p-3">
@@ -823,52 +867,6 @@
                         <button type="button" class="btn preview-btn" data-indicator="VNGBI">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_VNGBI">
                             <canvas id="vngbiChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Indicator 8: R_CO2e -->
-                <div class="field-card">
-                    <div class="field-header">
-                        <h5>Giảm phát thải CO2 từ tiêu thụ nhiên liệu hóa thạch</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên lượng phát thải CO2 từ năng lượng hóa thạch."></i>
-                    </div>
-                    <div class="card-body p-3">
-                        <div class="row mb-3 align-items-end">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="number" id="CO2eb_R_CO2e" name="R_CO2e[params][CO2eb]" class="form-control" step="any">
-                                    <label for="CO2eb_R_CO2e">
-                                        Phát thải CO2 kịch bản BAU (CO2eb, tCO2e)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Phát thải CO2 trong kịch bản kinh doanh thông thường"></i>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-1 text-end">
-                                <a href="https://drive.google.com/drive/folders/1DMPVC3GcswYjzOrIXD_Gw8Y5OIIzjVK1" target="_blank" title="Xem tài liệu hỗ trợ">
-                                    <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="row mb-3 align-items-end">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="number" id="CO2et_R_CO2e" name="R_CO2e[params][CO2et]" class="form-control" step="any">
-                                    <label for="CO2et_R_CO2e">
-                                        Phát thải CO2 kịch bản chuyển đổi (CO2et, tCO2e)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Phát thải CO2 trong kịch bản chuyển đổi xanh"></i>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-1 text-end">
-                                <a href="https://drive.google.com/drive/folders/1LAPN_-EHCNv-xeqRSXaUpSQ9NspBri4_" target="_blank" title="Xem tài liệu hỗ trợ">
-                                    <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <button type="button" class="btn preview-btn" data-indicator="R_CO2e">Xem trước kết quả</button>
-                        <div class="chart-container" id="chart_R_CO2e">
-                            <canvas id="rCo2eChart"></canvas>
                         </div>
                     </div>
                 </div>
