@@ -787,27 +787,34 @@ app.get('/', async (req, res) => {
     const indicators = indicatorsRes.rows;
 
     /* ===============================
-       2. ASSESSMENTS + TRỌNG SỐ CHỈ SỐ
-       =============================== */
-    const assessmentsRes = await client.query(
-      `
-      SELECT
-        a.domain_id,
-        a.indicator_id,
-        a.score_awarded,
-        COALESCE(a.date::text, '') AS date_str,
-        iw.weight_within_domain
-      FROM Assessments_Template a
-      LEFT JOIN indicatorweights iw
-        ON a.indicator_id = iw.indicator_id
-       AND a.domain_id = iw.domain_id
-      WHERE a.city = $1 AND a.year = $2
-      ORDER BY a.domain_id, a.indicator_id
-      `,
-      [city, year]
-    );
+   2. ASSESSMENTS + TRỌNG SỐ CHỈ SỐ
+   (GUEST – chỉ đọc)
+   =============================== */
+  const assessmentsRes = await client.query(
+    `
+    SELECT
+      a.domain_id,
+      a.indicator_id,
+      a.value,               -- ✅ GIÁ TRỊ
+      a.score_awarded,
+      a.level,
+      COALESCE(a.date::text, '') AS date_str,
+      d.name AS domain_name, -- ✅ TÊN LĨNH VỰC
+      i.name AS indicator_name,
+      iw.weight_within_domain
+    FROM Assessments_Template a
+    JOIN Domains d ON a.domain_id = d.domain_id
+    JOIN Indicators i ON a.indicator_id = i.indicator_id
+    LEFT JOIN indicatorweights iw
+      ON a.indicator_id = iw.indicator_id
+    AND a.domain_id = iw.domain_id
+    WHERE a.city = $1 AND a.year = $2
+    ORDER BY a.domain_id, a.indicator_id
+    `,
+    [city, year]
+  );
 
-    const assessments = assessmentsRes.rows;
+  const assessments = assessmentsRes.rows;
 
     /* ===============================
        3. TRỌNG SỐ LĨNH VỰC
@@ -1048,9 +1055,13 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     const assessmentsRes = await pool.query(
       `
       SELECT 
+        a.assessment_id,
         a.domain_id,
         a.indicator_id,
+        a.value,
         a.score_awarded,
+        a.level,
+        a.date,
         d.name AS domain_name,
         i.name AS indicator_name,
         iw.weight_within_domain
@@ -1059,7 +1070,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
       JOIN Indicators i ON a.indicator_id = i.indicator_id
       LEFT JOIN indicatorweights iw
         ON a.indicator_id = iw.indicator_id
-       AND a.domain_id = iw.domain_id
+      AND a.domain_id = iw.domain_id
       WHERE a.city = $1 AND a.year = $2
       ORDER BY a.domain_id, a.indicator_id
       `,
