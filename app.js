@@ -197,8 +197,8 @@ const formulas = {
       return 0;
     }
     const totalDaysAboveThreshold = exceedDays.reduce((sum, days) => sum + (parseFloat(days) || 0), 0);
-    const result = (totalDaysAboveThreshold / totalDays) * 100;
-    return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, Math.max(0, result));
+    const result = totalDaysAboveThreshold / totalDays;  // Đã bỏ * 100
+    return isNaN(result) || !isFinite(result) ? 0 : Math.min(1, Math.max(0, result));  // Giới hạn từ 0 đến 1
   },
   'WImanage': (p) => {
     const result = parseFloat(p.WImanage) || 0;
@@ -237,7 +237,7 @@ const formulas = {
   },
   'WasteInit': (p) => {
     const result = parseFloat(p.Waste_Init) || 0;
-    return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
+    return Math.max(1, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
   },
   'R_USWA_waste': (p) => {
     const result = (parseFloat(p.W_landfill) || 0) / (parseFloat(p.W_waste_generate) || 1) * 100;
