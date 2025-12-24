@@ -834,32 +834,34 @@ app.get('/', async (req, res) => {
        =============================== */
     const domainScores = {};
 
-    domains.forEach(domain => {
-      const domainAssessments = assessments.filter(
-        a => a.domain_id === domain.domain_id
-      );
+domains.forEach(domain => {
+  const domainAssessments = assessments.filter(
+    a => a.domain_id === domain.domain_id
+  );
 
-      domainScores[domain.domain_id] = domainAssessments.reduce(
-        (sum, a) => {
-          const Zi = Number(a.score_awarded) || 0;
-          const wi = Number(a.weight_within_domain) || 0;
-          return sum + wi * Zi;
-        },
-        0
-      );
-    });
+  domainScores[domain.domain_id] = Number(
+    domainAssessments.reduce((sum, a) => {
+      const Zi = Number(a.score_awarded) || 0;
+      const wi = Number(a.weight_within_domain) || 0;
+      return sum + wi * Zi;
+    }, 0).toFixed(3)
+  );
+});
+
 
     /* ===============================
        5. ĐIỂM TỔNG HỢP
        Total = Σ(wDomain × DomainScore)
        =============================== */
-    const totalScore = Object.entries(domainScores).reduce(
-      (sum, [domainId, domainScore]) => {
-        const wDomain = domainWeights[domainId] || 0;
-        return sum + domainScore * wDomain;
-      },
-      0
-    );
+    const totalScore = Number(
+  Object.entries(domainScores).reduce(
+    (sum, [domainId, domainScore]) => {
+      const wDomain = Number(domainWeights[domainId]) || 0;
+      return sum + domainScore * wDomain;
+    },
+    0
+  ).toFixed(3)
+);
 
     /* ===============================
        6. LEVEL TỔNG THỂ (DỰA TRÊN %)
@@ -1098,33 +1100,34 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
        =============================== */
     const domainScores = {};
 
-    domains.forEach(domain => {
-      const domainAssessments = assessments.filter(
-        a => a.domain_id === domain.domain_id
-      );
+domains.forEach(domain => {
+  const domainAssessments = assessments.filter(
+    a => a.domain_id === domain.domain_id
+  );
 
-      domainScores[domain.domain_id] = domainAssessments.reduce(
-        (sum, a) => {
-          const Zi = Number(a.score_awarded) || 0;
-          const wi = Number(a.weight_within_domain) || 0;
-          return sum + wi * Zi;
-        },
-        0
-      );
-    });
+  domainScores[domain.domain_id] = Number(
+    domainAssessments.reduce((sum, a) => {
+      const Zi = Number(a.score_awarded) || 0;
+      const wi = Number(a.weight_within_domain) || 0;
+      return sum + wi * Zi;
+    }, 0).toFixed(3)
+  );
+});
+
 
     /* ===============================
-       5. TÍNH ĐIỂM TỔNG HỢP
+       5. ĐIỂM TỔNG HỢP
        Total = Σ(wDomain × DomainScore)
-       (công thức 6)
        =============================== */
-    const totalScore = Object.entries(domainScores).reduce(
-      (sum, [domainId, domainScore]) => {
-        const wDomain = domainWeights[domainId] || 0;
-        return sum + domainScore * wDomain;
-      },
-      0
-    );
+    const totalScore = Number(
+  Object.entries(domainScores).reduce(
+    (sum, [domainId, domainScore]) => {
+      const wDomain = Number(domainWeights[domainId]) || 0;
+      return sum + domainScore * wDomain;
+    },
+    0
+  ).toFixed(3)
+);
 
     /* ===============================
        6. TÍNH LEVEL TỔNG THỂ
