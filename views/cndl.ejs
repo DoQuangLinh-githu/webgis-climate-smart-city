@@ -2518,7 +2518,7 @@
     }
 </style>
 
-<!-- JavaScript for validation, preview (ĐÃ XÓA phần file) -->
+<!-- JavaScript for validation, preview (ĐÃ CẬP NHẬT ĐỂ HỖ TRỢ NHẬP SỐ THEO KIỂU VIỆT NAM) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -2541,105 +2541,122 @@ document.addEventListener('DOMContentLoaded', () => {
     updateClock();
     setInterval(updateClock, 1000);
 
-    // === HÀM CHUẨN HÓA SỐ: Cho phép nhập tự do, nhưng chỉ chấp nhận số hợp lệ ===
+    // Toggle required fields on accordion show/hide (giữ nguyên)
+    document.querySelectorAll('.accordion-collapse').forEach(collapse => {
+        collapse.addEventListener('show.bs.collapse', function() {
+            this.querySelectorAll('input, select').forEach(input => input.setAttribute('required', ''));
+        });
+        collapse.addEventListener('hide.bs.collapse', function() {
+            this.querySelectorAll('input, select').forEach(input => {
+                input.removeAttribute('required');
+                input.classList.remove('is-invalid');
+                const feedback = input.parentNode.querySelector('.invalid-feedback');
+                if (feedback) feedback.remove();
+            });
+        });
+    });
+
+    // === HÀM CHUẨN HÓA SỐ - Cho phép nhập thoải mái, tự động format ===
     function normalizeNumberInput(input) {
         input.addEventListener('input', function(e) {
             let value = this.value;
 
-            // Xóa các ký tự không hợp lệ (chỉ giữ số, dấu chấm, dấu phẩy, dấu trừ ở đầu)
+            // Chỉ giữ lại số, dấu chấm, dấu phẩy và dấu trừ (ở đầu)
             value = value.replace(/[^0-9.,-]/g, '');
 
             // Chỉ cho phép 1 dấu trừ ở đầu
-            const minusCount = (value.match(/-/g) || []).length;
-            if (minusCount > 1 || (value.indexOf('-') > 0)) {
+            if (value.indexOf('-') > 0 || (value.match(/-/g) || []).length > 1) {
                 value = value.replace(/-/g, '');
                 if (this.value.startsWith('-')) value = '-' + value;
             }
 
-            // Giới hạn chỉ 1 dấu chấm hoặc 1 dấu phẩy làm thập phân
-            // Tự động chuyển về chuẩn: dùng dấu chấm làm thập phân
-            const parts = value.split(/[,]/); // tách theo phẩy
-            if (parts.length > 2) {
-                // Nếu có nhiều hơn 1 phẩy → coi phẩy là phân cách nghìn
-                value = parts.join(''); // xóa hết phẩy
-            } else if (parts.length === 2) {
-                // Có đúng 1 phẩy → coi là thập phân, chuyển thành chấm
-                value = parts[0] + '.' + parts[1];
+            // Xử lý dấu phẩy và chấm
+            const partsByComma = value.split(',');
+            if (partsByComma.length > 2) {
+                // Nhiều phẩy → coi là phân cách nghìn → xóa hết
+                value = partsByComma.join('');
+            } else if (partsByComma.length === 2) {
+                // 1 phẩy → coi là thập phân → chuyển thành chấm
+                value = partsByComma[0] + '.' + partsByComma[1];
             }
 
-            // Nếu có nhiều dấu chấm → chỉ giữ cái đầu tiên
-            const dotParts = value.split('.');
-            if (dotParts.length > 2) {
-                value = dotParts[0] + '.' + dotParts.slice(1).join('');
+            // Xử lý nhiều dấu chấm
+            const partsByDot = value.split('.');
+            if (partsByDot.length > 2) {
+                value = partsByDot[0] + '.' + partsByDot.slice(1).join('');
             }
 
             this.value = value;
         });
 
-        // Khi rời khỏi ô: format đẹp theo kiểu Việt Nam (dấu chấm nghìn, phẩy thập phân)
+        // Khi rời khỏi ô: format đẹp theo kiểu Việt Nam (123.456,78)
         input.addEventListener('blur', function() {
-            const num = parseFloat(this.value.replace(/,/g, '.'));
+            const cleaned = this.value.replace(/\./g, '').replace(/,/g, '.');
+            const num = parseFloat(cleaned);
             if (!isNaN(num)) {
                 this.value = num.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 10 });
             }
         });
 
-        // Khi focus vào: bỏ format để dễ sửa
+        // Khi focus: bỏ format để dễ sửa
         input.addEventListener('focus', function() {
-            const num = parseFloat(this.value.replace(/\./g, '').replace(/,/g, '.'));
+            const cleaned = this.value.replace(/\./g, '').replace(/,/g, '.');
+            const num = parseFloat(cleaned);
             if (!isNaN(num)) {
                 this.value = num.toString().replace('.', ',');
             }
         });
     }
 
-    // Áp dụng cho tất cả các ô nhập số (trước đây là type="number")
+    // Áp dụng cho tất cả input số cũ
     document.querySelectorAll('input[type="number"]').forEach(input => {
-        input.type = 'text'; // Đổi sang text để nhập linh hoạt
+        input.type = 'text'; // Quan trọng: đổi sang text
         normalizeNumberInput(input);
     });
 
-    // === Kiểm tra số hợp lệ ===
+    // Hàm kiểm tra số hợp lệ
     function isValidNumber(str) {
-        if (str === '' || str === '-' || str === '.' || str === ',') return false;
+        if (!str || str === '-' || str === '.' || str === ',') return false;
         const normalized = str.replace(/\./g, '').replace(/,/g, '.');
         return !isNaN(parseFloat(normalized)) && isFinite(normalized);
     }
 
-    // Validation khi submit form
+    // Form submission validation (cập nhật để hỗ trợ định dạng mới)
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', function(e) {
-            const inputs = form.querySelectorAll('.accordion-collapse.show input[type="text"]');
+            const inputs = form.querySelectorAll('.accordion-collapse.show input[required], .accordion-collapse.show select[required]');
             let valid = true;
 
             inputs.forEach(input => {
-                const value = input.value.trim();
-                if (!isValidNumber(value)) {
-                    valid = false;
-                    input.classList.add('is-invalid');
-                    let feedback = input.parentNode.querySelector('.invalid-feedback');
-                    if (!feedback) {
-                        feedback = document.createElement('div');
-                        feedback.className = 'invalid-feedback';
-                        feedback.textContent = 'Vui lòng nhập số hợp lệ (ví dụ: 123456 hoặc 123.456,78)';
-                        input.parentNode.appendChild(feedback);
+                if (input.type === 'text' || input.type === 'number') {
+                    const value = input.value.trim();
+                    if (!isValidNumber(value)) {
+                        valid = false;
+                        input.classList.add('is-invalid');
+                        let feedback = input.parentNode.querySelector('.invalid-feedback');
+                        if (!feedback) {
+                            feedback = document.createElement('div');
+                            feedback.className = 'invalid-feedback';
+                            feedback.textContent = 'Vui lòng nhập số hợp lệ (ví dụ: 123456 hoặc 123.456,78)';
+                            input.parentNode.appendChild(feedback);
+                        }
+                        feedback.style.display = 'block';
+                    } else {
+                        input.classList.remove('is-invalid');
+                        const feedback = input.parentNode.querySelector('.invalid-feedback');
+                        if (feedback) feedback.remove();
                     }
-                    feedback.style.display = 'block';
-                } else {
-                    input.classList.remove('is-invalid');
-                    const feedback = input.parentNode.querySelector('.invalid-feedback');
-                    if (feedback) feedback.remove();
                 }
             });
 
             if (!valid) {
                 e.preventDefault();
-                alert('Vui lòng kiểm tra và nhập đúng định dạng số ở các trường bắt buộc.');
+                alert('Vui lòng điền đầy đủ và đúng định dạng các trường bắt buộc.');
             }
         });
     });
 
-    // === Xem trước kết quả (preview) ===
+    // Preview calculation (cập nhật parse số đúng cách)
     async function calculatePreview(indicatorCode) {
         const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
         const fieldCard = button.closest('.field-card');
@@ -2651,24 +2668,35 @@ document.addEventListener('DOMContentLoaded', () => {
             const paramName = input.name.match(/\[params\]\[(.+?)\]/)?.[1];
             let value = input.value.trim();
 
-            // Chuẩn hóa: bỏ dấu chấm nghìn, đổi phẩy thành chấm
+            // Chuẩn hóa về số thuần (chấm làm thập phân)
             value = value.replace(/\./g, '').replace(/,/g, '.');
 
-            if (!paramName || !isValidNumber(value.replace(/\./g, '').replace(/,/g, '.'))) {
+            if (!paramName || !isValidNumber(value)) {
                 isValid = false;
                 input.classList.add('is-invalid');
+                let feedback = input.parentNode.querySelector('.invalid-feedback');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.className = 'invalid-feedback';
+                    feedback.textContent = 'Vui lòng nhập số hợp lệ';
+                    input.parentNode.appendChild(feedback);
+                }
+                feedback.style.display = 'block';
             } else {
                 input.classList.remove('is-invalid');
+                const feedback = input.parentNode.querySelector('.invalid-feedback');
+                if (feedback) feedback.remove();
                 params[paramName] = parseFloat(value);
             }
         });
 
         if (!isValid) {
-            alert('Vui lòng nhập đúng định dạng số ở tất cả các trường.');
+            alert('Vui lòng điền đầy đủ và đúng định dạng các trường bắt buộc.');
             return;
         }
 
         try {
+            const form = button.closest('form') || document.querySelector('form');
             const response = await fetch('/cndl/preview', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -2676,8 +2704,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({
                     indicatorCode,
                     params,
-                    year: document.querySelector('[name="year"]')?.value || new Date().getFullYear(),
-                    city: document.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh',
+                    year: form.querySelector('[name="year"]')?.value || new Date().getFullYear(),
+                    city: form.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh',
                 }),
             });
 
@@ -2688,7 +2716,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     (typeof result.value === 'number') ? result.value.toFixed(4) : (result.value ?? 'N/A');
                 document.getElementById('previewLevel').textContent = result.level || 'N/A';
                 document.getElementById('previewScore').textContent = 
-                    result.score !== null ? result.score.toFixed(2) : 'N/A';
+                    result.score !== null && result.score !== undefined ? result.score.toFixed(2) : 'N/A';
                 document.getElementById('previewDescription').textContent = result.description || 'Không có mô tả';
 
                 const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
@@ -2698,7 +2726,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('Lỗi khi xem trước:', error);
-            alert('Không thể kết nối đến máy chủ.');
+            alert('Không thể kết nối đến máy chủ. Vui lòng thử lại.');
         }
     }
 
