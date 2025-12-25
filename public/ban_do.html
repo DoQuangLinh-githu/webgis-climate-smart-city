@@ -245,7 +245,7 @@
         fetch(`data/${cfg.file}`)
           .then(r => r.ok ? r.json() : Promise.reject())
           .then(geojson => {
-            let level = 1;
+            let level = 1;  // ← ĐÃ THAY ĐỔI: Mặc định là 1 (Rất thấp - màu đỏ)
 
             try {
               if (window.parent && typeof window.parent.overallLevel !== 'undefined') {
@@ -271,7 +271,7 @@
               5: { fill: '#4594e9', stroke: '#1E88E5' }
             };
 
-            const style = levelStyles[level] || levelStyles[3];
+            const style = levelStyles[level] || levelStyles[1];  // ← Tùy chọn: cũng đổi fallback thành 1 cho chắc chắn
 
             const styleConfig = new ol.style.Style({
               stroke: new ol.style.Stroke({ color: style.stroke, width: cfg.width || 4 }),
