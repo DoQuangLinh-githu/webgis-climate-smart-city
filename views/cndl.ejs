@@ -827,15 +827,15 @@
                 <!-- Indicator 7: GBpromo -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 7:Mức độ thúc đẩy các công trình xanh</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá dựa trên chính sách thúc đẩy công trình xanh."></i>
+                        <h5>Chỉ số 7: Mức độ thúc đẩy các công trình xanh</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá dựa trên chính sách, quy định và hoạt động thúc đẩy công trình xanh tại thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="GBpromo_GBpromo" name="GBpromo[params][GBpromo]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="GBpromo_GBpromo" name="GBpromo[params][GBpromo]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -843,8 +843,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="GBpromo_GBpromo">
-                                        Điểm đánh giá (GBpromo, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mức độ thúc đẩy công trình xanh (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp"></i>
                                     </label>
                                 </div>
                             </div>
@@ -854,7 +854,57 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="GBpromo">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Các quy trình về công trình xanh chỉ mới áp dụng ở các quận/huyện</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>
+                                                - Hệ thống văn bản pháp luật về công trình xanh được ban hành từ cơ quan quản lý ở thành phố<br>
+                                                - Hệ thống văn bản pháp luật về tiết kiệm năng lượng được ban hành từ cơ quan quản lý ở thành phố<br>
+                                                - Triển khai các hệ thống ISO liên quan về công trình xanh
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>
+                                                Các chứng nhận về toà nhà xanh đã được áp dụng<br>
+                                                Cơ quan riêng biệt về quản lý công trình xanh
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Chương trình/chiến lược/quy hoạch các công trình xanh đáp ứng tiêu chuẩn ISO và cấp chứng nhận</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>
+                                                - Cán bộ của cơ quan về quản lý công trình xanh và các bên liên quan được đào tạo thường xuyên<br>
+                                                - Các ấn phẩm về công trình xanh được xuất bản<br>
+                                                - Các hội thảo về công trình xanh được tổ chức thường xuyên
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên thực tế hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="GBpromo">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_GBpromo">
                             <canvas id="gbpromoChart"></canvas>
                         </div>
