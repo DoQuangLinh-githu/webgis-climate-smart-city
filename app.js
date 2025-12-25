@@ -101,11 +101,11 @@ const formulas = {
     const result = (0.2 * (B_P / B_AC) + 0.8 * (S_GB / S_BC)) * 100;
     return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
   },
-  'R_CO2e': (p) => {
+  "R_CO2e": (p) => {
   // ===== 1. DỮ LIỆU ĐẦU VÀO (theo Excel) =====
   const {
-    co2eb_2024_DUL,
-    co2eb_2024_LPG,
+    co2eb_nam_DUL,
+    co2eb_nam_LPG,
     co2eb_BAU_D,
     co2eb_BAU_LPG
   } = p;
@@ -137,9 +137,9 @@ const formulas = {
   };
 
   // ===== 4. TÍNH PHÁT THẢI =====
-  const total_2024 =
-    calcCO2e(co2eb_2024_DUL, TJ_DUL, EF_DUL) +
-    calcCO2e(co2eb_2024_LPG, TJ_LPG, EF_LPG);
+  const total_nam =
+    calcCO2e(co2eb_nam_DUL, TJ_DUL, EF_DUL) +
+    calcCO2e(co2eb_nam_LPG, TJ_LPG, EF_LPG);
 
   const total_BAU =
     calcCO2e(co2eb_BAU_D, TJ_DUL, EF_DUL) +
@@ -149,7 +149,7 @@ const formulas = {
   if (total_BAU <= 0) return 0;
 
   const reduction =
-    ((total_BAU - total_2024) / total_BAU) * 100;
+    ((total_BAU - total_nam) / total_BAU) * 100;
 
   return Math.max(0, Math.min(100, reduction));
 },
