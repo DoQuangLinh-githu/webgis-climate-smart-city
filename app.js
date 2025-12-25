@@ -842,11 +842,11 @@ app.get('/', async (req, res) => {
     SELECT
       a.domain_id,
       a.indicator_id,
-      a.value,               -- ✅ GIÁ TRỊ
+      a.value,
       a.score_awarded,
       a.level,
       COALESCE(a.date::text, '') AS date_str,
-      d.name AS domain_name, -- ✅ TÊN LĨNH VỰC
+      d.name AS domain_name,
       i.name AS indicator_name,
       iw.weight_within_domain
     FROM Assessments_Template a
@@ -910,37 +910,30 @@ domains.forEach(domain => {
   ).toFixed(3)
 );
 
-    /* ===============================
-   6. XẾP HẠNG TỔNG THỂ (DỰA TRÊN ĐIỂM)
-   KHÔNG DÙNG LEVEL
-   =============================== */
+   /* ===============================
+       6. XẾP HẠNG TỔNG THỂ (DỰA TRÊN ĐIỂM)
+       =============================== */
+    let overallStars = '★';
+    let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
+    let overallLevel = 1; // để hiển thị sao (1–5)
 
-const totalPoint = totalScore; // Tổng điểm (0–100)
-
-let overallStars = '★';
-let overallDescription =
-  'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
-
-if (totalPoint >= 81) {
-  overallStars = '★★★★★';
-  overallDescription =
-    'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
-}
-else if (totalPoint >= 61) {
-  overallStars = '★★★★';
-  overallDescription =
-    'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
-}
-else if (totalPoint >= 41) {
-  overallStars = '★★★';
-  overallDescription =
-    'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
-}
-else if (totalPoint >= 21) {
-  overallStars = '★★';
-  overallDescription =
-    'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
-}
+    if (finalTotalScore >= 81) {
+      overallStars = '★★★★★';
+      overallLevel = 5;
+      overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+    } else if (finalTotalScore >= 61) {
+      overallStars = '★★★★';
+      overallLevel = 4;
+      overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+    } else if (finalTotalScore >= 41) {
+      overallStars = '★★★';
+      overallLevel = 3;
+      overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+    } else if (finalTotalScore >= 21) {
+      overallStars = '★★';
+      overallLevel = 2;
+      overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+    }
 
 // Biến dùng cho giao diện
 currentOverallStars = overallStars;
