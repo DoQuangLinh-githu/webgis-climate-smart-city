@@ -102,10 +102,57 @@ const formulas = {
     return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
   },
   'R_CO2e': (p) => {
-    const base = parseFloat(p.CO2eb) || 1;
-    const result = ((base - (parseFloat(p.CO2et) || 0)) / base) * 100;
-    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
-  },
+  // ===== 1. DỮ LIỆU ĐẦU VÀO (theo Excel) =====
+  const {
+    co2eb_2024_DUL,
+    co2eb_2024_LPG,
+    co2eb_BAU_D,
+    co2eb_BAU_LPG
+  } = p;
+
+  // ===== 2. HỆ SỐ CỐ ĐỊNH (đúng Excel) =====
+  const TJ_DUL = 43;
+  const TJ_LPG = 11.6;
+
+  // Hệ số phát thải (kg/TJ)
+  const EF_DUL = { CO2: 74100, CH4: 3.9, N2O: 3.9 };
+  const EF_LPG = { CO2: 100000, CH4: 30, N2O: 4 };
+
+  // Hệ số quy đổi CO2e
+  const GWP = { CO2: 1, CH4: 28, N2O: 265 };
+
+  // ===== 3. HÀM TÍNH CO2e CHO 1 NGUỒN =====
+  const calcCO2e = (fuel, TJ, EF) => {
+    const energyTJ = (fuel * TJ) / 1_000_000;
+
+    const co2 = (energyTJ * EF.CO2) / 1000;
+    const ch4 = (energyTJ * EF.CH4) / 1000;
+    const n2o = (energyTJ * EF.N2O) / 1000;
+
+    return (
+      co2 * GWP.CO2 +
+      ch4 * GWP.CH4 +
+      n2o * GWP.N2O
+    );
+  };
+
+  // ===== 4. TÍNH PHÁT THẢI =====
+  const total_2024 =
+    calcCO2e(co2eb_2024_DUL, TJ_DUL, EF_DUL) +
+    calcCO2e(co2eb_2024_LPG, TJ_LPG, EF_LPG);
+
+  const total_BAU =
+    calcCO2e(co2eb_BAU_D, TJ_DUL, EF_DUL) +
+    calcCO2e(co2eb_BAU_LPG, TJ_LPG, EF_LPG);
+
+  // ===== 5. TÍNH R_CO2e (%) =====
+  if (total_BAU <= 0) return 0;
+
+  const reduction =
+    ((total_BAU - total_2024) / total_BAU) * 100;
+
+  return Math.max(0, Math.min(100, reduction));
+},
   'R_S-water': (p) => {
     const s_water_present = parseFloat(p.S_water_present) || 0;
     const s_water_plan = parseFloat(p.S_water_plan) || 0;
@@ -879,7 +926,7 @@ domains.forEach(domain => {
     if (percentTotal >= 80) overallLevel = 5;
     else if (percentTotal >= 60) overallLevel = 4;
     else if (percentTotal >= 40) overallLevel = 3;
-    else if (percentTotal >= 20) overallLevel = 2;
+    else if (percentTotal >= 21) overallLevel = 2;
 
     currentOverallLevel = overallLevel;
 
