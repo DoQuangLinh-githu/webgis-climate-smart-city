@@ -236,7 +236,15 @@
                             <div class="card-body text-center">
                                 <h3 class="display-4"><%= totalScore || 0 %></h3>
                                 <p class="lead">Điểm Tổng Hợp của 5 lĩnh vực</p>
-                                <p class="level-badge level-<%= overallLevel || 1 %>">Level <%= overallLevel || 1 %></p>
+                                <p class="star-rating">
+                                    <% for(let i = 1; i <= 5; i++) { %>
+                                        <% if(i <= (overallLevel || 1)) { %>
+                                            <i class="fas fa-star text-dark"></i>
+                                        <% } else { %>
+                                            <i class="far fa-star text-dark"></i>
+                                        <% } %>
+                                    <% } %>
+                                </p>
                                 <p class="text-muted mt-3"><small>Xu hướng sẽ hiển thị khi có dữ liệu năm 2025 để so sánh.</small></p>
 
                                 <div class="mt-4">
@@ -284,7 +292,7 @@
                     <h1>Bản đồ đánh giá mức độ thông minh với khí hậu của TP.HCM năm 2025</h1>
                 </div>
                 <div class="map-container">
-                    <iframe src="ban_do.html?level=<%= overallLevel || 1 %>" class="map-frame" allowfullscreen loading="lazy"></iframe>
+                    <iframe src="ban_do.html" class="map-frame"></iframe>
 
                     <div class="stats">
                         <div class="card"><h2>1.650 nghìn tỷ VND</h2><p>GRDP ước tính năm 2025</p></div>

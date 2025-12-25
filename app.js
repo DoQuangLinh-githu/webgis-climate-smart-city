@@ -911,24 +911,40 @@ domains.forEach(domain => {
 );
 
     /* ===============================
-       6. LEVEL TỔNG THỂ (DỰA TRÊN %)
-       =============================== */
-    const totalMaxScore = domains.reduce(
-      (sum, d) => sum + (d.max_score || 0),
-      0
-    );
+   6. XẾP HẠNG TỔNG THỂ (DỰA TRÊN ĐIỂM)
+   KHÔNG DÙNG LEVEL
+   =============================== */
 
-    const percentTotal = totalMaxScore > 0
-      ? (totalScore / totalMaxScore) * 100
-      : 0;
+const totalPoint = totalScore; // Tổng điểm (0–100)
 
-    let overallLevel = 1;
-    if (percentTotal >= 80) overallLevel = 5;
-    else if (percentTotal >= 60) overallLevel = 4;
-    else if (percentTotal >= 40) overallLevel = 3;
-    else if (percentTotal >= 21) overallLevel = 2;
+let overallStars = '★';
+let overallDescription =
+  'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
 
-    currentOverallLevel = overallLevel;
+if (totalPoint >= 81) {
+  overallStars = '★★★★★';
+  overallDescription =
+    'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+}
+else if (totalPoint >= 61) {
+  overallStars = '★★★★';
+  overallDescription =
+    'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+}
+else if (totalPoint >= 41) {
+  overallStars = '★★★';
+  overallDescription =
+    'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+}
+else if (totalPoint >= 21) {
+  overallStars = '★★';
+  overallDescription =
+    'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+}
+
+// Biến dùng cho giao diện
+currentOverallStars = overallStars;
+currentOverallDescription = overallDescription;
 
     /* ===============================
        7. GEOJSON
