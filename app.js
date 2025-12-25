@@ -959,8 +959,10 @@ currentOverallDescription = overallDescription;
        8. RENDER TRANG CHỦ
        =============================== */
     res.render('index', {
-      totalScore: Math.round(totalScore),
-      overallLevel,
+      totalScore: Math.round(finalTotalScore),
+      overallLevel,            
+      overallStars,                
+      overallDescription,    
       domainScores,
       domains,
       assessments,
@@ -980,7 +982,6 @@ currentOverallDescription = overallDescription;
     if (client) client.release();
   }
 });
-
 // Tuyến đường GET /login
 app.get('/login', async (req, res) => {
   try {
