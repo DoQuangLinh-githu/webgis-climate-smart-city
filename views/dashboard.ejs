@@ -205,11 +205,17 @@
                             <div class="card-body text-center">
                                 <h3 class="display-4"><%= totalScore || 0 %></h3>
                                 <p class="lead">Điểm Tổng Hợp của 5 lĩnh vực</p>
-                                <p class="level-badge level-<%= overallLevel || 1 %>">Level <%= overallLevel || 1 %></p>
-
-                                <p class="text-muted text-center mt-3"><small>
-                                    Xu hướng sẽ hiển thị khi có dữ liệu năm sau (2025) để so sánh.
-                                </small></p>
+                                <p class="star-rating">
+                                    <% for(let i = 1; i <= 5; i++) { %>
+                                        <% if(i <= (overallLevel || 1)) { %>
+                                            <i class="fas fa-star text-danger"></i>
+                                        <% } else { %>
+                                            <i class="far fa-star text-dark"></i>
+                                        <% } %>
+                                    <% } %>
+                                </p>
+                                <p class="lead mt-3 fw-bold text-primary"><%= overallDescription %></p>
+                                <p class="text-muted mt-3"><small>Xu hướng sẽ hiển thị khi có dữ liệu năm 2025 để so sánh.</small></p>
 
                                 <!-- 5 THANH TIẾN ĐỘ MÀU -->
                                 <div class="mt-4">
@@ -313,8 +319,7 @@
                     </div>
 
                     <!-- Iframe bản đồ - ĐÃ SỬA ĐỂ TRUYỀN LEVEL -->
-                    <iframe src="ban_do.html?level=<%= overallLevel || 1 %>" 
-                            class="map-frame" 
+                    <iframe src="ban_do.html" class="map-frame"
                             style="width: 100%; height: 620px; border: none; display: block;" 
                             allowfullscreen 
                             loading="lazy">

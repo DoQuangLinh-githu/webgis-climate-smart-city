@@ -1048,29 +1048,27 @@ app.post(
 
 // Tuyến đường GET /dashboard
 app.get('/dashboard', authenticateToken, async (req, res) => {
+  let client;
   try {
     const user = req.user;
     const year = parseInt(req.query.year) || new Date().getFullYear();
     const city = 'TP. Hồ Chí Minh';
 
+    client = await pool.connect();
+
     /* ===============================
        1. LẤY DANH SÁCH LĨNH VỰC & CHỈ SỐ
        =============================== */
-    const domains = await getCachedOrQuery(
-      'domains',
-      'SELECT * FROM Domains ORDER BY domain_id'
-    );
+    const domainsRes = await client.query('SELECT * FROM Domains ORDER BY domain_id');
+    const indicatorsRes = await client.query('SELECT * FROM Indicators ORDER BY domain_id, indicator_id');
 
-    const indicators = await getCachedOrQuery(
-      'indicators',
-      'SELECT * FROM Indicators ORDER BY domain_id, indicator_id'
-    );
+    const domains = domainsRes.rows;
+    const indicators = indicatorsRes.rows;
 
     /* ===============================
-       2. LẤY ĐIỂM CHỈ SỐ + TRỌNG SỐ CHỈ SỐ
-       (tương ứng công thức 1–5)
+       2. LẤY ĐIỂM CHỈ SỐ + TRỌNG SỐ (an toàn NULL)
        =============================== */
-    const assessmentsRes = await pool.query(
+    const assessmentsRes = await client.query(
       `
       SELECT 
         a.assessment_id,
@@ -1082,13 +1080,12 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
         a.date,
         d.name AS domain_name,
         i.name AS indicator_name,
-        iw.weight_within_domain
+        COALESCE(iw.weight_within_domain, 0) AS weight_within_domain
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       JOIN Indicators i ON a.indicator_id = i.indicator_id
       LEFT JOIN indicatorweights iw
-        ON a.indicator_id = iw.indicator_id
-      AND a.domain_id = iw.domain_id
+        ON a.indicator_id = iw.indicator_id AND a.domain_id = iw.domain_id
       WHERE a.city = $1 AND a.year = $2
       ORDER BY a.domain_id, a.indicator_id
       `,
@@ -1098,74 +1095,72 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     const assessments = assessmentsRes.rows;
 
     /* ===============================
-       3. LẤY TRỌNG SỐ LĨNH VỰC
-       (wA, wB, wC, wD, wE)
+       3. TRỌNG SỐ LĨNH VỰC
        =============================== */
-    const domainWeightsRes = await pool.query(
-      `SELECT domain_id, weight FROM domainweights`
-    );
-
+    const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
     const domainWeights = {};
     domainWeightsRes.rows.forEach(row => {
       domainWeights[row.domain_id] = Number(row.weight) || 0;
     });
 
     /* ===============================
-       4. TÍNH ĐIỂM TỪNG LĨNH VỰC
-       A = Σ(wi × Zi)
+       4. TÍNH ĐIỂM TỪNG LĨNH VỰC: Σ(wi × Zi)
        =============================== */
     const domainScores = {};
-
-domains.forEach(domain => {
-  const domainAssessments = assessments.filter(
-    a => a.domain_id === domain.domain_id
-  );
-
-  domainScores[domain.domain_id] = Number(
-    domainAssessments.reduce((sum, a) => {
-      const Zi = Number(a.score_awarded) || 0;
-      const wi = Number(a.weight_within_domain) || 0;
-      return sum + wi * Zi;
-    }, 0).toFixed(3)
-  );
-});
-
+    domains.forEach(domain => {
+      const domainAssessments = assessments.filter(a => a.domain_id === domain.domain_id);
+      const score = domainAssessments.reduce((sum, a) => {
+        const Zi = Number(a.score_awarded) || 0;
+        const wi = Number(a.weight_within_domain) || 0;
+        return sum + (wi * Zi);
+      }, 0);
+      domainScores[domain.domain_id] = Number(score.toFixed(3));
+    });
 
     /* ===============================
-       5. ĐIỂM TỔNG HỢP
-       Total = Σ(wDomain × DomainScore)
+       5. TÍNH ĐIỂM TỔNG HỢP
        =============================== */
-    const totalScore = Number(
-  Object.entries(domainScores).reduce(
-    (sum, [domainId, domainScore]) => {
-      const wDomain = Number(domainWeights[domainId]) || 0;
-      return sum + domainScore * wDomain;
-    },
-    0
-  ).toFixed(3)
-);
+    const totalScoreRaw = Object.entries(domainScores).reduce((sum, [domainId, score]) => {
+      const wDomain = domainWeights[domainId] || 0;
+      return sum + (score * wDomain);
+    }, 0);
+
+    const totalScore = Number(totalScoreRaw.toFixed(3));
 
     /* ===============================
-       6. TÍNH LEVEL TỔNG THỂ
+       6. XẾP HẠNG TỔNG THỂ THEO NGƯỠNG ĐIỂM
        =============================== */
-    const totalMaxScore = domains.reduce(
-      (sum, d) => sum + (d.max_score || 0),
-      0
-    );
+    let overallLevel = 1;
+    let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
 
-    const overallLevel = Math.min(
-      5,
-      Math.ceil((totalScore / totalMaxScore) * 5)
-    );
-
-    currentOverallLevel = overallLevel;
+    if (totalScore >= 81) {
+      overallLevel = 5;
+      overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+    } else if (totalScore >= 61) {
+      overallLevel = 4;
+      overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+    } else if (totalScore >= 41) {
+      overallLevel = 3;
+      overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+    } else if (totalScore >= 21) {
+      overallLevel = 2;
+      overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+    }
 
     /* ===============================
-       7. GEOJSON & DANH SÁCH NĂM
+       7. LẤY GEOJSON & DANH SÁCH NĂM
        =============================== */
-    const geojson = await getGeoJSON(city);
+    let geojson = null;
+    try {
+      const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
+      if (geoRes.rows.length > 0 && geoRes.rows[0].geojson_data) {
+        geojson = JSON.parse(geoRes.rows[0].geojson_data);
+      }
+    } catch (e) {
+      console.log('Không tải được GeoJSON:', e.message);
+    }
 
-    const yearsRes = await pool.query(
+    const yearsRes = await client.query(
       'SELECT DISTINCT year FROM Assessments_Template WHERE city = $1 ORDER BY year DESC',
       [city]
     );
@@ -1180,34 +1175,35 @@ domains.forEach(domain => {
       indicators,
       assessments,
       domainScores,
-      domainWeights,
-      totalScore,
-      overallLevel,
+      totalScore: Math.round(totalScore),       
+      overallLevel,                           
+      overallDescription,                     
       geojson,
       years,
       selectedYear: year,
       error: null,
-      success: null
+      success: req.flash('success') || null
     });
 
   } catch (err) {
     console.error('Lỗi GET /dashboard:', err.message, err.stack);
-
-    res.render('dashboard', {
-      user: req.user,
+    res.status(500).render('dashboard', {
+      user: req.user || null,
       domains: [],
       indicators: [],
       assessments: [],
       domainScores: {},
-      domainWeights: {},
       totalScore: 0,
       overallLevel: 1,
+      overallDescription: 'Không thể tải dữ liệu.',
       geojson: null,
       years: [],
       selectedYear: null,
-      error: 'Lỗi khi lấy dữ liệu dashboard',
+      error: 'Lỗi hệ thống khi tải dữ liệu dashboard. Vui lòng thử lại sau.',
       success: null
     });
+  } finally {
+    if (client) client.release();
   }
 });
 

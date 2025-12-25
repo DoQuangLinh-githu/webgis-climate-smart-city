@@ -239,12 +239,13 @@
                                 <p class="star-rating">
                                     <% for(let i = 1; i <= 5; i++) { %>
                                         <% if(i <= (overallLevel || 1)) { %>
-                                            <i class="fas fa-star text-dark"></i>
+                                            <i class="fas fa-star text-danger"></i>
                                         <% } else { %>
                                             <i class="far fa-star text-dark"></i>
                                         <% } %>
                                     <% } %>
                                 </p>
+                                <p class="lead mt-3 fw-bold text-primary"><%= overallDescription %></p>
                                 <p class="text-muted mt-3"><small>Xu hướng sẽ hiển thị khi có dữ liệu năm 2025 để so sánh.</small></p>
 
                                 <div class="mt-4">
