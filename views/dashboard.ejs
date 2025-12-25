@@ -219,7 +219,7 @@
 
                                 <!-- 5 THANH TIẾN ĐỘ MÀU -->
                                 <div class="mt-4">
-                                    <h6 class="text-center mb-3">Tiến Độ Các Lĩnh Vực</h6>
+                                    <h6 class="text-center mb-3">Điểm Các Lĩnh Vực</h6>
                                     
                                     <% const domainNames = ['', 'Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải']; %>
                                     <% const colors = ['', 'bg-primary', 'bg-info', 'bg-success', 'bg-warning', 'bg-danger']; %>
@@ -319,7 +319,7 @@
                     </div>
 
                     <!-- Iframe bản đồ - ĐÃ SỬA ĐỂ TRUYỀN LEVEL -->
-                    <iframe src="ban_do.html" class="map-frame"
+                    <iframe src="ban_do.html?level=<%= overallLevel || 1 %>" class="map-frame"
                             style="width: 100%; height: 620px; border: none; display: block;" 
                             allowfullscreen 
                             loading="lazy">
