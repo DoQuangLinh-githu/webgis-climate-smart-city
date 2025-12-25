@@ -1243,15 +1243,15 @@
                 <!-- Indicator 13: GISapp -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 13:Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ ứng dụng GIS trong quy hoạch."></i>
+                        <h5>Chỉ số 13: Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa và ứng dụng GIS trong quản lý, quy hoạch đô thị."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="GISapp_GISapp" name="GISapp[params][GISapp]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="GISapp_GISapp" name="GISapp[params][GISapp]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1259,8 +1259,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="GISapp_GISapp">
-                                        Điểm đánh giá (GISapp, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mức độ ứng dụng GIS (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1270,7 +1270,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="GISapp">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Chưa ứng dụng GIS (quy hoạch thủ công, rời rạc, không có số hóa)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>GIS cơ bản (bản đồ tĩnh, số hóa &lt; 50%, chưa phân tích chuyên sâu)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Tích hợp thông tin quy hoạch (dữ liệu số hóa 50–75%, cập nhật định kỳ, quản lý công khai)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Phân tích không gian nâng cao (dữ liệu số hóa 75–90%, cập nhật hàng tháng)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>GIS thời gian thực (Digital Twin), dữ liệu số hóa &gt;90%, mô phỏng/ra quyết định tức thời</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ ứng dụng GIS thực tế tại thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="GISapp">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_GISapp">
                             <canvas id="gisappChart"></canvas>
                         </div>
@@ -1280,15 +1319,15 @@
                 <!-- Indicator 14: DISaster -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 14:Hệ thống cảnh báo & quản lý thiên tai thông minh</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá hệ thống cảnh báo thiên tai."></i>
+                        <h5>Chỉ số 14: Hệ thống cảnh báo & quản lý thiên tai thông minh</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ hiện đại hóa và hiệu quả của hệ thống cảnh báo, dự báo và ứng phó thiên tai tại thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="DISaster_DISaster" name="DISaster[params][DISaster]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="DISaster_DISaster" name="DISaster[params][DISaster]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1296,8 +1335,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="DISaster_DISaster">
-                                        Điểm đánh giá (DISaster, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá hiệu quả hệ thống cảnh báo thiên tai (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1307,7 +1346,62 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="DISaster">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>
+                                                Hệ thống cảnh báo thủ công/truyền thống. Dự báo, ứng phó dựa vào kinh nghiệm, bản đồ giấy, thông tin rời rạc;<br>
+                                                không có trạm quan trắc tự động; cảnh báo sớm gần như không có.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>
+                                                Có một vài trạm quan trắc tự động nhưng mật độ thấp (&lt;1 trạm/100 km²), kết nối dữ liệu rời rạc,<br>
+                                                cảnh báo phần lớn thủ công; chỉ có SMS/loa truyền thống.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>
+                                                Đã tích hợp GIS; dữ liệu trạm quan trắc quản lý trên bản đồ số, mật độ trạm 1–2 trạm/100 km²;<br>
+                                                chưa AI/IoT; cảnh báo tự động đạt 30–50%.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>
+                                                Đã áp dụng AI, IoT (cảm biến, phân tích tự động), mật độ trạm &gt;2 trạm/100 km²;<br>
+                                                cảnh báo tự động đạt 50–80%; dữ liệu cập nhật liên tục nhưng chưa phủ rộng khắp TP.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>
+                                                Hệ thống cảnh báo đa thiên tai thông minh, mạng lưới cảm biến dày đặc (&gt;5 trạm/100 km²),<br>
+                                                tích hợp GIS–IoT–AI–Big Data toàn thành phố, cảnh báo thời gian thực,<br>
+                                                tự động hóa &gt;80%, thông tin cá thể hóa tới người dân.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên thực trạng hệ thống cảnh báo thiên tai hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="DISaster">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_DISaster">
                             <canvas id="disasterChart"></canvas>
                         </div>
@@ -1315,41 +1409,80 @@
                 </div>
 
                 <!-- Indicator 15: ClimateAct -->
-                <div class="field-card">
-                    <div class="field-header">
-                        <h5>Chỉ số 15:Kế hoạch hành động về khí hậu</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá chất lượng kế hoạch hành động khí hậu."></i>
-                    </div>
-                    <div class="card-body p-3">
-                        <div class="row mb-3 align-items-end">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <select id="ClimateAct_ClimateAct" name="ClimateAct[params][ClimateAct]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
-                                        <option value="1">1</option>
-                                        <option value="2">2</option>
-                                        <option value="3">3</option>
-                                        <option value="4">4</option>
-                                        <option value="5">5</option>
-                                    </select>
-                                    <label for="ClimateAct_ClimateAct">
-                                        Điểm đánh giá (ClimateAct, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá chất lượng kế hoạch hành động khí hậu (1-5)"></i>
-                                    </label>
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h5>Chỉ số 15: Kế hoạch hành động về khí hậu</h5>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ hoàn thiện, tính cụ thể và hiệu quả thực thi của kế hoạch hành động ứng phó biến đổi khí hậu tại thành phố."></i>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select id="ClimateAct_ClimateAct" name="ClimateAct[params][ClimateAct]" class="form-select" required>
+                                            <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                        </select>
+                                        <label for="ClimateAct_ClimateAct">
+                                            Chọn cấp độ đánh giá
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 text-end">
+                                    <a href="https://docs.google.com/spreadsheets/d/1g7DHZzQPCL8phEe0eM8aFC5-EGf37n_8/edit?gid=370467059#gid=370467059" target="_blank" title="Xem tài liệu hỗ trợ">
+                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                    </a>
                                 </div>
                             </div>
-                            <div class="col-md-1 text-end">
-                                <a href="https://docs.google.com/spreadsheets/d/1g7DHZzQPCL8phEe0eM8aFC5-EGf37n_8/edit?gid=370467059#gid=370467059" target="_blank" title="Xem tài liệu hỗ trợ">
-                                    <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                </a>
+
+                            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                            <div class="mt-4">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped align-middle">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th style="width: 80px;">Cấp độ</th>
+                                                <th>Tiêu chí</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-center fw-bold">1</td>
+                                                <td>Chưa xây dựng kế hoạch hành động về khí hậu hoặc chỉ dừng lại ở mức định hướng chung; không có mục tiêu, giải pháp, hay lộ trình cụ thể.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center fw-bold">2</td>
+                                                <td>Đã xây dựng kế hoạch sơ bộ hoặc lồng ghép khí hậu vào quy hoạch tổng thể, nhưng thiếu mục tiêu định lượng, thiếu lộ trình thực hiện; mới dừng ở giải pháp chung hoặc tầm nhìn.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center fw-bold">3</td>
+                                                <td>Có kế hoạch hành động về khí hậu được UBND ban hành, xác định mục tiêu rõ ràng (ví dụ: giảm phát thải 10–20% đến năm 2030), đã tích hợp vào quy hoạch phát triển đô thị; có phân công trách nhiệm, một số giải pháp đã được thực hiện.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center fw-bold">4</td>
+                                                <td>Kế hoạch đã xác lập mục tiêu giảm phát thải trung hạn (Net Zero 2045–2050), xác định rõ lĩnh vực ưu tiên (năng lượng, giao thông, xây dựng…), có lộ trình thực hiện, cơ chế kiểm soát/giám sát (MRV), cập nhật thường xuyên.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center fw-bold">5</td>
+                                                <td>Kế hoạch hành động khí hậu tích hợp toàn diện, mục tiêu Net Zero hoặc trung hòa carbon trước 2050, đã thực thi các dự án giảm phát thải lớn, có hệ thống giám sát MRV minh bạch, công khai kết quả hàng năm, kết nối với các mạng lưới quốc tế (C40, Race to Zero), thu hút sự tham gia cộng đồng và doanh nghiệp.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên tình trạng kế hoạch hành động khí hậu hiện tại của thành phố.</small>
+                            </div>
+
+                            <button type="button" class="btn preview-btn mt-4" data-indicator="ClimateAct">Xem trước kết quả</button>
+                            <div class="chart-container" id="chart_ClimateAct">
+                                <canvas id="climateActChart"></canvas>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="ClimateAct">Xem trước kết quả</button>
-                        <div class="chart-container" id="chart_ClimateAct">
-                            <canvas id="climateActChart"></canvas>
-                        </div>
                     </div>
-                </div>
 
                 <button type="submit" class="btn btn-primary mt-3">Lưu</button>
             </form>
@@ -1600,18 +1733,18 @@
                     </div>
                 </div>
 
-                <!-- Indicator 21: RoadCap -->
+               <!-- Indicator 21: RoadCap -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 21:Khả năng thông hành và mức phục vụ của đường phố</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ phục vụ của đường phố."></i>
+                        <h5>Chỉ số 21: Khả năng thông hành và mức phục vụ của đường phố</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá tỷ lệ mạng lưới giao thông đạt mức phục vụ tốt (mức A – B theo tiêu chuẩn LOS - Level of Service)."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="RoadCap_RoadCap" name="RoadCap[params][RoadCap]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="RoadCap_RoadCap" name="RoadCap[params][RoadCap]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1619,8 +1752,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="RoadCap_RoadCap">
-                                        Điểm đánh giá (RoadCap, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá khả năng thông hành và dịch vụ đường phố (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1630,7 +1763,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="RoadCap">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Tỷ lệ mạng lưới giao thông thông thoáng (mức A – B): 0 - &lt; 35%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Tỷ lệ mạng lưới giao thông thông thoáng (mức A – B): 35% - &lt; 50%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Tỷ lệ mạng lưới giao thông thông thoáng (mức A – B): 50% - &lt; 75%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Tỷ lệ mạng lưới giao thông thông thoáng (mức A – B): 75% - &lt; 90%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Tỷ lệ mạng lưới giao thông thông thoáng (mức A – B): 90% - 100%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ tương ứng với tỷ lệ đường phố đạt mức phục vụ A–B (thông thoáng, không ùn tắc) trên toàn mạng lưới giao thông thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="RoadCap">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_RoadCap">
                             <canvas id="roadCapChart"></canvas>
                         </div>
@@ -1641,16 +1813,23 @@
                 <div class="field-card">
                     <div class="field-header">
                         <h5>Chỉ số 22: Mật độ trạm quan trắc không khí tự động, liên tục</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa trong quản lý nước."></i>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá số lượng và mức độ phủ sóng của các trạm quan trắc không khí tự động, hoạt động liên tục trên địa bàn thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" id="AQstation_AQstation" name="AQstation[params][AQstation]" class="form-control" step="0.1" min="1" max="5">
+                                    <select id="AQstation_AQstation" name="AQstation[params][AQstation]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
                                     <label for="AQstation_AQstation">
-                                        Số Trạm quan trắc (AQstation)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mật độ trạm quan trắc không khí tự động, liên tục"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1660,7 +1839,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="AQstation">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Không có trạm quan trắc không khí tự động, liên tục</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Có trạm quan trắc không khí tự động, liên tục ≤ 12 trạm</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Có trạm quan trắc không khí tự động, liên tục từ &gt; 12 – 15 trạm</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Có trạm quan trắc không khí tự động, liên tục từ &gt; 15 – 20 trạm</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Có trạm quan trắc không khí tự động, liên tục &gt; 20 trạm</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên số lượng trạm quan trắc không khí tự động, hoạt động liên tục hiện có trên toàn thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="AQstation">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_AQstation">
                             <canvas id="aqstationChart"></canvas>
                         </div>
@@ -1669,15 +1887,15 @@
                 <!-- Indicator 23: AQdata -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 23:Khả năng cung cấp dữ liệu & cảnh báo AQI thời gian thực</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá khả năng cung cấp dữ liệu AQI."></i>
+                        <h5>Chỉ số 23: Khả năng cung cấp dữ liệu & cảnh báo AQI thời gian thực</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ công khai dữ liệu chất lượng không khí và khả năng cảnh báo AQI tới người dân."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="AQdata_AQdata" name="AQdata[params][AQdata]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="AQdata_AQdata" name="AQdata[params][AQdata]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1685,8 +1903,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="AQdata_AQdata">
-                                        Điểm đánh giá (AQdata, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá khả năng cung cấp dữ liệu AQI thời gian thực (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1696,7 +1914,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="AQdata">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Chưa công bố</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Có công bố chỉ số bụi mịn (PM10/PM2.5) công khai trên cổng thông tin của cơ quan quản lý.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Có công bố công khai với đa thông số theo quy định tại Thông tư 10/2021/TT-BTNMT trên cổng thông tin của cơ quan quản lý.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Có công bố công khai với đa thông số theo quy định tại Thông tư 10/2021/TT-BTNMT và tích hợp trên những nền tảng khác ngoài cổng thông tin của cơ quan quản lý.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Có công bố công khai với đa thông số theo quy định tại Thông tư 10/2021/TT-BTNMT, có tích hợp trên những nền tảng khác ngoài cổng thông tin của cơ quan quản lý và tích hợp chức năng khuyến nghị, cảnh báo đối với cộng đồng, đặc biệt là các nhóm đối tượng nhạy cảm.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ công khai và tính năng cảnh báo AQI hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="AQdata">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_AQdata">
                             <canvas id="aqdataChart"></canvas>
                         </div>
@@ -1705,15 +1962,15 @@
                 <!-- Indicator 24: CleanAirPlan -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 24:Kế hoạch hành động vì không khí sạch</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá chất lượng kế hoạch không khí sạch."></i>
+                        <h5>Chỉ số 24: Kế hoạch kiểm soát và cải thiện chất lượng không khí</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ xây dựng, thực hiện và đạt được mục tiêu trong kế hoạch cải thiện chất lượng môi trường không khí của thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="CleanAirPlan_CleanAirPlan" name="CleanAirPlan[params][CleanAirPlan]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="CleanAirPlan_CleanAirPlan" name="CleanAirPlan[params][CleanAirPlan]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1721,8 +1978,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="CleanAirPlan_CleanAirPlan">
-                                        Điểm đánh giá (CleanAirPlan, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá chất lượng kế hoạch không khí sạch (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1732,7 +1989,56 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="CleanAirPlan">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Không cân nhắc</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>
+                                                Giám sát và công bố dữ liệu:<br>
+                                                Thực hiện quan trắc các thông số bắt buộc theo quy định.<br>
+                                                Công bố dữ liệu quan trắc với cộng đồng
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>
+                                                - Tuân thủ mục tiêu kế hoạch hành động của quốc gia về không khí.<br>
+                                                - Có kế hoạch thực hiện kiểm soát, cải thiện chất lượng môi trường không khí.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>
+                                                - Chất lượng môi trường không khí được cải thiện.<br>
+                                                - Đạt được mục tiêu của kế hoạch kiểm soát, cải thiện chất lượng môi trường không khí đã đề ra (tính trong một năm gần nhất).
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Tất cả chỉ số giám sát theo quy định Đạt QCVN về chất lượng không khí (tính trong một năm gần nhất).</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên tình trạng kế hoạch kiểm soát và kết quả cải thiện chất lượng không khí hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="CleanAirPlan">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_CleanAirPlan">
                             <canvas id="cleanAirPlanChart"></canvas>
                         </div>
@@ -1826,15 +2132,15 @@
                 <!-- Indicator 26: WImanage -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 26:Đánh giá mức độ quản lý tài nguyên nước</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá hiệu quả quản lý tài nguyên nước."></i>
+                        <h5>Chỉ số 26: Đánh giá mức độ quản lý tài nguyên nước</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ lập kế hoạch, dự báo và quản lý bền vững nguồn tài nguyên nước của thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="WImanage_WImanage" name="WImanage[params][WImanage]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="WImanage_WImanage" name="WImanage[params][WImanage]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1842,8 +2148,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="WImanage_WImanage">
-                                        Điểm đánh giá (WImanage, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá hiệu quả quản lý tài nguyên nước (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1853,7 +2159,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="WImanage">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Đánh giá sơ bộ nguồn nước</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Báo cáo kiểm kê nguồn nước hiện có, dự báo nhu cầu nước trong tương lai và khả năng cung cấp nước giai đoạn 5 năm</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Kế hoạch Quản lý Tài nguyên nước được xây dựng với các Hành động Ngắn hạn, Trung hạn và Dài hạn</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Báo cáo cân bằng nước nhằm đáp ứng nhu cầu nước trong tương lai</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Lồng ghép kịch bản biến đổi khí hậu đến kế hoạch quản lý nguồn nước trong tương lai</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ lập kế hoạch và quản lý tài nguyên nước hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="WImanage">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_WImanage">
                             <canvas id="wimanageChart"></canvas>
                         </div>
@@ -1955,15 +2300,15 @@
                 <!-- Indicator 29: FloodRisk -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 29:Quản lý rủi ro ngập lụt đô thị</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá quản lý rủi ro ngập lụt."></i>
+                        <h5>Chỉ số 29: Quản lý rủi ro ngập lụt đô thị</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ hiện đại hóa và hiệu quả của hệ thống giám sát, cảnh báo và ứng phó ngập lụt đô thị."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="FloodRisk_FloodRisk" name="FloodRisk[params][FloodRisk]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="FloodRisk_FloodRisk" name="FloodRisk[params][FloodRisk]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -1971,8 +2316,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="FloodRisk_FloodRisk">
-                                        Điểm đánh giá (FloodRisk, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá quản lý rủi ro ngập lụt (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -1982,7 +2327,70 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="FloodRisk">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>
+                                                - Chưa có hệ thống cảnh báo sớm.<br>
+                                                - Giám sát thủ công bằng con người.<br>
+                                                - Không có cảm biến mực nước hoặc dữ liệu thời gian thực.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>
+                                                - Triển khai cảm biến mực nước ở một số điểm đen.<br>
+                                                - Có bản đồ điểm ngập nhưng chưa tích hợp GIS/IoT.<br>
+                                                - Cảnh báo ngập lụt gửi qua hệ thống nội bộ hoặc báo thủ công.<br>
+                                                - Có kế hoạch ứng phó ngập nhưng không cập nhật thường xuyên.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>
+                                                - Hệ thống cảm biến mực nước hoạt động thời gian thực tại các điểm quan trọng.<br>
+                                                - Ứng dụng phần mềm GIS mô phỏng thoát nước mưa (ví dụ: SWMM, MIKE URBAN).<br>
+                                                - Hệ thống cảnh báo kết nối đến người dân (SMS, app).<br>
+                                                - Có cơ chế điều tiết cống, hồ chứa bán tự động.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>
+                                                - Hệ thống cảm biến toàn diện (mưa, dòng chảy, ngập cục bộ, áp lực cống).<br>
+                                                - Tích hợp AI phân tích và cảnh báo sớm dựa trên dự báo thời tiết.<br>
+                                                - Hệ thống phản ứng tự động: đóng/mở van, điều khiển máy bơm.<br>
+                                                - Kết nối hệ thống giao thông để cảnh báo và điều hướng dòng xe.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>
+                                                - Quản lý ngập tích hợp vào chiến lược đô thị chống chịu khí hậu (theo SDG 11, 13).<br>
+                                                - Tích hợp dữ liệu ngập với năng lượng, nước, chất thải, y tế, dân cư.<br>
+                                                - Sử dụng dữ liệu vệ tinh, mô hình học máy để dự đoán và lập kế hoạch đô thị.<br>
+                                                - Dữ liệu mở, người dân và doanh nghiệp được truy cập và phản hồi thông tin thời gian thực.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ hiện đại hóa và tích hợp của hệ thống quản lý ngập lụt hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="FloodRisk">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_FloodRisk">
                             <canvas id="floodRiskChart"></canvas>
                         </div>
@@ -1992,17 +2400,24 @@
                 <!-- Indicator 30: Ewater -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 30:Hệ thống cấp nước sạch tiết kiệm năng lượng</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá hiệu quả năng lượng của hệ thống cấp nước."></i>
+                        <h5>Chỉ số 30: Hệ thống cấp nước sạch tiết kiệm năng lượng</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ tiết kiệm năng lượng trong hệ thống cấp nước sạch (so với giai đoạn 5 năm trước)."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" id="Ewater_Ewater" name="Ewater[params][Ewater]" class="form-control" step="0.1">
+                                    <select id="Ewater_Ewater" name="Ewater[params][Ewater]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
                                     <label for="Ewater_Ewater">
-                                        Điểm đánh giá (Ewater)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá hiệu quả năng lượng hệ thống cấp nước"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -2012,7 +2427,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="Ewater">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Báo cáo kiểm toán công suất bơm tại các trạm</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 5% - 10%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 10% - 15%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 15% - 20%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 20% - 25%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức giảm tiêu thụ năng lượng thực tế của hệ thống cấp nước sạch (so với 5 năm trước).</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="Ewater">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_Ewater">
                             <canvas id="ewaterChart"></canvas>
                         </div>
@@ -2022,17 +2476,24 @@
                 <!-- Indicator 31: Ewwater -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 31:Hệ thống quản lý nước thải tiết kiệm năng lượng</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá hiệu quả năng lượng của hệ thống nước thải."></i>
+                        <h5>Chỉ số 31: Hệ thống quản lý nước thải tiết kiệm năng lượng</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ tiết kiệm năng lượng trong hệ thống xử lý và quản lý nước thải (so với giai đoạn 5 năm trước)."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" id="Ewwater_Ewwater" name="Ewwater[params][Ewwater]" class="form-control" step="0.1">
+                                    <select id="Ewwater_Ewwater" name="Ewwater[params][Ewwater]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
                                     <label for="Ewwater_Ewwater">
-                                        Điểm đánh giá (Ewwater)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá hiệu quả năng lượng hệ thống nước thải"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -2042,7 +2503,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="Ewwater">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Báo cáo kiểm toán công suất bơm tại các trạm</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 5% - 10%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 10% - 15%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 15% - 20%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Tính toán với kết quả giảm năng lượng so với giai đoạn 5 năm trước là 20% - 25%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức giảm tiêu thụ năng lượng thực tế của hệ thống quản lý nước thải (so với 5 năm trước).</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="Ewwater">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_Ewwater">
                             <canvas id="ewwaterChart"></canvas>
                         </div>
@@ -2052,17 +2552,24 @@
                 <!-- Indicator 32: DigWater -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 32:Ứng dụng công nghệ số trong quản lý nước</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa trong quản lý nước."></i>
+                        <h5>Chỉ số 32: Ứng dụng công nghệ số trong quản lý nước</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa, giám sát từ xa và tích hợp GIS trong hệ thống quản lý cấp nước đô thị."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" id="DigWater_DigWater" name="DigWater[params][DigWater]" class="form-control" step="0.1">
+                                    <select id="DigWater_DigWater" name="DigWater[params][DigWater]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
                                     <label for="DigWater_DigWater">
-                                        Điểm đánh giá (DigWater)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mức độ số hóa trong quản lý nước"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -2072,7 +2579,62 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="DigWater">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Có dữ liệu vận hành giấy/tệp</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>
+                                                - >10% giám sát từ xa bằng SCADA.<br>
+                                                - Có tích hợp GIS để theo dõi mạng lưới cấp nước
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>
+                                                - 10% - 50% giám sát từ xa bằng SCADA.<br>
+                                                - Có Dashboard nội bộ.<br>
+                                                - Tích hợp GIS để theo dõi mạng lưới cấp nước
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>
+                                                - 50% - 70% giám sát từ xa bằng SCADA.<br>
+                                                - Có Dashboard nội bộ.<br>
+                                                - Tích hợp GIS để theo dõi mạng lưới cấp nước
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>
+                                                - Trên 70% giám sát từ xa bằng SCADA.<br>
+                                                - Có Dashboard công khai<br>
+                                                - Tích hợp GIS để theo dõi mạng lưới cấp nước<br>
+                                                - Tích hợp GIS toàn diện trong quản lý và giám sát
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ số hóa và giám sát từ xa hiện tại của hệ thống cấp nước thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="DigWater">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_DigWater">
                             <canvas id="digWaterChart"></canvas>
                         </div>
@@ -2147,17 +2709,24 @@
                 <!-- Indicator 34: WasteInit -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 34:Các sáng kiến giảm thiểu chất thải</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Số lượng sáng kiến giảm thiểu chất thải."></i>
+                        <h5>Chỉ số 34: Các sáng kiến giảm thiểu chất thải</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ phát triển, áp dụng và nhân rộng các sáng kiến nhằm giảm thiểu chất thải rắn sinh hoạt và chất thải nguy hại tại thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" id="Waste_Init_WasteInit" name="WasteInit[params][Waste_Init]" class="form-control" step="any">
-                                    <label for="Waste_Init_WasteInit">
-                                        Số sáng kiến giảm thiểu (Waste_Init, sáng kiến)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Số lượng sáng kiến nhằm giảm thiểu chất thải"></i>
+                                    <select id="WasteInit_WasteInit" name="WasteInit[params][Waste_Init]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
+                                    <label for="WasteInit_WasteInit">
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -2167,7 +2736,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="WasteInit">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Không có sáng kiến</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Có đăng ký các sáng kiến</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Có áp dụng các sáng kiến</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Có áp dụng các sáng kiến và đánh giá hiệu quả</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Có áp dụng các sáng kiến và nhân rộng sáng kiến</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ triển khai và nhân rộng các sáng kiến giảm thiểu chất thải hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="WasteInit">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_WasteInit">
                             <canvas id="wasteInitChart"></canvas>
                         </div>
@@ -2377,15 +2985,15 @@
                 <!-- Indicator 39: DigWaste -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 39:Chỉ số chuyển đổi số trong quản lý chất thải</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa trong quản lý chất thải."></i>
+                        <h5>Chỉ số 39: Chỉ số chuyển đổi số trong quản lý chất thải</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ ứng dụng công nghệ số (ICT, GIS, AI, IoT…) trong quản lý chất thải rắn sinh hoạt và chất thải nguy hại tại thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="DigWaste_DigWaste" name="DigWaste[params][DigWaste]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="DigWaste_DigWaste" name="DigWaste[params][DigWaste]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -2393,8 +3001,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="DigWaste_DigWaste">
-                                        Điểm đánh giá (DigWaste, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá mức độ số hóa trong quản lý chất thải (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -2404,7 +3012,46 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="DigWaste">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>Không áp dụng công nghệ số trong quản lý chất thải</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>Có hệ thống quản lý dữ liệu nội bộ (Excel, email…)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>Thùng rác công cộng có cảm biến, ứng dụng GPS để giám sát xe thu gom</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>Có hệ thống quản lý tập trung, liên thông các cơ quan, sử dụng cảm biến, thu thập dữ liệu thời gian thực</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>Hệ thống tích hợp: ICT + GIS + AI + cổng cung cấp thông tin công khai</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ chuyển đổi số hiện tại trong quản lý chất thải của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="DigWaste">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_DigWaste">
                             <canvas id="digWasteChart"></canvas>
                         </div>
@@ -2414,15 +3061,15 @@
                 <!-- Indicator 40: LandfillEff -->
                 <div class="field-card">
                     <div class="field-header">
-                        <h5>Chỉ số 40:Hiệu quả vận hành bãi chôn lấp</h5>
-                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá hiệu quả vận hành bãi chôn lấp."></i>
+                        <h5>Chỉ số 40: Hiệu quả vận hành bãi chôn lấp</h5>
+                        <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ xử lý, cải tạo và vận hành bền vững các bãi chôn lấp chất thải rắn trên địa bàn thành phố."></i>
                     </div>
                     <div class="card-body p-3">
                         <div class="row mb-3 align-items-end">
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <select id="LandfillEff_LandfillEff" name="LandfillEff[params][LandfillEff]" class="form-select">
-                                        <option value="" disabled selected>Chọn điểm</option>
+                                    <select id="LandfillEff_LandfillEff" name="LandfillEff[params][LandfillEff]" class="form-select" required>
+                                        <option value="" disabled selected>Chọn cấp độ (1-5)</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                         <option value="3">3</option>
@@ -2430,8 +3077,8 @@
                                         <option value="5">5</option>
                                     </select>
                                     <label for="LandfillEff_LandfillEff">
-                                        Điểm đánh giá (LandfillEff, 1-5)
-                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Điểm đánh giá hiệu quả vận hành bãi chôn lấp (1-5)"></i>
+                                        Chọn cấp độ đánh giá
+                                        <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                     </label>
                                 </div>
                             </div>
@@ -2441,7 +3088,57 @@
                                 </a>
                             </div>
                         </div>
-                        <button type="button" class="btn preview-btn" data-indicator="LandfillEff">Xem trước kết quả</button>
+
+                        <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th style="width: 80px;">Cấp độ</th>
+                                            <th>Tiêu chí đánh giá</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center fw-bold">1</td>
+                                            <td>
+                                                Còn tồn tại các bãi chôn lấp không hợp vệ sinh và chưa có phương án xử lý.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">2</td>
+                                            <td>
+                                                - Có phương án xử lý ô nhiễm, cải tạo đáp ứng yêu cầu về bảo vệ môi trường đối với các bãi chôn lấp không hợp vệ sinh.<br>
+                                                - Xử lý triệt để các bãi chôn lấp chất thải sinh hoạt tự phát và ngăn chặn kịp thời việc hình thành các bãi chôn lấp tự phát.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">3</td>
+                                            <td>
+                                                90 - 95% các bãi chôn lấp chất thải rắn sinh hoạt tại các đô thị đã đóng cửa được cải tạo, xử lý, tái sử dụng đất.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">4</td>
+                                            <td>
+                                                Tất cả các bãi chôn lấp được xây dựng và vận hành theo đúng quy định quản lý chất thải rắn.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-center fw-bold">5</td>
+                                            <td>
+                                                Không đầu tư mới bãi chôn lấp để xử lý chất thải rắn công nghiệp thông thường (trừ trường hợp phù hợp với nội dung quản lý chất thải rắn trong các quy hoạch có liên quan).
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên tình trạng xử lý và vận hành bãi chôn lấp chất thải rắn hiện tại của thành phố.</small>
+                        </div>
+
+                        <button type="button" class="btn preview-btn mt-4" data-indicator="LandfillEff">Xem trước kết quả</button>
                         <div class="chart-container" id="chart_LandfillEff">
                             <canvas id="landfillEffChart"></canvas>
                         </div>
@@ -2706,7 +3403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Preview calculation (cập nhật parse số đúng cách)
+        // Preview calculation (ĐÃ SỬA ĐỂ KHÔNG HIỂN THỊ SỐ 0 THỪA)
     async function calculatePreview(indicatorCode) {
         const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
         const fieldCard = button.closest('.field-card');
@@ -2762,11 +3459,27 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await response.json();
 
             if (response.ok) {
-                document.getElementById('previewValue').textContent = 
-                    (typeof result.value === 'number') ? result.value.toFixed(4) : (result.value ?? 'N/A');
+                // Hiển thị Giá trị (value) đẹp, không thừa số 0
+                let displayValue = 'N/A';
+                if (typeof result.value === 'number') {
+                    displayValue = result.value % 1 === 0 
+                        ? result.value.toLocaleString('vi-VN') 
+                        : parseFloat(result.value.toFixed(4)).toLocaleString('vi-VN');
+                } else if (result.value !== undefined) {
+                    displayValue = result.value;
+                }
+
+                // Hiển thị Điểm (score) đẹp, không thừa số 0
+                let displayScore = 'N/A';
+                if (result.score !== null && result.score !== undefined) {
+                    displayScore = result.score % 1 === 0 
+                        ? result.score.toLocaleString('vi-VN') 
+                        : parseFloat(result.score.toFixed(2)).toLocaleString('vi-VN');
+                }
+
+                document.getElementById('previewValue').textContent = displayValue;
                 document.getElementById('previewLevel').textContent = result.level || 'N/A';
-                document.getElementById('previewScore').textContent = 
-                    result.score !== null && result.score !== undefined ? result.score.toFixed(2) : 'N/A';
+                document.getElementById('previewScore').textContent = displayScore;
                 document.getElementById('previewDescription').textContent = result.description || 'Không có mô tả';
 
                 const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
