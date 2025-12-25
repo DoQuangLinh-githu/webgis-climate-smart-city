@@ -815,139 +815,100 @@ function parseRange(criteria) {
 app.get('/', async (req, res) => {
   let client;
   try {
-    const year = new Date().getFullYear();
+    const year = new Date().getFullYear(); // Hiện tại là 2025
     const city = 'TP. Hồ Chí Minh';
 
     client = await pool.connect();
 
-    /* ===============================
-       1. DOMAINS & INDICATORS
-       =============================== */
-    const domainsRes = await client.query(
-      'SELECT * FROM Domains ORDER BY domain_id'
-    );
-    const indicatorsRes = await client.query(
-      'SELECT * FROM Indicators ORDER BY domain_id, indicator_id'
-    );
+    // 1. LẤY DOMAINS & INDICATORS
+    const domainsRes = await client.query('SELECT * FROM Domains ORDER BY domain_id');
+    const indicatorsRes = await client.query('SELECT * FROM Indicators ORDER BY domain_id, indicator_id');
 
     const domains = domainsRes.rows;
     const indicators = indicatorsRes.rows;
 
-    /* ===============================
-   2. ASSESSMENTS + TRỌNG SỐ CHỈ SỐ
-   (GUEST – chỉ đọc)
-   =============================== */
-  const assessmentsRes = await client.query(
-    `
-    SELECT
-      a.domain_id,
-      a.indicator_id,
-      a.value,
-      a.score_awarded,
-      a.level,
-      COALESCE(a.date::text, '') AS date_str,
-      d.name AS domain_name,
-      i.name AS indicator_name,
-      iw.weight_within_domain
-    FROM Assessments_Template a
-    JOIN Domains d ON a.domain_id = d.domain_id
-    JOIN Indicators i ON a.indicator_id = i.indicator_id
-    LEFT JOIN indicatorweights iw
-      ON a.indicator_id = iw.indicator_id
-    AND a.domain_id = iw.domain_id
-    WHERE a.city = $1 AND a.year = $2
-    ORDER BY a.domain_id, a.indicator_id
-    `,
-    [city, year]
-  );
-
-  const assessments = assessmentsRes.rows;
-
-    /* ===============================
-       3. TRỌNG SỐ LĨNH VỰC
-       =============================== */
-    const domainWeightsRes = await client.query(
-      'SELECT domain_id, weight FROM domainweights'
+    // 2. LẤY ASSESSMENTS + TRỌNG SỐ CHỈ SỐ (an toàn với NULL)
+    const assessmentsRes = await client.query(
+      `
+      SELECT
+        a.domain_id,
+        a.indicator_id,
+        a.value,
+        a.score_awarded,
+        a.level,
+        COALESCE(a.date::text, '') AS date_str,
+        d.name AS domain_name,
+        i.name AS indicator_name,
+        COALESCE(iw.weight_within_domain, 0) AS weight_within_domain
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      LEFT JOIN indicatorweights iw
+        ON a.indicator_id = iw.indicator_id AND a.domain_id = iw.domain_id
+      WHERE a.city = $1 AND a.year = $2
+      ORDER BY a.domain_id, a.indicator_id
+      `,
+      [city, year]
     );
 
+    const assessments = assessmentsRes.rows;
+
+    // 3. TRỌNG SỐ LĨNH VỰC
+    const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
     const domainWeights = {};
     domainWeightsRes.rows.forEach(row => {
       domainWeights[row.domain_id] = Number(row.weight) || 0;
     });
 
-    /* ===============================
-       4. TÍNH ĐIỂM TỪNG LĨNH VỰC
-       A = Σ(wi × Zi)
-       =============================== */
+    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC: Σ(wi × Zi)
     const domainScores = {};
+    domains.forEach(domain => {
+      const domainAssessments = assessments.filter(a => a.domain_id === domain.domain_id);
 
-domains.forEach(domain => {
-  const domainAssessments = assessments.filter(
-    a => a.domain_id === domain.domain_id
-  );
+      const score = domainAssessments.reduce((sum, a) => {
+        const Zi = Number(a.score_awarded) || 0;
+        const wi = Number(a.weight_within_domain) || 0;
+        return sum + (wi * Zi);
+      }, 0);
 
-  domainScores[domain.domain_id] = Number(
-    domainAssessments.reduce((sum, a) => {
-      const Zi = Number(a.score_awarded) || 0;
-      const wi = Number(a.weight_within_domain) || 0;
-      return sum + wi * Zi;
-    }, 0).toFixed(3)
-  );
-});
+      domainScores[domain.domain_id] = Number(score.toFixed(3));
+    });
 
+    // 5. TÍNH ĐIỂM TỔNG HỢP
+    const totalScore = Object.entries(domainScores).reduce((sum, [domainId, score]) => {
+      const weight = domainWeights[domainId] || 0;
+      return sum + (score * weight);
+    }, 0);
 
-    /* ===============================
-       5. ĐIỂM TỔNG HỢP
-       Total = Σ(wDomain × DomainScore)
-       =============================== */
-    const totalScore = Number(
-  Object.entries(domainScores).reduce(
-    (sum, [domainId, domainScore]) => {
-      const wDomain = Number(domainWeights[domainId]) || 0;
-      return sum + domainScore * wDomain;
-    },
-    0
-  ).toFixed(3)
-);
+    const finalTotalScore = Number(totalScore.toFixed(3));
 
-   /* ===============================
-       6. XẾP HẠNG TỔNG THỂ (DỰA TRÊN ĐIỂM)
-       =============================== */
+    // 6. XẾP HẠNG TỔNG THỂ THEO ĐIỂM (0-100)
+    let overallLevel = 1;
     let overallStars = '★';
     let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
-    let overallLevel = 1; // để hiển thị sao (1–5)
 
     if (finalTotalScore >= 81) {
-      overallStars = '★★★★★';
       overallLevel = 5;
+      overallStars = '★★★★★';
       overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
     } else if (finalTotalScore >= 61) {
-      overallStars = '★★★★';
       overallLevel = 4;
+      overallStars = '★★★★';
       overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
     } else if (finalTotalScore >= 41) {
-      overallStars = '★★★';
       overallLevel = 3;
+      overallStars = '★★★';
       overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
     } else if (finalTotalScore >= 21) {
-      overallStars = '★★';
       overallLevel = 2;
+      overallStars = '★★';
       overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
     }
 
-// Biến dùng cho giao diện
-currentOverallStars = overallStars;
-currentOverallDescription = overallDescription;
-
-    /* ===============================
-       7. GEOJSON
-       =============================== */
+    // 7. LẤY GEOJSON (nếu có)
     let geojson = null;
     try {
-      const geoRes = await client.query(
-        'SELECT geojson_data FROM city_boundary WHERE city = $1',
-        [city]
-      );
+      const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
       if (geoRes.rows.length > 0 && geoRes.rows[0].geojson_data) {
         geojson = JSON.parse(geoRes.rows[0].geojson_data);
       }
@@ -955,14 +916,12 @@ currentOverallDescription = overallDescription;
       console.log('Không tải được GeoJSON:', e.message);
     }
 
-    /* ===============================
-       8. RENDER TRANG CHỦ
-       =============================== */
+    // 8. RENDER TRANG
     res.render('index', {
       totalScore: Math.round(finalTotalScore),
-      overallLevel,            
-      overallStars,                
-      overallDescription,    
+      overallLevel,
+      overallStars,
+      overallDescription,
       domainScores,
       domains,
       assessments,

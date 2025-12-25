@@ -280,7 +280,7 @@
                                 <div class="field-header"><h5><%= domainNames[i] %></h5></div>
                                 <div class="card-body text-center py-4">
                                     <h3 class="mb-0"><%= domainScores[i] || 0 %></h3>
-                                    <p class="text-muted">/ <%= domains.find(d => d.domain_id === i)?.max_score || (i === 3 ? 120 : 100) %> điểm</p>
+                                    <p class="text-muted">/ <%= domains.find(d => d.domain_id === i)?.max_score || 100 %> điểm</p>
                                 </div>
                             </div>
                         </div>
