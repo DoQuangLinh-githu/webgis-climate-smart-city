@@ -1111,7 +1111,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     }, 0);
     const totalScore = Number(totalScoreRaw.toFixed(3));
 
-    // 6. Xếp hạng tổng thể (giống trang chủ)
+    // 6. Xếp hạng tổng thể
     let overallLevel = 1;
     let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
 
