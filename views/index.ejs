@@ -17,8 +17,6 @@
             --light: #f8fafc;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -26,7 +24,6 @@
             min-height: 100vh;
         }
 
-        /* Sidebar */
         .sidebar {
             position: fixed;
             left: 0;
@@ -42,99 +39,22 @@
             transition: transform 0.3s ease;
         }
 
-        .sidebar-header {
-            text-align: center;
-            padding: 20px 0;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
-            margin-bottom: 20px;
-        }
+        .sidebar-header h5 { color: var(--primary); font-weight: 800; font-size: 1.4rem; }
+        .nav-link { color: #cbd5e1; padding: 14px 18px; border-radius: 12px; margin: 6px 0; display: flex; align-items: center; gap: 12px; }
+        .nav-link:hover, .nav-link.active { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; transform: translateX(5px); }
 
-        .sidebar-header h5 {
-            color: var(--primary);
-            font-weight: 800;
-            font-size: 1.4rem;
-            margin-bottom: 5px;
-        }
-
-        .sidebar-header p {
-            color: #94a3b8;
-            font-size: 0.85rem;
-        }
-
-        .nav-link {
-            color: #cbd5e1;
-            padding: 14px 18px;
-            border-radius: 12px;
-            margin: 6px 0;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            width: 0;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.3s ease;
-            z-index: -1;
-        }
-
-        .nav-link:hover::before,
-        .nav-link.active::before {
-            width: 100%;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            color: white;
-            transform: translateX(5px);
-        }
-
-        .user-info {
-            margin-top: 20px;
-            padding: 18px;
-            background: rgba(59, 130, 246, 0.15);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
         }
 
-        /* Hero Section */
         .hero {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.2));
-            border: 1px solid rgba(59, 130, 246, 0.4);
             border-radius: 24px;
             padding: 60px 40px;
-            margin-bottom: 40px;
-            backdrop-filter: blur(10px);
             text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 6px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            margin-bottom: 40px;
         }
 
         .hero-title {
@@ -143,51 +63,14 @@
             background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 20px;
         }
 
-        .hero-subtitle {
-            font-size: 1.4rem;
-            color: #cbd5e1;
-            max-width: 800px;
-            margin: 0 auto 30px;
-        }
-
-        .hero-stats {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 30px;
-        }
-
-        .hero-stat {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 16px;
-            padding: 20px 35px;
-            min-width: 180px;
-        }
-
-        .hero-stat-value {
-            font-size: 2.5rem;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .hero-stat-label {
-            color: #94a3b8;
-            font-size: 1rem;
-        }
-
-        /* Score Section */
         .score-card {
             background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: 20px;
             padding: 40px;
-            margin-bottom: 40px;
-            backdrop-filter: blur(10px);
             text-align: center;
+            margin-bottom: 40px;
         }
 
         .score-value {
@@ -196,40 +79,8 @@
             background: linear-gradient(90deg, #3b82f6, #8b5cf6);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            line-height: 1;
-            margin-bottom: 15px;
         }
 
-        .score-max {
-            font-size: 1.8rem;
-            color: #94a3b8;
-            margin-bottom: 20px;
-        }
-
-        .star-rating i {
-            font-size: 2.2rem;
-            margin: 0 5px;
-        }
-
-        .star-filled { color: #f59e0b; }
-        .star-empty { color: rgba(245, 158, 11, 0.3); }
-
-        .level-badge {
-            padding: 10px 24px;
-            border-radius: 30px;
-            font-size: 1.2rem;
-            font-weight: 700;
-            margin-top: 20px;
-            display: inline-block;
-        }
-
-        .level-1 { background: #ef4444; }
-        .level-2 { background: #f59e0b; }
-        .level-3 { background: #3b82f6; }
-        .level-4 { background: #10b981; }
-        .level-5 { background: #8b5cf6; }
-
-        /* Domains Grid */
         .domains-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -239,44 +90,22 @@
 
         .domain-card {
             background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: 16px;
             padding: 30px;
             text-align: center;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: blur(10px);
+            transition: all 0.4s;
         }
 
         .domain-card:hover {
             transform: translateY(-12px);
             box-shadow: 0 25px 50px rgba(59, 130, 246, 0.4);
-            border-color: var(--primary);
         }
 
-        .domain-icon {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-        }
-
-        .domain-score {
-            font-size: 2.8rem;
-            font-weight: 900;
-            margin: 15px 0;
-        }
-
-        .domain-max {
-            color: #94a3b8;
-            font-size: 1.1rem;
-        }
-
-        /* Map Section */
         .map-section {
             background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: 24px;
             overflow: hidden;
             margin-bottom: 50px;
-            backdrop-filter: blur(10px);
         }
 
         .map-header {
@@ -285,34 +114,19 @@
             text-align: center;
         }
 
-        .map-header h2 {
-            font-size: 2.2rem;
-            font-weight: 800;
-            margin-bottom: 10px;
-        }
-
         .map-frame {
             width: 100%;
             height: 600px;
             border: none;
         }
 
-        /* QR Section */
         .qr-section {
             background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: 24px;
-            padding: 50px 40px;
+            padding: 50px;
             text-align: center;
             max-width: 700px;
-            margin: 0 auto 60px;
-            backdrop-filter: blur(10px);
-            transition: all 0.4s ease;
-        }
-
-        .qr-section:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 30px 70px rgba(59, 130, 246, 0.3);
+            margin: 0 auto;
         }
 
         .qr-section img {
@@ -320,18 +134,8 @@
             height: 240px;
             border-radius: 20px;
             box-shadow: 0 15px 40px rgba(0,0,0,0.4);
-            margin: 25px 0;
         }
 
-        .qr-title {
-            font-size: 2.4rem;
-            font-weight: 900;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        /* Mobile Responsive */
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.active { transform: translateX(0); }
@@ -339,20 +143,16 @@
             .hero-title { font-size: 2.5rem; }
             .score-value { font-size: 4.5rem; }
             .map-frame { height: 450px; }
-            .qr-section img { width: 200px; height: 200px; }
-            .hero-stats { flex-direction: column; gap: 15px; }
         }
     </style>
 </head>
 <body>
-    <!-- Mobile Sidebar Toggle -->
-    <button class="d-md-none position-fixed bottom-0 end-0 m-4 btn btn-primary rounded-circle shadow-lg" style="width:60px;height:60px;z-index:999;" onclick="toggleSidebar()">
+    <button class="d-md-none position-fixed bottom-0 end-0 m-4 btn btn-primary rounded-circle shadow-lg" style="width:60px;height:60px;z-index:999;" onclick="document.getElementById('sidebar').classList.toggle('active')">
         <i class="fas fa-bars fs-4"></i>
     </button>
 
-    <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
-        <div class="sidebar-header">
+        <div class="sidebar-header text-center">
             <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
             <p>TP. Hồ Chí Minh</p>
         </div>
@@ -365,117 +165,80 @@
                 <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a></li>
                 <li class="nav-item"><a class="nav-link" href="/register"><i class="fas fa-user-plus"></i> Đăng Ký</a></li>
             <% } %>
-            <li class="nav-item"><a class="nav-link" href="/about"><i class="fas fa-info-circle"></i> Giới Thiệu</a></li>
-            <li class="nav-item"><a class="nav-link" href="/contact"><i class="fas fa-envelope"></i> Liên Hệ</a></li>
         </ul>
-        <div class="user-info mt-4">
+        <div class="user-info text-center mt-4">
             <% if (user) { %>
-                <p class="mb-2"><strong><%= user.username %></strong></p>
+                <p><strong><%= user.username %></strong></p>
                 <span class="badge bg-primary">Đã đăng nhập</span>
             <% } else { %>
-                <p class="mb-2">Khách viếng thăm</p>
+                <p>Khách viếng thăm</p>
                 <span class="badge bg-secondary">Guest</span>
             <% } %>
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="main-content">
-        <!-- Hero Section -->
         <section class="hero">
             <h1 class="hero-title">CLIMATE SMART CITY</h1>
-            <p class="hero-subtitle">
-                Hệ thống đánh giá và quản lý Thành phố Thông minh thích ứng Biến đổi Khí hậu<br>
-                TP. Hồ Chí Minh – Thành phố tiên phong Việt Nam
-            </p>
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <div class="hero-stat-value"><%= totalScore || 0 %></div>
-                    <div class="hero-stat-label">Điểm tổng hợp</div>
-                </div>
-                <div class="hero-stat">
-                    <div class="hero-stat-value">Cấp <%= overallLevel || 1 %></div>
-                    <div class="hero-stat-label">Mức độ hiện tại</div>
-                </div>
-                <div class="hero-stat">
-                    <div class="hero-stat-value">2025</div>
-                    <div class="hero-stat-label">Năm đánh giá</div>
-                </div>
-            </div>
+            <p class="hero-subtitle fs-4">Hệ thống đánh giá Thành phố Thông minh thích ứng Biến đổi Khí hậu<br>TP. Hồ Chí Minh</p>
         </section>
 
-        <!-- Score & Progress -->
-        <div class="score-card text-center">
+        <div class="score-card">
             <div class="score-value"><%= totalScore || 0 %></div>
-            <div class="score-max">/ 4100 điểm</div>
-            <div class="star-rating mb-4">
+            <div class="score-max fs-3 text-muted">/ 4100 điểm</div>
+            <div class="star-rating my-4">
                 <% for(let i = 1; i <= 5; i++) { %>
-                    <i class="fas fa-star <%= i <= (overallLevel || 1) ? 'star-filled' : 'star-empty' %>"></i>
+                    <i class="fas fa-star fs-1 <%= i <= (overallLevel || 1) ? 'text-warning' : 'text-muted' %>"></i>
                 <% } %>
             </div>
-            <span class="level-badge level-<%= overallLevel || 1 %>">
-                Cấp <%= overallLevel || 1 %> - <%= overallDescription || 'Đang đánh giá' %>
+            <span class="badge fs-4 px-4 py-3" style="background: <%= overallLevel >= 4 ? '#10b981' : overallLevel >= 3 ? '#3b82f6' : '#f59e0b' %>;">
+                Cấp <%= overallLevel || 1 %> - <%= overallDescription || 'Chưa có dữ liệu đánh giá' %>
             </span>
-            <p class="text-muted mt-4">Dữ liệu cập nhật đến 28/12/2025</p>
         </div>
 
-        <!-- Domains Grid -->
         <div class="domains-grid">
-            <% const domains = [
-                { name: 'Năng Lượng', icon: 'fa-bolt', score: domainScores?.[1] || 0, max: 800, color: '#3b82f6' },
-                { name: 'Quy Hoạch', icon: 'fa-city', score: domainScores?.[2] || 0, max: 700, color: '#8b5cf6' },
-                { name: 'Giao Thông', icon: 'fa-bus', score: domainScores?.[3] || 0, max: 1000, color: '#10b981' },
-                { name: 'Quản Lý Nước', icon: 'fa-water', score: domainScores?.[4] || 0, max: 800, color: '#f59e0b' },
-                { name: 'Quản Lý Chất Thải', icon: 'fa-trash', score: domainScores?.[5] || 0, max: 800, color: '#ef4444' }
-            ]; %>
-
-            <% domains.forEach(domain => { %>
+            <% 
+                const domainNames = ['Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải'];
+                const icons = ['fa-bolt', 'fa-city', 'fa-bus', 'fa-water', 'fa-trash'];
+                const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'];
+                const maxScores = [800, 700, 1000, 800, 800];
+            %>
+            <% domainNames.forEach((name, i) => { 
+                const score = domainScores ? (domainScores[i+1] || 0) : 0;
+                const max = maxScores[i];
+            %>
                 <div class="domain-card">
-                    <div class="domain-icon" style="color: <%= domain.color %>;">
-                        <i class="fas <%= domain.icon %>"></i>
+                    <div class="fs-1 mb-3" style="color: <%= colors[i] %>;">
+                        <i class="fas <%= icons[i] %>"></i>
                     </div>
-                    <h4><%= domain.name %></h4>
-                    <div class="domain-score"><%= domain.score %></div>
-                    <div class="domain-max">/ <%= domain.max %> điểm</div>
+                    <h4><%= name %></h4>
+                    <div class="score-value"><%= score %></div>
+                    <div class="text-muted">/ <%= max %> điểm</div>
                 </div>
             <% }) %>
         </div>
 
-        <!-- Map Section -->
         <div class="map-section">
             <div class="map-header">
                 <h2>Bản đồ đánh giá mức độ thông minh với khí hậu TP.HCM 2025</h2>
             </div>
-            <iframe src="ban_do.html?level=<%= overallLevel || 1 %>" class="map-frame" allowfullscreen></iframe>
+            <% if (typeof overallLevel !== 'undefined') { %>
+                <iframe src="ban_do.html?level=<%= overallLevel %>" class="map-frame" allowfullscreen></iframe>
+            <% } else { %>
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-map-marked-alt fa-4x mb-3"></i>
+                    <p>Chưa có dữ liệu để hiển thị bản đồ đánh giá.</p>
+                </div>
+            <% } %>
         </div>
 
-        <!-- QR Section -->
         <div class="qr-section">
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https://webgis-climate-smart-city-av31.vercel.app/" alt="QR Code">
-            <h3 class="qr-title">Climate Smart City</h3>
-            <p class="lead text-muted mt-3">
-                Miễn phí 100% • An toàn bảo mật • Truy cập tức thì
-            </p>
+            <h3 class="qr-title mt-4">Climate Smart City</h3>
+            <p class="lead text-muted">Miễn phí 100% • An toàn bảo mật • Truy cập tức thì</p>
         </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('active');
-        }
-
-        // Close sidebar when clicking outside on mobile
-        document.addEventListener('click', (e) => {
-            const sidebar = document.getElementById('sidebar');
-            const toggleBtn = document.querySelector('.d-md-none.position-fixed');
-            if (window.innerWidth < 768 && 
-                !sidebar.contains(e.target) && 
-                !toggleBtn.contains(e.target) && 
-                sidebar.classList.contains('active')) {
-                sidebar.classList.remove('active');
-            }
-        });
-    </script>
 </body>
 </html>
