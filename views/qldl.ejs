@@ -3,88 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Quản lý và chỉnh sửa chỉ số Climate Smart City cho TP. Hồ Chí Minh trên hệ thống.">
-    <title>Quản Lý Dữ Liệu</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- jsPDF + html2canvas -->
+    <title>Quản Lý Dữ Liệu - Climate Smart City TP.HCM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
-            --primary-color: #007bff;
-            --primary-dark: #0056b3;
-            --success-color: #28a745;
-            --warning-color: #ffc107;
-            --danger-color: #dc3545;
-            --info-color: #17a2b8;
-            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-color: #2d2d2d;
-            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            --border-color: rgba(255, 255, 255, 0.18);
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --dark: #0f172a;
+            --light: #f8fafc;
         }
-
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            background: var(--gradient-bg);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f8fafc;
             min-height: 100vh;
-            font-family: 'Poppins', sans-serif;
-            color: var(--text-color);
-            line-height: 1.6;
-            margin: 0;
         }
 
-        .main-container {
-            min-height: 100vh;
-            width: 100%;
-            padding: 0;
-            margin: 0;
-        }
-
+        /* Sidebar */
         .sidebar {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border-radius: 0 15px 15px 0;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            border-left: none;
-            height: fit-content;
-            position: sticky;
+            position: fixed;
+            left: 0;
             top: 0;
-            animation: slideInLeft 0.5s ease-in-out;
-            padding: 1.5rem;
-            margin: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h5 {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: #94a3b8;
+            font-size: 0.85rem;
         }
 
         .nav-link {
-            color: #495057;
-            padding: 12px 20px;
-            border-radius: 10px;
-            margin: 8px 0;
-            transition: all 0.3s ease;
+            color: #cbd5e1;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 6px 0;
+            font-weight: 500;
             display: flex;
             align-items: center;
             gap: 12px;
-            font-weight: 500;
-            font-size: 0.95rem;
+            transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
-            z-index: 1;
         }
 
         .nav-link::before {
-            content: "";
+            content: '';
             position: absolute;
             left: 0;
             top: 0;
             height: 100%;
             width: 0;
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
-            transition: width 0.4s ease;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
             z-index: -1;
-            border-radius: 10px;
         }
 
         .nav-link:hover::before,
@@ -95,462 +99,408 @@
         .nav-link:hover,
         .nav-link.active {
             color: white;
-            transform: translateX(5px) scale(1.02);
-            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+            transform: translateX(5px);
         }
 
+        .user-info {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .user-info .badge {
+            margin-top: 10px;
+            padding: 8px 16px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
         .main-content {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border-radius: 15px 0 0 15px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            border-right: none;
-            padding: 2rem;
-            margin-bottom: 0;
-            animation: fadeIn 0.5s ease-in-out;
+            margin-left: 280px;
+            padding: 30px;
             min-height: 100vh;
         }
 
-        .row {
-            --bs-gutter-x: 0;
-            margin-left: 0;
-            margin-right: 0;
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 24px;
+            padding: 35px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
 
-        .sidebar.col-md-3, .sidebar.col-lg-2 {
-            padding-left: 0;
-            padding-right: 0;
-            margin-left: 0;
-            margin-right: 0;
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
         }
 
-        .main-content.col-md-9, .main-content.col-lg-10 {
-            padding-left: 0;
-            padding-right: 0;
-            margin-left: 0;
-            margin-right: 0;
-        }
-
-        .main-content.ms-sm-auto {
-            margin-left: 0 !important;
-        }
-
-        .main-content.px-md-4 {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-        }
-
-        .field-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            border: 1px solid var(--border-color);
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .field-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-        }
-
-        .field-header {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
-            color: white;
-            padding: 1rem 1.5rem;
-            border-radius: 10px 10px 0 0;
-            font-size: 1.3rem;
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
-            line-height: 1.4;
-        }
-
-        .form-control, .search-bar, .date-input, .filter-select {
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 0.8rem 1rem;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
-            max-width: 180px;
-        }
-        .search-bar { max-width: 240px; }
-        .filter-select { max-width: 200px; }
-
-        .btn-primary, .btn-success-custom {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
-            border: none;
-            border-radius: 25px;
-            padding: 0.6rem 1.5rem;
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-        }
-        .btn-success-custom {
-            background: linear-gradient(45deg, #16a34a, #15803d);
-        }
-        .btn-primary:hover, .btn-success-custom:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5);
-        }
-
-        .btn-sm.btn-primary, .btn-sm.btn-success-custom {
-            padding: 0.4rem 0.9rem;
-            font-size: 0.9rem;
+        /* Control Panel */
+        .control-panel {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: 20px;
-        }
-        .btn-danger {
-            background: linear-gradient(45deg, var(--danger-color), #b91c1c);
-            border: none;
-            border-radius: 20px;
-            padding: 0.4rem 0.9rem;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        .btn-danger:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.5);
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
         }
 
         .filter-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 1rem;
-            align-items: center;
+            gap: 15px;
+            align-items: end;
         }
 
+        .filter-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-item label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 16px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Table */
         .table-container {
-            max-height: 500px;
-            overflow-y: auto;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-            background: #fff;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            overflow-x: auto;
         }
+
+        .table {
+            color: #f8fafc;
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
         .table th, .table td {
-            padding: 1rem;
+            border-color: rgba(59, 130, 246, 0.3);
             vertical-align: middle;
-            font-size: 0.95rem;
         }
-        .table thead th {
-            background: #f8f9fa;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            font-weight: 600;
-            color: var(--text-color);
-        }
-        .table tbody tr {
-            transition: all 0.3s ease;
-        }
+
         .table tbody tr:hover {
-            background: rgba(0, 123, 255, 0.1);
-            transform: translateY(-2px);
+            background: rgba(59, 130, 246, 0.15);
         }
 
-        .clock-container {
-            text-align: center;
-            margin-top: 1.5rem;
-            font-size: 1rem;
-            color: #6c757d;
-        }
-        .clock-time, .clock-date {
+        .badge-level {
+            padding: 6px 12px;
+            border-radius: 20px;
             font-weight: 600;
         }
 
-        .alert {
-            border-radius: 10px;
+        .level-1 { background: #ef4444; }
+        .level-2 { background: #f59e0b; }
+        .level-3 { background: #3b82f6; }
+        .level-4 { background: #10b981; }
+        .level-5 { background: #8b5cf6; }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             border: none;
-            padding: 1rem 1.5rem;
-            animation: fadeIn 0.5s ease-in-out;
-            font-size: 0.95rem;
-        }
-
-        /* Điều chỉnh tiêu đề và mô tả ngang hàng với .field-header, đồng bộ font-size với .h2 */
-        .main-content .header-container {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 1rem 1.5rem;
-            line-height: 1.4;
-            background: var(--card-bg);
-            border-radius: 0;
-            margin-bottom: 1.5rem;
-        }
-
-        .main-content .header-container h1 {
-            font-size: calc(1.325rem + 0.9vw); /* Đồng bộ với .h2 của Bootstrap */
+            padding: 12px 24px;
+            border-radius: 12px;
             font-weight: 600;
-            margin: 0;
-            color: var(--text-color);
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
         }
 
-        .main-content .header-container p {
-            font-size: 1rem;
-            margin: 0;
-            color: #6c757d;
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
         }
 
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #b91c1c);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        /* Mobile */
         @media (max-width: 768px) {
-            .main-container {
-                padding: 0;
-            }
-            .main-content {
-                padding: 1rem;
-                margin: 0;
-                border-radius: 0;
-                border-left: none;
-                border-right: none;
-            }
-            .sidebar {
-                margin-bottom: 1rem;
-                position: relative;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                border-radius: 0;
-                border-left: none;
-                border-right: none;
-            }
-            .row {
-                --bs-gutter-x: 0;
-                margin-left: 0;
-                margin-right: 0;
-            }
-            .sidebar.col-md-3, .sidebar.col-lg-2 {
-                padding-left: 0;
-                padding-right: 0;
-            }
-            .main-content.col-md-9, .main-content.col-lg-10 {
-                padding-left: 0;
-                padding-right: 0;
-                margin-left: 0;
-                margin-right: 0;
-            }
-            .main-content.ms-sm-auto {
-                margin-left: 0 !important;
-            }
-            .main-content.px-md-4 {
-                padding-left: 0 !important;
-                padding-right: 0 !important;
-            }
-            .field-header {
-                flex-direction: column;
-                align-items: stretch;
-                font-size: 1.2rem;
-            }
-            .filter-group {
-                justify-content: center;
-                gap: 0.75rem;
-            }
-            .form-control, .search-bar, .date-input, .filter-select {
-                max-width: 100%;
-            }
-            .main-content .header-container {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.25rem;
-                padding: 0.75rem 1rem;
-            }
-            .main-content .header-container h1 {
-                font-size: calc(1.2rem + 0.6vw); /* Điều chỉnh cho mobile */
-            }
-            .main-content .header-container p {
-                font-size: 0.9rem;
-            }
-        }
-
-        @keyframes slideInLeft {
-            from { transform: translateX(-20px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .page-title { font-size: 2rem; }
+            .filter-group { flex-direction: column; }
+            .filter-item { width: 100%; }
         }
     </style>
 </head>
 <body>
-    <div class="main-container">
-        <div class="row">
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
-                <div class="position-sticky pt-3">
-                    <h5 class="text-center">Climate Smart City</h5>
-                    <ul class="nav flex-column">
-                        <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-upload"></i> Cập Nhật Dữ Liệu</a></li>
-                        <% if (user && user.role === 'admin') { %>
-                            <li class="nav-item"><a class="nav-link active" href="/qldl"><i class="fas fa-table"></i> Quản Lý Dữ Liệu</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-calculator"></i> Tổng Điểm</a></li>
-                        <% } %>
-                        <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
-                    </ul>
-                    <hr>
-                    <div class="text-center">
-                        <p>Người dùng: <strong><%= user ? user.username : 'Guest' %></strong></p>
-                        <% if (user && user.role === 'admin') { %>
-                            <span class="badge bg-primary">Quản trị</span>
-                        <% } else { %>
-                            <span class="badge bg-secondary">Người dùng</span>
-                        <% } %>
-                    </div>
-                    <div class="clock-container">
-                        <div class="clock-time" id="clockTime"></div>
-                        <div class="clock-date" id="clockDate"></div>
-                    </div>
-                </div>
-            </nav>
+    <!-- Mobile Toggle -->
+    <button class="d-md-none position-fixed bottom-0 end-0 m-4 btn btn-primary rounded-circle shadow-lg" style="width:60px;height:60px;z-index:999;" onclick="toggleSidebar()">
+        <i class="fas fa-bars fs-4"></i>
+    </button>
 
-            <!-- Main content -->
-            <main class="col-md-9 col-lg-10 main-content">
-                <div class="header-container">
-                    <div>
-                        <h1>Quản Lý Dữ Liệu - TP. Hồ Chí Minh</h1>
-                        <p>Quản lý và chỉnh sửa chỉ số Climate Smart City</p>
-                    </div>
-                </div>
-
-                <% if (error) { %>
-                    <div class="alert alert-danger animate__animated animate__fadeIn" id="errorToast"><%= error %></div>
-                <% } %>
-                <% if (success) { %>
-                    <div class="alert alert-success animate__animated animate__fadeIn" id="successToast"><%= success %></div>
-                <% } %>
-
-                <div class="field-card animate__animated animate__fadeIn">
-                    <div class="field-header">
-                        <h5>Tổng Quan Chỉ Số</h5>
-                    </div>
-                    <div class="card-body p-4">
-                        <p class="mb-0">Số lượng chỉ số: <strong><%= assessments ? assessments.length : 0 %></strong></p>
-                    </div>
-                </div>
-
-                <!-- DANH SÁCH + BỘ LỌC MỞ RỘNG -->
-                <div class="field-card animate__animated animate__fadeIn" style="animation-delay: 0.2s;">
-                    <div class="field-header">
-                        <h5>Danh Sách Chỉ Số</h5>
-                        <div class="filter-group">
-                            <!-- Tìm tên -->
-                            <input type="text" id="searchInput" class="search-bar form-control" placeholder="Tìm tên chỉ số...">
-
-                            <!-- Lọc lĩnh vực -->
-                            <select id="domainFilter" class="filter-select form-select">
-                                <option value="">Tất cả lĩnh vực</option>
-                                <% [...new Set(assessments.map(a => a.domain_name))].sort().forEach(d => { %>
-                                    <option value="<%= d %>"><%= d %></option>
-                                <% }) %>
-                            </select>
-
-                            <!-- Lọc tháng -->
-                            <select id="monthFilter" class="filter-select form-select">
-                                <option value="">Tất cả tháng</option>
-                                <% for(let m=1; m<=12; m++) { %>
-                                    <option value="<%= m %>"><%= m %>/<%= selectedYear || new Date().getFullYear() %></option>
-                                <% } %>
-                            </select>
-
-                            <!-- Lọc năm (dùng từ backend) -->
-                            <select id="yearFilter" class="filter-select form-select">
-                                <option value="">Tất cả năm</option>
-                                <% years.forEach(y => { %>
-                                    <option value="<%= y %>" <%= y === selectedYear ? 'selected' : '' %>><%= y %></option>
-                                <% }) %>
-                            </select>
-
-                            <!-- Xóa bộ lọc -->
-                            <button id="clearFilters" class="btn btn-outline-secondary btn-sm">Xóa</button>
-
-                            <!-- In PDF -->
-                            <button id="printPdfBtn" class="btn btn-success-custom btn-sm">In PDF</button>
-
-                            <!-- Xuất CSV -->
-                            <a href="/export-csv" class="btn btn-primary btn-sm" id="exportBtn">Xuất CSV</a>
-                        </div>
-                    </div>
-
-                    <div class="card-body p-4 table-container">
-                        <% if (assessments && assessments.length > 0) { %>
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle" id="dataTable">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Lĩnh vực</th>
-                                            <th>Chỉ số</th>
-                                            <th>Giá trị</th>
-                                            <th>Điểm</th>
-                                            <th>Cấp độ</th>
-                                            <th>Mô tả</th>
-                                            <th>Ngày cập nhật</th>
-                                            <th>Hành động</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="dataTableBody">
-                                        <% assessments.forEach(ass => { %>
-                                            <% 
-                                                const date = ass.date_obj;
-                                                const iso = ass.date_iso || '';
-                                                const month = ass.month || '';
-                                                const year = ass.year_display || '';
-                                            %>
-                                            <tr 
-                                                data-domain="<%= ass.domain_name %>" 
-                                                data-month="<%= month %>" 
-                                                data-year="<%= year %>"
-                                                data-date="<%= iso %>">
-                                                <td><%= ass.domain_name %></td>
-                                                <td><%= ass.indicator_name %></td>
-                                                <td><%= ass.value %></td>
-                                                <td><%= ass.score_awarded %></td>
-                                                <td><span class="level-badge level-<%= ass.level %>">Cấp <%= ass.level %></span></td>
-                                                <td><%= ass.description || 'N/A' %></td>
-                                                <td><%= date ? date.toLocaleDateString('vi-VN') : '—' %></td>
-                                                <td>
-                                                    <div class="d-flex gap-2">
-                                                        <a href="/edit_cndl/<%= ass.assessment_id %>" class="btn btn-sm btn-primary">Sửa</a>
-                                                        <form action="/qldl/delete/<%= ass.assessment_id %>" method="POST" style="display:inline;" onsubmit="return handleDelete(event, this)">
-                                                            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
-                                                        </form>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        <% }) %>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <% } else { %>
-                            <p class="text-muted text-center py-4">Chưa có chỉ số nào được nhập.</p>
-                        <% } %>
-                    </div>
-                </div>
-            </main>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
+            <p>TP. Hồ Chí Minh</p>
         </div>
-    </div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-database"></i> Cập Nhật Dữ Liệu</a></li>
+            <% if (user && user.role === 'admin') { %>
+            <li class="nav-item"><a class="nav-link active" href="/qldl"><i class="fas fa-table"></i> Quản Lý Dữ Liệu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
+            <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
+            <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-chart-line"></i> Đồ Thị Suy Đoán</a></li>
+            <% } %>
+            <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
+            <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
+        </ul>
+        <div class="user-info">
+            <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;"><%= user ? user.email || '' : '' %></p>
+            <span class="badge <%= user && user.role === 'admin' ? 'bg-primary' : 'bg-secondary' %>">
+                <%= user && user.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %>
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title"><i class="fas fa-database"></i> Quản Lý Dữ Liệu</h1>
+            <p style="color: #cbd5e1;">Quản lý, chỉnh sửa và theo dõi toàn bộ chỉ số Climate Smart City của TP. Hồ Chí Minh</p>
+        </div>
+
+        <!-- Thông báo -->
+        <% if (error) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i><%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+        <% if (success) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i><%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+
+        <!-- Tổng quan -->
+        <div class="control-panel">
+            <h4 class="card-title mb-4"><i class="fas fa-chart-bar"></i> Tổng Quan Chỉ Số</h4>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon" style="color: var(--primary);"><i class="fas fa-list-ul fa-2x"></i></div>
+                        <div class="stat-value"><%= assessments ? assessments.length : 0 %></div>
+                        <div class="stat-label">Tổng số chỉ số</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon" style="color: var(--success);"><i class="fas fa-calendar-check fa-2x"></i></div>
+                        <div class="stat-value"><%= [...new Set(assessments.map(a => a.year_display))].length %></div>
+                        <div class="stat-label">Số năm dữ liệu</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon" style="color: var(--warning);"><i class="fas fa-layer-group fa-2x"></i></div>
+                        <div class="stat-value"><%= [...new Set(assessments.map(a => a.domain_name))].length %></div>
+                        <div class="stat-label">Lĩnh vực</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon" style="color: var(--info);"><i class="fas fa-clock fa-2x"></i></div>
+                        <div class="stat-value"><%= new Date().toLocaleDateString('vi-VN') %></div>
+                        <div class="stat-label">Cập nhật gần nhất</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bộ lọc & Tìm kiếm -->
+        <div class="control-panel">
+            <h4 class="card-title mb-4"><i class="fas fa-filter"></i> Bộ Lọc & Tìm Kiếm</h4>
+            <div class="filter-group">
+                <div class="filter-item">
+                    <label>Tìm tên chỉ số</label>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Nhập tên chỉ số...">
+                </div>
+                <div class="filter-item">
+                    <label>Lĩnh vực</label>
+                    <select id="domainFilter" class="form-select">
+                        <option value="">Tất cả lĩnh vực</option>
+                        <% [...new Set(assessments.map(a => a.domain_name))].sort().forEach(d => { %>
+                            <option value="<%= d %>"><%= d %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Tháng</label>
+                    <select id="monthFilter" class="form-select">
+                        <option value="">Tất cả tháng</option>
+                        <% for(let m=1; m<=12; m++) { %>
+                            <option value="<%= m %>"><%= m %>/<%= selectedYear || new Date().getFullYear() %></option>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Năm</label>
+                    <select id="yearFilter" class="form-select">
+                        <option value="">Tất cả năm</option>
+                        <% years.forEach(y => { %>
+                            <option value="<%= y %>" <%= y === selectedYear ? 'selected' : '' %>><%= y %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="filter-item d-flex align-items-end">
+                    <button id="clearFilters" class="btn btn-outline-light w-100">
+                        <i class="fas fa-times me-2"></i>Xóa bộ lọc
+                    </button>
+                </div>
+                <div class="filter-item d-flex align-items-end gap-2">
+                    <button id="printPdfBtn" class="btn btn-success w-100">
+                        <i class="fas fa-file-pdf me-2"></i>In PDF
+                    </button>
+                    <a href="/export-csv" class="btn btn-primary w-100">
+                        <i class="fas fa-file-csv me-2"></i>Xuất CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách dữ liệu -->
+        <div class="table-container">
+            <h4 class="card-title mb-4"><i class="fas fa-table"></i> Danh Sách Chỉ Số Climate Smart City</h4>
+            <% if (assessments && assessments.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Lĩnh vực</th>
+                                <th>Chỉ số</th>
+                                <th>Giá trị</th>
+                                <th>Điểm</th>
+                                <th>Cấp độ</th>
+                                <th>Mô tả</th>
+                                <th>Ngày cập nhật</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <% assessments.forEach(ass => { %>
+                                <tr 
+                                    data-domain="<%= ass.domain_name %>" 
+                                    data-month="<%= ass.month || '' %>" 
+                                    data-year="<%= ass.year_display || '' %>"
+                                    data-date="<%= ass.date_iso || '' %>">
+                                    <td><%= ass.domain_name %></td>
+                                    <td><%= ass.indicator_name %></td>
+                                    <td><%= ass.value %></td>
+                                    <td><%= ass.score_awarded %></td>
+                                    <td>
+                                        <span class="badge-level level-<%= ass.level %>">
+                                            Cấp <%= ass.level %>
+                                        </span>
+                                    </td>
+                                    <td><%= ass.description || 'Không có mô tả' %></td>
+                                    <td><%= ass.date_obj ? new Date(ass.date_obj).toLocaleDateString('vi-VN') : '—' %></td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="/edit_cndl/<%= ass.assessment_id %>" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </a>
+                                            <form action="/qldl/delete/<%= ass.assessment_id %>" method="POST" onsubmit="return handleDelete(event, this)">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i> Xóa
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5">
+                    <i class="fas fa-database fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">Chưa có dữ liệu nào được nhập</h5>
+                    <p class="text-muted">Nhấn nút "Cập Nhật Dữ Liệu" để bắt đầu nhập chỉ số mới.</p>
+                </div>
+            <% } %>
+        </div>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Toggle sidebar mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Filter table
         document.addEventListener('DOMContentLoaded', () => {
             const searchInput = document.getElementById('searchInput');
             const domainFilter = document.getElementById('domainFilter');
             const monthFilter = document.getElementById('monthFilter');
             const yearFilter = document.getElementById('yearFilter');
             const clearFilters = document.getElementById('clearFilters');
-            const printPdfBtn = document.getElementById('printPdfBtn');
-            const exportBtn = document.getElementById('exportBtn');
             const tableRows = document.querySelectorAll('#dataTableBody tr');
 
             function filterTable() {
@@ -565,12 +515,13 @@
                     const m = row.dataset.month || '';
                     const y = row.dataset.year || '';
 
-                    const matchText = text.includes(term);
-                    const matchDomain = !domain || d === domain;
-                    const matchMonth = !month || m === month;
-                    const matchYear = !year || y === year;
+                    const match = 
+                        text.includes(term) &&
+                        (!domain || d === domain) &&
+                        (!month || m === month) &&
+                        (!year || y === year);
 
-                    row.style.display = (matchText && matchDomain && matchMonth && matchYear) ? '' : 'none';
+                    row.style.display = match ? '' : 'none';
                 });
             }
 
@@ -587,58 +538,40 @@
                 filterTable();
             });
 
+            // Xác nhận xóa
+            window.handleDelete = function(e, form) {
+                e.preventDefault();
+                if (confirm('Bạn có chắc chắn muốn xóa chỉ số này? Hành động không thể khôi phục.')) {
+                    form.submit();
+                }
+                return false;
+            };
+
             // In PDF
-            printPdfBtn.addEventListener('click', async () => {
-                printPdfBtn.disabled = true;
-                printPdfBtn.innerHTML = 'Đang tạo...';
+            document.getElementById('printPdfBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('printPdfBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tạo...';
+
                 try {
                     const { jsPDF } = window.jspdf;
                     const table = document.getElementById('dataTable');
                     const canvas = await html2canvas(table, { scale: 2 });
-                    const img = canvas.toDataURL('image/png');
+                    const imgData = canvas.toDataURL('image/png');
                     const pdf = new jsPDF('l', 'mm', 'a4');
-                    const w = 280, h = (canvas.height * w) / canvas.width;
-                    let pos = 10, left = h;
-                    pdf.addImage(img, 'PNG', 10, pos, w, h);
-                    left -= 210;
-                    while (left >= 0) {
-                        pos = left - h;
-                        pdf.addPage();
-                        pdf.addImage(img, 'PNG', 10, pos, w, h);
-                        left -= 210;
-                    }
-                    pdf.save('Danh_sach_chi_so.pdf');
-                } catch (e) { console.error(e); }
-                printPdfBtn.disabled = false;
-                printPdfBtn.innerHTML = 'In PDF';
-            });
+                    const imgWidth = 280;
+                    const imgHeight = canvas.height * imgWidth / canvas.width;
+                    pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                    pdf.save('Quan_ly_du_lieu_Climate_Smart_City.pdf');
+                } catch (err) {
+                    console.error(err);
+                    alert('Có lỗi khi tạo PDF. Vui lòng thử lại.');
+                }
 
-            exportBtn.addEventListener('click', e => {
-                e.preventDefault();
-                exportBtn.disabled = true;
-                exportBtn.innerHTML = 'Đang xuất...';
-                setTimeout(() => location.href = '/export-csv', 1000);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-file-pdf"></i> In PDF';
             });
-
-            // Đồng hồ
-            const updateClock = () => {
-                const n = new Date();
-                document.getElementById('clockTime').textContent = n.toLocaleTimeString('vi-VN');
-                document.getElementById('clockDate').textContent = n.toLocaleDateString('vi-VN');
-            };
-            updateClock();
-            setInterval(updateClock, 1000);
         });
-
-        function handleDelete(e, f) {
-            e.preventDefault();
-            if (!confirm('Xác nhận xóa chỉ số này?')) return false;
-            const btn = f.querySelector('.btn-danger');
-            btn.disabled = true;
-            btn.innerHTML = 'Đang xóa...';
-            setTimeout(() => f.submit(), 1000);
-            return false;
-        }
     </script>
 </body>
 </html>
