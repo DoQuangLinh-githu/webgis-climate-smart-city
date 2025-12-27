@@ -7,338 +7,228 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --primary-color: #007bff;
-            --success-color: #28a745;
-            --warning-color: #ffc107;
-            --danger-color: #dc3545;
-            --info-color: #17a2b8;
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --dark: #0f172a;
+            --dark-2: #1e293b;
+            --light: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass: rgba(15, 23, 42, 0.6);
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--light);
             min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #333;
         }
 
-        .main-container {
-            min-height: 100vh;
-            padding: 20px 0;
-        }
+        .main-container { min-height: 100vh; padding: 20px 0; }
 
+        /* Sidebar - Hiện đại, dark theme */
         .sidebar {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            height: fit-content;
-            position: sticky;
-            top: 20px;
-            transition: all 0.3s ease;
-            animation: slideInLeft 0.5s ease-in-out;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            height: 100vh;
+            position: fixed;
+            width: 280px;
+            padding: 24px 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar h5 {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .sidebar p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
         }
 
         .nav-link {
-            color: #495057;
-            padding: 12px 20px;
+            color: var(--text-muted);
+            padding: 12px 16px;
             border-radius: 10px;
-            margin: 5px 10px;
-            transition: all 0.3s ease;
+            margin: 4px 0;
+            transition: all 0.25s ease;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             font-weight: 500;
         }
 
-        .nav-link:hover, .nav-link.active {
-            background: linear-gradient(45deg, var(--primary-color), #0056b3);
-            color: white;
-            transform: translateX(5px) scale(1.02);
-            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        .nav-link:hover,
+        .nav-link.active {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white !important;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
         }
 
+        /* Main Content */
         .main-content {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            margin-left: 280px;
             padding: 30px;
-            margin-bottom: 20px;
-            animation: fadeIn 0.5s ease-in-out;
+            min-height: 100vh;
         }
 
-        .field-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid var(--primary-color);
-            margin-bottom: 20px;
-            transition: transform 0.2s ease;
-        }
-
-        .field-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .field-header {
-            background: linear-gradient(45deg, var(--primary-color), #0056b3);
-            color: white;
-            padding: 15px 20px;
-            border-radius: 8px 8px 0 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .indicator-item {
-            background: #f8f9fa;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            transition: all 0.3s ease;
-        }
-
-        .indicator-item:hover {
-            border-color: var(--primary-color);
-            box-shadow: 0 2px 10px rgba(0, 123, 255, 0.15);
-        }
-
-        .form-floating {
-            margin-bottom: 15px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, var(--primary-color), #0056b3);
-            border: none;
-            border-radius: 25px;
-            padding: 10px 25px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
-        }
-
-        .level-badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: bold;
-        }
-
-        .level-1 { background: #f8f9fa; color: #6c757d; }
-        .level-2 { background: #fff3cd; color: #856404; }
-        .level-3 { background: #d1ecf1; color: #0c5460; }
-        .level-4 { background: #d4edda; color: #155724; }
-        .level-5 { background: #cce5ff; color: #004085; }
-
-        .alert {
-            border-radius: 10px;
-            border: none;
-            padding: 15px 20px;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-
-        .district-select {
-            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-            border: 2px dashed #dee2e6;
-        }
-
-        .progress {
-            height: 10px;
-            border-radius: 10px;
-            margin-top: 5px;
-        }
-
-        #map {
-            height: 400px;
-            border-radius: 10px;
-        }
-
-        .domain-row {
-            display: flex;
-            flex-wrap: wrap;
-            margin: -10px;
-        }
-
-        .domain-row .col-md, .domain-row .col-6 {
-            padding: 10px;
-            flex: 1 1 20%;
-            max-width: 20%;
-        }
-
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 15px;
-                margin: 10px;
-            }
-
-            .field-header h5 {
-                font-size: 1.1rem;
-            }
-
-            .sidebar {
-                margin-bottom: 20px;
-                position: relative;
-                top: 0;
-            }
-
-            .domain-row .col-6 {
-                flex: 1 1 50%;
-                max-width: 50%;
-            }
+        h2.text-center {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
         }
 
         .accordion-item {
-            border: none;
-            border-radius: 12px;
-            margin-bottom: 15px;
+            background: var(--glass);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 16px;
+            margin-bottom: 20px;
             overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: box-shadow 0.3s ease;
-        }
-
-        .accordion-item:hover {
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .accordion-button {
-            background: linear-gradient(45deg, var(--primary-color), #0056b3);
-            color: white;
-            font-weight: 600;
-            font-size: 1.2rem;
-            padding: 15px;
-            border-radius: 12px !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
             transition: all 0.3s ease;
         }
 
-        .accordion-button:not(.collapsed) {
-            background: linear-gradient(45deg, #0056b3, var(--primary-color));
+        .accordion-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.25);
+        }
+
+        .accordion-button {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white;
+            font-weight: 600;
+            padding: 18px 24px;
+            border-radius: 16px 16px 0 0 !important;
+            box-shadow: none;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
         }
 
         .accordion-button:focus {
             box-shadow: none;
-            border-color: transparent;
         }
 
-        .form-control, .form-select {
-            border-radius: 8px;
-            padding: 12px;
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s ease;
+        .field-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s;
         }
 
-        .form-control:focus, .form-select:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 6px rgba(0, 123, 255, 0.2);
+        .field-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.25);
+        }
+
+        .field-header {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px 10px 0 0;
+            margin: -20px -20px 20px -20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .tooltip-icon {
-            color: var(--info-color);
+            color: var(--info);
             cursor: help;
-            font-size: 0.9rem;
-            transition: color 0.3s ease;
+            transition: color 0.3s;
         }
 
-        .tooltip-icon:hover {
-            color: var(--primary-color);
+        .tooltip-icon:hover { color: var(--primary); }
+
+        .form-floating .form-control,
+        .form-floating .form-select {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: var(--light);
+            border-radius: 10px;
         }
 
-        .file-upload-section {
-            display: flex;
-            flex-direction: column;
+        .form-floating label {
+            color: var(--text-muted);
         }
 
-        .file-upload-section label {
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+            background: rgba(30, 41, 59, 0.95);
         }
 
-        small.text-muted {
-            font-size: 0.8rem;
-            margin-top: 5px;
-        }
-
-        .preview-btn {
-            background: linear-gradient(45deg, var(--primary-color), #0056b3);
+        .btn-primary, .preview-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
             border: none;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
         }
 
-        .preview-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        .btn-primary:hover, .preview-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
         }
 
         .chart-container {
-            margin-top: 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
             padding: 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(59, 130, 246, 0.25);
         }
 
-        @keyframes slideInLeft {
-            from {
-                transform: translateX(-20px);
-                opacity: 0;
+        .alert {
+            border-radius: 12px;
+            border: none;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar { 
+                position: fixed;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
             }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .is-invalid {
-            border-color: var(--danger-color) !important;
-        }
-
-        .is-invalid:focus {
-            box-shadow: 0 0 6px rgba(220, 53, 69, 0.2);
-        }
-
-        .invalid-feedback {
-            display: none;
-            color: var(--danger-color);
-            font-size: 0.875rem;
-        }
-
-        .is-invalid ~ .invalid-feedback {
-            display: block;
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 20px; }
         }
     </style>
 </head>
 <body>
     <div class="container-fluid main-container">
         <div class="row">
-            <!-- Sidebar -->
+            <!-- Sidebar (giữ nguyên cấu trúc, chỉ đẹp hơn) -->
             <nav class="col-md-3 col-lg-2 d-md-block sidebar">
                 <div class="position-sticky pt-3">
                     <h5 class="text-center">Climate Smart City</h5>
@@ -360,12 +250,12 @@
                                 <a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a>
                             </li>
                         <% } %>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/total-score"><i class="fas fa-calculator"></i> Đồ Thị Suy Đoán</a>
-                            </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/total-score"><i class="fas fa-calculator"></i> Đồ Thị Suy Đoán</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a>
                         </li>
@@ -382,28 +272,31 @@
                             <span class="badge bg-secondary">Người dùng</span>
                         <% } %>
                     </div>
-                    <div class="clock-container">
-                        <div class="clock-time" id="clockTime"></div>
-                        <div class="clock-date" id="clockDate"></div>
+                    <div class="clock-container text-center mt-4">
+                        <div class="clock-time fs-5 fw-bold" id="clockTime"></div>
+                        <div class="clock-date text-muted" id="clockDate"></div>
                     </div>
                 </div>
             </nav>
-            <!-- Main Content -->
-<main class="col-md-9 ms-sm-auto col-lg-10 main-content">
-    <h2 class="mb-4 text-center" style="color: var(--primary-color);">Tính toán các chỉ số môi trường</h2>
-    <p class="text-muted mb-5 text-center">Nhập các giá trị để tính toán các chỉ số môi trường cho từng lĩnh vực.</p>
-    <% if (error) { %>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <%= error %>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <% } %>
-    <% if (success) { %>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <%= success %>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <% } %>
+
+            <!-- Main Content - Chỉ đẹp hơn, giữ nguyên toàn bộ nội dung -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <h2 class="mb-4 text-center">Tính toán các chỉ số môi trường</h2>
+                <p class="text-muted mb-5 text-center">Nhập các giá trị để tính toán các chỉ số môi trường cho từng lĩnh vực.</p>
+
+                <% if (error) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= error %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (success) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <%= success %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
     <div class="accordion" id="domainAccordion">
         <!-- Domain 1: Năng lượng & Công trình xanh -->
 <div class="accordion-item">
