@@ -2431,7 +2431,71 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
     res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
   }
 });
+// ==================== EXPORT CSV ====================
+app.get('/export-csv', authenticateToken, async (req, res) => {
+  try {
+    const year = req.query.year || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
 
+    const result = await pool.query(
+      `
+      SELECT 
+        a.year,
+        d.name AS domain_name,
+        i.name AS indicator_name,
+        a.value,
+        a.score_awarded,
+        a.level,
+        a.description,
+        a.date
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      ORDER BY d.domain_id, i.indicator_id
+      `,
+      [city, year]
+    );
+
+    const data = result.rows;
+
+    if (data.length === 0) {
+      return res.status(404).send('Không có dữ liệu để xuất cho năm ' + year);
+    }
+
+    // Tạo nội dung CSV
+    let csvContent = '\uFEFF'; // BOM để Excel đọc tiếng Việt đúng
+    csvContent += 'Năm,Lĩnh vực,Chỉ số,Giá trị,Điểm,Cấp độ,Mô tả,Ngày cập nhật\n';
+
+    data.forEach(row => {
+      const dateStr = row.date ? new Date(row.date).toLocaleDateString('vi-VN') : '—';
+      const description = (row.description || '').replace(/"/g, '""'); // Escape dấu nháy
+
+      csvContent += [
+        row.year,
+        row.domain_name,
+        row.indicator_name,
+        row.value ?? '',
+        row.score_awarded ?? '',
+        row.level ?? '',
+        `"${description}"`,
+        `"${dateStr}"`
+      ].join(',') + '\n';
+    });
+
+    // Gửi file CSV về client
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="Chi_so_Climate_Smart_City_${year}.csv"`
+    );
+
+    res.send(csvContent);
+  } catch (err) {
+    console.error('Lỗi khi xuất CSV:', err);
+    res.status(500).redirect('/qldl?error=Lỗi khi xuất file CSV');
+  }
+});
 // Tuyến đường GET /lichsu
 app.get('/lichsu', authenticateToken, async (req, res) => {
   try {
