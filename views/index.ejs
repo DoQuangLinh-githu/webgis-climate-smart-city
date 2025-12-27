@@ -19,6 +19,7 @@
             --info: #06b6d4;
             --dark: #0f172a;
             --light: #f8fafc;
+            --text-muted: #94a3b8;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -26,8 +27,17 @@
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #f8fafc;
+            color: var(--light);          /* <-- Màu chữ chính: trắng nhạt */
             min-height: 100vh;
+        }
+
+        /* Đảm bảo mọi text không bị đen */
+        p, span, small, strong, h1, h2, h3, h4, h5, h6, div, label {
+            color: var(--light) !important;
+        }
+
+        .text-muted, .text-secondary {
+            color: var(--text-muted) !important;
         }
 
         /* ================ SIDEBAR ================ */
@@ -46,60 +56,23 @@
             transition: transform 0.3s ease;
         }
 
-        .sidebar-header {
-            text-align: center;
-            padding: 20px 0;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
-            margin-bottom: 20px;
-        }
-
         .sidebar-header h5 {
             color: var(--primary);
             font-weight: 800;
             font-size: 1.4rem;
-            margin-bottom: 5px;
         }
 
         .sidebar-header p {
-            color: #94a3b8;
-            font-size: 0.85rem;
+            color: var(--text-muted);
         }
 
         .nav-link {
             color: #cbd5e1;
-            padding: 14px 18px;
-            border-radius: 12px;
-            margin: 6px 0;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            width: 0;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.3s ease;
-            z-index: -1;
-        }
-
-        .nav-link:hover::before,
-        .nav-link.active::before {
-            width: 100%;
         }
 
         .nav-link:hover,
         .nav-link.active {
             color: white;
-            transform: translateX(5px);
         }
 
         /* ================ MAIN CONTENT ================ */
@@ -109,35 +82,12 @@
             min-height: 100vh;
         }
 
-        /* Page Header */
-        .page-header {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            border-radius: 24px;
-            padding: 35px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .page-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-        }
-
         .page-title {
             font-size: 2.8rem;
             font-weight: 900;
             background: linear-gradient(90deg, #3b82f6, #8b5cf6);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
         }
 
         /* Card / Panel */
@@ -172,13 +122,6 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary)) !important;
         }
 
-        .level-badge {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
         /* Stats Cards */
         .stats .card {
             background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.1));
@@ -189,14 +132,7 @@
             transition: all 0.3s;
         }
 
-        .stats .card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 30px rgba(59,130,246,0.3);
-        }
-
         .stats .card h2 {
-            font-size: 2.2rem;
-            font-weight: 900;
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -219,10 +155,6 @@
             transition: transform 0.4s;
         }
 
-        .qr-section img:hover {
-            transform: scale(1.08);
-        }
-
         .qr-title {
             font-size: 2.4rem;
             font-weight: 900;
@@ -236,20 +168,6 @@
             .sidebar { transform: translateX(-100%); }
             .sidebar.active { transform: translateX(0); }
             .main-content { margin-left: 0; padding: 20px; }
-            .page-title { font-size: 2.2rem; }
-            .stats { grid-template-columns: 1fr 1fr; }
-        }
-
-        /* Mobile toggle button */
-        .mobile-toggle {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 999;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            font-size: 1.5rem;
         }
     </style>
 </head>
@@ -275,7 +193,7 @@
         </ul>
         <hr style="border-color: rgba(59,130,246,0.3);">
         <div class="text-center mt-3">
-            <p class="mb-2 text-muted">Khách viếng thăm</p>
+            <p class="mb-2">Khách viếng thăm</p>
             <span class="badge bg-secondary fs-6">Guest</span>
         </div>
     </nav>
@@ -285,7 +203,7 @@
         <!-- Page Header -->
         <div class="page-header animate__animated animate__fadeIn">
             <h1 class="page-title"><i class="fas fa-cloud-sun-rain me-3"></i>TRANG CHỦ</h1>
-            <p class="lead text-center" style="color: #cbd5e1;">
+            <p class="lead text-center">
                 Hệ thống đánh giá và quản lý Thành phố Thông minh thích ứng Biến đổi Khí hậu
             </p>
         </div>
@@ -297,7 +215,7 @@
             </div>
             <div class="text-center py-4">
                 <h3 class="display-3 fw-bold" style="color: var(--primary);"><%= totalScore || 0 %></h3>
-                <p class="lead text-muted mb-3">Điểm Tổng Hợp của 5 lĩnh vực</p>
+                <p class="lead">Điểm Tổng Hợp của 5 lĩnh vực</p>
 
                 <div class="star-rating mb-4">
                     <% for(let i = 1; i <= 5; i++) { %>
@@ -312,7 +230,7 @@
                 <p class="lead fw-bold" style="color: var(--success);"><%= overallDescription %></p>
 
                 <div class="mt-5">
-                    <h6 class="text-center mb-4 text-muted">TIẾN ĐỘ CÁC LĨNH VỰC</h6>
+                    <h6 class="text-center mb-4">TIẾN ĐỘ CÁC LĨNH VỰC</h6>
                     <% const domainNames = ['', 'Năng Lượng', 'Quy Hoạch', 'Giao Thông', 'Quản Lý Nước', 'Quản Lý Chất Thải']; %>
                     <% const colors = ['', 'bg-primary', 'bg-info', 'bg-success', 'bg-warning', 'bg-danger']; %>
                     <% const maxScores = [0, 800, 700, 1000, 800, 800]; %>
@@ -344,7 +262,7 @@
                         </div>
                         <div class="py-5">
                             <h2 class="display-4 fw-bold" style="color: var(--primary);"><%= domainScores[i] || 0 %></h2>
-                            <p class="text-muted">/ <%= domains.find(d => d.domain_id === i)?.max_score || 100 %> điểm</p>
+                            <p>/ <%= domains.find(d => d.domain_id === i)?.max_score || 100 %> điểm</p>
                         </div>
                     </div>
                 </div>
@@ -371,7 +289,7 @@
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https://webgis-climate-smart-city-av31.vercel.app/" 
                  alt="QR Code Climate Smart City">
             <p class="qr-title">Climate Smart City</p>
-            <p class="lead text-muted mt-4">
+            <p class="lead mt-4">
                 <i class="fas fa-lock me-2"></i>Miễn phí 100% &nbsp;&nbsp;
                 <i class="fas fa-shield-alt me-2"></i>An toàn bảo mật &nbsp;&nbsp;
                 <i class="fas fa-bolt me-2"></i>Truy cập tức thì
