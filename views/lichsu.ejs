@@ -6,6 +6,7 @@
     <title>Lịch Sử Hoạt Động - Climate Smart City</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #3b82f6;
@@ -121,7 +122,6 @@
             min-height: 100vh;
         }
 
-        /* Header */
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(59, 130, 246, 0.4);
@@ -150,57 +150,6 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 10px;
-        }
-
-        /* Filters */
-        .filter-section {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(10px);
-        }
-
-        .filter-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            align-items: end;
-        }
-
-        .filter-item {
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .filter-item label {
-            display: block;
-            color: #94a3b8;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .form-control, .form-select {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            color: #f8fafc;
-            padding: 12px 16px;
-            border-radius: 12px;
-            transition: all 0.3s;
-        }
-
-        .form-control:focus, .form-select:focus {
-            background: rgba(30, 41, 59, 0.95);
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-            color: #f8fafc;
-        }
-
-        .form-select option {
-            background: #1e293b;
-            color: #f8fafc;
         }
 
         /* Stats */
@@ -241,6 +190,29 @@
             font-size: 0.9rem;
         }
 
+        /* Filter */
+        .filter-section {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-control, .form-select {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
         /* Timeline */
         .timeline {
             position: relative;
@@ -261,18 +233,6 @@
             position: relative;
             padding-left: 80px;
             margin-bottom: 30px;
-            animation: slideIn 0.5s ease;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         .timeline-marker {
@@ -329,23 +289,9 @@
             font-weight: 600;
         }
 
-        .badge-create {
-            background: rgba(16, 185, 129, 0.2);
-            color: var(--success);
-            border: 1px solid var(--success);
-        }
-
-        .badge-update {
-            background: rgba(59, 130, 246, 0.2);
-            color: var(--primary);
-            border: 1px solid var(--primary);
-        }
-
-        .badge-delete {
-            background: rgba(239, 68, 68, 0.2);
-            color: var(--danger);
-            border: 1px solid var(--danger);
-        }
+        .badge-create { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .badge-update { background: rgba(59, 130, 246, 0.2); color: var(--primary); border: 1px solid var(--primary); }
+        .badge-delete { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
 
         .timeline-meta {
             display: flex;
@@ -370,15 +316,14 @@
 
         .change-item {
             display: flex;
-            align-items: center;
+            flex-wrap: wrap;
             gap: 10px;
             padding: 10px 0;
             border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            align-items: center;
         }
 
-        .change-item:last-child {
-            border-bottom: none;
-        }
+        .change-item:last-child { border-bottom: none; }
 
         .change-field {
             font-weight: 600;
@@ -386,9 +331,7 @@
             min-width: 150px;
         }
 
-        .change-arrow {
-            color: #94a3b8;
-        }
+        .change-arrow { color: #94a3b8; }
 
         .change-old {
             color: #ef4444;
@@ -401,39 +344,6 @@
             font-weight: 600;
         }
 
-        /* Buttons */
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border: none;
-            padding: 12px 24px;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
-        }
-
-        .btn-outline-primary {
-            border: 2px solid var(--primary);
-            color: var(--primary);
-            background: transparent;
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .btn-outline-primary:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        /* Empty State */
         .empty-state {
             text-align: center;
             padding: 60px 20px;
@@ -459,86 +369,6 @@
             color: #94a3b8;
         }
 
-        /* Loading */
-        .loading {
-            text-align: center;
-            padding: 40px;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 50px;
-            height: 50px;
-            border: 5px solid rgba(59, 130, 246, 0.3);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Mobile */
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.active {
-                transform: translateX(0);
-            }
-            .main-content {
-                margin-left: 0;
-                padding: 20px;
-            }
-            .page-title {
-                font-size: 2rem;
-            }
-            .timeline::before {
-                left: 15px;
-            }
-            .timeline-item {
-                padding-left: 50px;
-            }
-            .timeline-marker {
-                left: 3px;
-            }
-            .mobile-toggle {
-                position: fixed;
-                bottom: 20px;
-                right: 20px;
-                width: 60px;
-                height: 60px;
-                background: var(--primary);
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1.5rem;
-                color: white;
-                box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
-                z-index: 999;
-                cursor: pointer;
-                border: none;
-            }
-        }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.8);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(59, 130, 246, 0.6);
-            border-radius: 5px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(59, 130, 246, 0.9);
-        }
-
-        /* Collapse Toggle */
         .collapse-toggle {
             background: rgba(59, 130, 246, 0.2);
             border: 1px solid rgba(59, 130, 246, 0.4);
@@ -566,15 +396,22 @@
         .collapse-toggle[aria-expanded="true"] i {
             transform: rotate(180deg);
         }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .timeline::before { left: 15px; }
+            .timeline-item { padding-left: 50px; }
+            .timeline-marker { left: 3px; }
+        }
     </style>
 </head>
 <body>
-    <!-- Mobile Toggle -->
     <button class="mobile-toggle d-md-none" onclick="toggleSidebar()">
         <i class="fas fa-bars"></i>
     </button>
 
-    <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
@@ -583,654 +420,237 @@
         <ul class="nav flex-column">
             <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
             <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-database"></i> Cập Nhật Dữ Liệu</a></li>
+            <% if (user && user.role === 'admin') { %>
             <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-cogs"></i> Quản Lý Dữ Liệu</a></li>
             <li class="nav-item"><a class="nav-link active" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
             <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
             <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
             <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-chart-line"></i> Đồ Thị Suy Đoán</a></li>
+            <% } %>
             <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
             <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
         </ul>
         <div class="user-info">
-            <p class="mb-2"><strong>Admin User</strong></p>
-            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;">admin@csc.hcm.vn</p>
-            <span class="badge bg-primary">Quản trị viên</span>
+            <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;"><%= user ? user.email || '' : '' %></p>
+            <span class="badge bg-<%= user && user.role === 'admin' ? 'primary' : 'secondary' %>">
+                <%= user && user.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %>
+            </span>
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="main-content">
-        <!-- Page Header -->
         <div class="page-header">
-            <h1 class="page-title">
-                <i class="fas fa-history"></i> Lịch Sử Hoạt Động
-            </h1>
-            <p style="color: #cbd5e1; margin-bottom: 0;">
-                Theo dõi tất cả các thay đổi dữ liệu trong hệ thống Climate Smart City
-            </p>
+            <h1 class="page-title"><i class="fas fa-history"></i> Lịch Sử Hoạt Động</h1>
+            <p style="color: #cbd5e1; margin-bottom: 0;">Theo dõi tất cả các thay đổi dữ liệu trong hệ thống Climate Smart City</p>
         </div>
 
-        <!-- Stats Row -->
         <div class="stats-row">
             <div class="stat-box">
-                <div class="stat-icon" style="color: #3b82f6;">
-                    <i class="fas fa-edit"></i>
-                </div>
-                <div class="stat-value" id="totalChanges">247</div>
+                <div class="stat-icon" style="color: #3b82f6;"><i class="fas fa-edit"></i></div>
+                <div class="stat-value"><%= history ? history.length : 0 %></div>
                 <div class="stat-label">Tổng thay đổi</div>
             </div>
             <div class="stat-box">
-                <div class="stat-icon" style="color: #10b981;">
-                    <i class="fas fa-calendar-day"></i>
-                </div>
-                <div class="stat-value" id="todayChanges">12</div>
+                <div class="stat-icon" style="color: #10b981;"><i class="fas fa-calendar-day"></i></div>
+                <div class="stat-value" id="todayChanges">--</div>
                 <div class="stat-label">Thay đổi hôm nay</div>
             </div>
             <div class="stat-box">
-                <div class="stat-icon" style="color: #f59e0b;">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="stat-value" id="activeUsers">8</div>
+                <div class="stat-icon" style="color: #f59e0b;"><i class="fas fa-users"></i></div>
+                <div class="stat-value"><%= history ? [...new Set(history.map(h => h.changed_by))].filter(u => u).length : 0 %></div>
                 <div class="stat-label">Người dùng hoạt động</div>
             </div>
             <div class="stat-box">
-                <div class="stat-icon" style="color: #8b5cf6;">
-                    <i class="fas fa-database"></i>
-                </div>
-                <div class="stat-value" id="affectedTables">15</div>
+                <div class="stat-icon" style="color: #8b5cf6;"><i class="fas fa-database"></i></div>
+                <div class="stat-value"><%= history ? [...new Set(history.map(h => h.table_name))].length : 0 %></div>
                 <div class="stat-label">Bảng dữ liệu</div>
             </div>
         </div>
 
-        <!-- Filter Section -->
         <div class="filter-section">
             <h5 class="mb-3"><i class="fas fa-filter"></i> Bộ Lọc</h5>
-            <div class="filter-group">
-                <div class="filter-item">
-                    <label>Loại thay đổi</label>
-                    <select class="form-select" id="actionFilter">
-                        <option value="">Tất cả</option>
-                        <option value="create">Tạo mới</option>
-                        <option value="update">Cập nhật</option>
-                        <option value="delete">Xóa</option>
-                    </select>
+            <div class="filter-group d-flex flex-wrap gap-3">
+                <div class="flex-fill" style="min-width: 200px;">
+                    <label class="form-label">Loại thay đổi</label>
+                    <select class="form-select" id="actionFilter"><option value="">Tất cả</option><option value="create">Tạo mới</option><option value="update">Cập nhật</option><option value="delete">Xóa</option></select>
                 </div>
-                <div class="filter-item">
-                    <label>Bảng dữ liệu</label>
-                    <select class="form-select" id="tableFilter">
-                        <option value="">Tất cả</option>
-                        <option value="climate_data">Dữ liệu khí hậu</option>
-                        <option value="sensors">Cảm biến IoT</option>
-                        <option value="predictions">Dự đoán AI</option>
-                        <option value="alerts">Cảnh báo</option>
-                        <option value="users">Người dùng</option>
-                    </select>
+                <div class="flex-fill" style="min-width: 200px;">
+                    <label class="form-label">Bảng dữ liệu</label>
+                    <select class="form-select" id="tableFilter"><option value="">Tất cả</option></select>
                 </div>
-                <div class="filter-item">
-                    <label>Người thực hiện</label>
+                <div class="flex-fill" style="min-width: 200px;">
+                    <label class="form-label">Người thực hiện</label>
                     <input type="text" class="form-control" id="userFilter" placeholder="Tên người dùng">
                 </div>
-                <div class="filter-item">
-                    <label>Từ ngày</label>
+                <div class="flex-fill" style="min-width: 200px;">
+                    <label class="form-label">Từ ngày</label>
                     <input type="date" class="form-control" id="dateFrom">
                 </div>
-                <div class="filter-item">
-                    <label>Đến ngày</label>
+                <div class="flex-fill" style="min-width: 200px;">
+                    <label class="form-label">Đến ngày</label>
                     <input type="date" class="form-control" id="dateTo">
                 </div>
-                <div class="filter-item" style="display: flex; align-items: end;">
-                    <button class="btn btn-primary w-100" onclick="applyFilters()">
-                        <i class="fas fa-search"></i> Tìm kiếm
-                    </button>
+                <div style="align-self: end;">
+                    <button class="btn btn-primary" onclick="applyFilters()"><i class="fas fa-search"></i> Tìm kiếm</button>
                 </div>
             </div>
         </div>
 
-        <!-- Timeline -->
         <div class="timeline" id="historyTimeline">
-            <!-- Timeline Item 1 -->
-            <div class="timeline-item">
-                <div class="timeline-marker">
-                    <i class="fas fa-edit"></i>
+            <% if (!user) { %>
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-lock"></i></div>
+                    <h4 class="empty-title">Yêu cầu đăng nhập</h4>
+                    <p class="empty-text">Vui lòng đăng nhập để xem lịch sử hoạt động.</p>
                 </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <div>
-                            <h5 class="timeline-title">Cập nhật dữ liệu cảm biến IoT #247</h5>
-                        </div>
-                        <span class="timeline-badge badge-update">
-                            <i class="fas fa-sync-alt"></i> Cập nhật
-                        </span>
-                    </div>
-                    <div class="timeline-meta">
-                        <span><i class="fas fa-user"></i> Nguyễn Văn A</span>
-                        <span><i class="fas fa-clock"></i> 15 phút trước</span>
-                        <span><i class="fas fa-database"></i> climate_data.sensors</span>
-                    </div>
-                    <button class="collapse-toggle" data-bs-toggle="collapse" data-bs-target="#details1">
-                        <span>Xem chi tiết</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="collapse timeline-details mt-3" id="details1">
-                        <div class="change-item">
-                            <span class="change-field">Temperature</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">31.5°C</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">32.8°C</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Humidity</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">75%</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">78%</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Status</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">Offline</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Online</span>
-                        </div>
-                    </div>
+            <% } else if (!history || history.length === 0) { %>
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                    <h4 class="empty-title">Chưa có lịch sử</h4>
+                    <p class="empty-text">Hiện tại chưa có hoạt động nào được ghi nhận trong hệ thống.</p>
                 </div>
-            </div>
+            <% } else { %>
+                <% history.forEach((h, index) => { %>
+                    <% 
+                        let action = 'update';
+                        let actionText = 'Cập nhật';
+                        let badgeClass = 'badge-update';
+                        let icon = 'fa-sync-alt';
+                        let markerColor = '#3b82f6';
 
-            <!-- Timeline Item 2 -->
-            <div class="timeline-item">
-                <div class="timeline-marker" style="background: #10b981;">
-                    <i class="fas fa-plus"></i>
-                </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <div>
-                            <h5 class="timeline-title">Thêm cảnh báo ngập lụt mới</h5>
-                        </div>
-                        <span class="timeline-badge badge-create">
-                            <i class="fas fa-plus-circle"></i> Tạo mới
-                        </span>
-                    </div>
-                    <div class="timeline-meta">
-                        <span><i class="fas fa-user"></i> Trần Thị B</span>
-                        <span><i class="fas fa-clock"></i> 1 giờ trước</span>
-                        <span><i class="fas fa-database"></i> climate_data.alerts</span>
-                    </div>
-                    <button class="collapse-toggle" data-bs-toggle="collapse" data-bs-target="#details2">
-                        <span>Xem chi tiết</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="collapse timeline-details mt-3" id="details2">
-                        <div class="change-item">
-                            <span class="change-field">Type</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Flood Warning</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Location</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Quận 7, Quận 8</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Severity</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">High (92% confidence)</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Predicted Time</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">14:00 - 18:00 hôm nay</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        if (!h.old_values || Object.keys(h.old_values || {}).length === 0) {
+                            action = 'create';
+                            actionText = 'Tạo mới';
+                            badgeClass = 'badge-create';
+                            icon = 'fa-plus-circle';
+                            markerColor = '#10b981';
+                        } else if (!h.new_values || Object.keys(h.new_values || {}).length === 0) {
+                            action = 'delete';
+                            actionText = 'Xóa';
+                            badgeClass = 'badge-delete';
+                            icon = 'fa-trash-alt';
+                            markerColor = '#ef4444';
+                        }
 
-            <!-- Timeline Item 3 -->
-            <div class="timeline-item">
-                <div class="timeline-marker">
-                    <i class="fas fa-edit"></i>
-                </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <div>
-                            <h5 class="timeline-title">Cập nhật mô hình dự đoán AI</h5>
-                        </div>
-                        <span class="timeline-badge badge-update">
-                            <i class="fas fa-sync-alt"></i> Cập nhật
-                        </span>
-                    </div>
-                    <div class="timeline-meta">
-                        <span><i class="fas fa-user"></i> Lê Minh C</span>
-                        <span><i class="fas fa-clock"></i> 3 giờ trước</span>
-                        <span><i class="fas fa-database"></i> climate_data.predictions</span>
-                    </div>
-                    <button class="collapse-toggle" data-bs-toggle="collapse" data-bs-target="#details3">
-                        <span>Xem chi tiết</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="collapse timeline-details mt-3" id="details3">
-                        <div class="change-item">
-                            <span class="change-field">Model Version</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">v2.4.1</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">v2.5.0</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Accuracy</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">92.1%</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">94.2%</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Training Dataset</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Updated with 50,000 new records</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        const oldValues = h.old_values && typeof h.old_values === 'object' ? h.old_values : {};
+                        const newValues = h.new_values && typeof h.new_values === 'object' ? h.new_values : {};
 
-            <!-- Timeline Item 4 -->
-            <div class="timeline-item">
-                <div class="timeline-marker" style="background: #ef4444;">
-                    <i class="fas fa-trash"></i>
-                </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <div>
-                            <h5 class="timeline-title">Xóa dữ liệu cảm biến lỗi</h5>
+                        let hasChanges = false;
+                        if (action === 'create' && Object.keys(newValues).length > 0) hasChanges = true;
+                        else if (action === 'delete' && Object.keys(oldValues).length > 0) hasChanges = true;
+                        else {
+                            for (let key in newValues) {
+                                if (oldValues[key] !== newValues[key]) {
+                                    hasChanges = true;
+                                    break;
+                                }
+                            }
+                        }
+                    %>
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: <%= markerColor %>;">
+                            <i class="fas <%= icon %>"></i>
                         </div>
-                        <span class="timeline-badge badge-delete">
-                            <i class="fas fa-trash-alt"></i> Xóa
-                        </span>
-                    </div>
-                    <div class="timeline-meta">
-                        <span><i class="fas fa-user"></i> Admin System</span>
-                        <span><i class="fas fa-clock"></i> 5 giờ trước</span>
-                        <span><i class="fas fa-database"></i> climate_data.sensors</span>
-                    </div>
-                    <button class="collapse-toggle" data-bs-toggle="collapse" data-bs-target="#details4">
-                        <span>Xem chi tiết</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="collapse timeline-details mt-3" id="details4">
-                        <div class="change-item">
-                            <span class="change-field">Sensor ID</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">SNS-0142</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Reason</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Malfunctioning - Invalid readings detected</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Records Deleted</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">1,247 invalid entries</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div>
+                                    <h5 class="timeline-title"><%= actionText %> <%= h.table_name %> (ID: <%= h.record_id || 'N/A' %>)</h5>
+                                </div>
+                                <span class="timeline-badge <%= badgeClass %>">
+                                    <i class="fas <%= icon %>"></i> <%= actionText %>
+                                </span>
+                            </div>
+                            <div class="timeline-meta">
+                                <span><i class="fas fa-user"></i> <%= h.changed_by || 'Unknown' %></span>
+                                <span><i class="fas fa-clock"></i> <%= new Date(h.timestamp).toLocaleString('vi-VN') %></span>
+                                <span><i class="fas fa-database"></i> <%= h.table_name %></span>
+                            </div>
 
-            <!-- Timeline Item 5 -->
-            <div class="timeline-item">
-                <div class="timeline-marker">
-                    <i class="fas fa-edit"></i>
-                </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <div>
-                            <h5 class="timeline-title">Cập nhật quyền người dùng</h5>
-                        </div>
-                        <span class="timeline-badge badge-update">
-                            <i class="fas fa-sync-alt"></i> Cập nhật
-                        </span>
-                    </div>
-                    <div class="timeline-meta">
-                        <span><i class="fas fa-user"></i> Admin User</span>
-                        <span><i class="fas fa-clock"></i> Hôm qua, 16:30</span>
-                        <span><i class="fas fa-database"></i> system.users</span>
-                    </div>
-                    <button class="collapse-toggle" data-bs-toggle="collapse" data-bs-target="#details5">
-                        <span>Xem chi tiết</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="collapse timeline-details mt-3" id="details5">
-                        <div class="change-item">
-                            <span class="change-field">User</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">user_analyst_02</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Role</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-old">Viewer</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Analyst</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Permissions</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">+Read/Write access to predictions module</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <button class="collapse-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#details-<%= h.id || index %>">
+                                <span>Xem chi tiết thay đổi</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
 
-            <!-- Timeline Item 6 -->
-            <div class="timeline-item">
-                <div class="timeline-marker" style="background: #10b981;">
-                    <i class="fas fa-plus"></i>
-                </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <div>
-                            <h5 class="timeline-title">Triển khai 5 cảm biến IoT mới</h5>
-                        </div>
-                        <span class="timeline-badge badge-create">
-                            <i class="fas fa-plus-circle"></i> Tạo mới
-                        </span>
-                    </div>
-                    <div class="timeline-meta">
-                        <span><i class="fas fa-user"></i> Phạm Thị D</span>
-                        <span><i class="fas fa-clock"></i> 2 ngày trước</span>
-                        <span><i class="fas fa-database"></i> climate_data.sensors</span>
-                    </div>
-                    <button class="collapse-toggle" data-bs-toggle="collapse" data-bs-target="#details6">
-                        <span>Xem chi tiết</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="collapse timeline-details mt-3" id="details6">
-                        <div class="change-item">
-                            <span class="change-field">Locations</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Quận 2 (2), Quận 7 (2), Quận 9 (1)</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Sensor Types</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">Water Level, Air Quality, Temperature/Humidity</span>
-                        </div>
-                        <div class="change-item">
-                            <span class="change-field">Status</span>
-                            <span class="change-arrow">→</span>
-                            <span class="change-new">All Online and Reporting</span>
+                            <div class="collapse timeline-details mt-3" id="details-<%= h.id || index %>">
+                                <% if (hasChanges) { %>
+                                    <% if (action === 'create') { %>
+                                        <% for (let key in newValues) { %>
+                                            <div class="change-item">
+                                                <span class="change-field"><%= key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) %></span>
+                                                <span class="change-arrow">→</span>
+                                                <span class="change-new"><%= newValues[key] ?? 'N/A' %></span>
+                                            </div>
+                                        <% } %>
+                                    <% } else if (action === 'delete') { %>
+                                        <% for (let key in oldValues) { %>
+                                            <div class="change-item">
+                                                <span class="change-field"><%= key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) %></span>
+                                                <span class="change-arrow">→</span>
+                                                <span class="change-old"><%= oldValues[key] ?? 'N/A' %></span>
+                                            </div>
+                                        <% } %>
+                                    <% } else { %>
+                                        <% for (let key in newValues) { %>
+                                            <% if (oldValues[key] !== newValues[key]) { %>
+                                                <div class="change-item">
+                                                    <span class="change-field"><%= key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) %></span>
+                                                    <span class="change-arrow">→</span>
+                                                    <span class="change-old"><%= oldValues[key] ?? 'N/A' %></span>
+                                                    <span class="change-arrow">→</span>
+                                                    <span class="change-new"><%= newValues[key] ?? 'N/A' %></span>
+                                                </div>
+                                            <% } %>
+                                        <% } %>
+                                    <% } %>
+                                <% } else { %>
+                                    <p class="text-muted text-center py-3">Không có thay đổi chi tiết nào được ghi nhận.</p>
+                                <% } %>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
+                <% }) %>
+            <% } %>
         </div>
 
-        <!-- Load More Button -->
         <div class="text-center mt-4">
             <button class="btn btn-outline-primary" onclick="loadMore()">
                 <i class="fas fa-arrow-down"></i> Tải thêm lịch sử
             </button>
         </div>
 
-        <!-- Empty State (hidden by default) -->
-        <div class="empty-state" style="display: none;" id="emptyState">
-            <div class="empty-icon">
-                <i class="fas fa-inbox"></i>
-            </div>
-            <h4 class="empty-title">Không Tìm Thấy Lịch Sử</h4>
-            <p class="empty-text">Không có hoạt động nào phù hợp với bộ lọc của bạn.</p>
-        </div>
-
-        <!-- Export Actions -->
         <div class="filter-section mt-4">
             <h5 class="mb-3"><i class="fas fa-download"></i> Xuất Dữ Liệu</h5>
             <div class="d-flex gap-3 flex-wrap">
-                <button class="btn btn-primary" onclick="exportHistory('pdf')">
-                    <i class="fas fa-file-pdf"></i> Xuất PDF
-                </button>
-                <button class="btn btn-primary" onclick="exportHistory('excel')">
-                    <i class="fas fa-file-excel"></i> Xuất Excel
-                </button>
-                <button class="btn btn-primary" onclick="exportHistory('csv')">
-                    <i class="fas fa-file-csv"></i> Xuất CSV
-                </button>
-                <button class="btn btn-outline-primary" onclick="printHistory()">
-                    <i class="fas fa-print"></i> In Báo Cáo
-                </button>
+                <button class="btn btn-primary" onclick="exportHistory('pdf')"><i class="fas fa-file-pdf"></i> Xuất PDF</button>
+                <button class="btn btn-primary" onclick="exportHistory('excel')"><i class="fas fa-file-excel"></i> Xuất Excel</button>
+                <button class="btn btn-primary" onclick="exportHistory('csv')"><i class="fas fa-file-csv"></i> Xuất CSV</button>
+                <button class="btn btn-outline-primary" onclick="printHistory()"><i class="fas fa-print"></i> In Báo Cáo</button>
             </div>
         </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Toggle sidebar for mobile
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');
         }
 
-        // Close sidebar when clicking outside on mobile
-        document.addEventListener('click', (e) => {
-            const sidebar = document.getElementById('sidebar');
-            const toggle = document.querySelector('.mobile-toggle');
-            if (window.innerWidth < 768 && 
-                !sidebar.contains(e.target) && 
-                !toggle.contains(e.target) && 
-                sidebar.classList.contains('active')) {
-                sidebar.classList.remove('active');
-            }
-        });
-
-        // Apply filters
         function applyFilters() {
-            const action = document.getElementById('actionFilter').value;
-            const table = document.getElementById('tableFilter').value;
-            const user = document.getElementById('userFilter').value;
-            const dateFrom = document.getElementById('dateFrom').value;
-            const dateTo = document.getElementById('dateTo').value;
-
-            console.log('Applying filters:', { action, table, user, dateFrom, dateTo });
-
-            // Show loading state
-            const timeline = document.getElementById('historyTimeline');
-            timeline.innerHTML = '<div class="loading"><div class="spinner"></div><p class="mt-3">Đang tải dữ liệu...</p></div>';
-
-            // Simulate API call
-            setTimeout(() => {
-                // In real implementation, this would fetch filtered data from server
-                // For demo, just reload the page or show filtered results
-                location.reload();
-            }, 1000);
+            alert('Chức năng lọc sẽ được triển khai ở phiên bản server-side.');
         }
 
-        // Load more history
         function loadMore() {
-            const timeline = document.getElementById('historyTimeline');
-            const button = event.target.closest('button');
-            
-            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tải...';
-            button.disabled = true;
-
-            // Simulate loading more data
-            setTimeout(() => {
-                // In real implementation, fetch more data from server
-                button.innerHTML = '<i class="fas fa-arrow-down"></i> Tải thêm lịch sử';
-                button.disabled = false;
-                
-                // Show message
-                alert('Đã tải hết lịch sử!');
-            }, 1000);
+            alert('Đã tải hết lịch sử hiện có.');
         }
 
-        // Export history
         function exportHistory(format) {
-            console.log(`Exporting history as ${format}`);
-            
-            // Show loading notification
-            const originalText = event.target.innerHTML;
-            event.target.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xuất...';
-            event.target.disabled = true;
-
-            // Simulate export process
-            setTimeout(() => {
-                event.target.innerHTML = originalText;
-                event.target.disabled = false;
-                alert(`Đã xuất lịch sử dưới định dạng ${format.toUpperCase()}!`);
-                
-                // In real implementation, trigger download
-                // window.location.href = `/api/history/export?format=${format}`;
-            }, 1500);
+            alert(`Xuất lịch sử dưới định dạng ${format.toUpperCase()} (sẽ triển khai thực tế sau).`);
         }
 
-        // Print history
         function printHistory() {
             window.print();
         }
-
-        // Real-time stats update simulation
-        function updateStats() {
-            const stats = {
-                totalChanges: document.getElementById('totalChanges'),
-                todayChanges: document.getElementById('todayChanges'),
-                activeUsers: document.getElementById('activeUsers'),
-                affectedTables: document.getElementById('affectedTables')
-            };
-
-            // Simulate real-time updates
-            setInterval(() => {
-                const todayCount = parseInt(stats.todayChanges.textContent);
-                if (Math.random() > 0.7) { // 30% chance of new change
-                    stats.todayChanges.textContent = todayCount + 1;
-                    stats.totalChanges.textContent = parseInt(stats.totalChanges.textContent) + 1;
-                    
-                    // Add pulse animation
-                    stats.todayChanges.style.animation = 'pulse 0.5s ease';
-                    setTimeout(() => {
-                        stats.todayChanges.style.animation = '';
-                    }, 500);
-                }
-            }, 10000); // Check every 10 seconds
-        }
-
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            // Set default date range (last 7 days)
-            const today = new Date();
-            const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-            
-            document.getElementById('dateTo').valueAsDate = today;
-            document.getElementById('dateFrom').valueAsDate = lastWeek;
-
-            // Start real-time updates
-            updateStats();
-
-            // Add animation to timeline items on scroll
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }
-                });
-            }, { threshold: 0.1 });
-
-            document.querySelectorAll('.timeline-item').forEach(item => {
-                item.style.opacity = '0';
-                item.style.transform = 'translateY(20px)';
-                item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                observer.observe(item);
-            });
-
-            // Keyboard shortcuts
-            document.addEventListener('keydown', (e) => {
-                // Ctrl/Cmd + F to focus search
-                if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-                    e.preventDefault();
-                    document.getElementById('userFilter').focus();
-                }
-                // Ctrl/Cmd + E to export
-                if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
-                    e.preventDefault();
-                    exportHistory('pdf');
-                }
-                // Ctrl/Cmd + P to print
-                if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
-                    e.preventDefault();
-                    printHistory();
-                }
-            });
-        });
-
-        // Show notification for new changes (WebSocket simulation)
-        function simulateRealTimeUpdates() {
-            setInterval(() => {
-                if (Math.random() > 0.9) { // 10% chance every 30 seconds
-                    showNotification('Có thay đổi mới trong hệ thống!');
-                }
-            }, 30000);
-        }
-
-        function showNotification(message) {
-            // Create notification element
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: linear-gradient(135deg, var(--primary), var(--secondary));
-                color: white;
-                padding: 15px 20px;
-                border-radius: 12px;
-                box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
-                z-index: 9999;
-                animation: slideIn 0.5s ease;
-                cursor: pointer;
-            `;
-            notification.innerHTML = `
-                <i class="fas fa-bell"></i> ${message}
-                <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; margin-left: 10px; cursor: pointer;">
-                    <i class="fas fa-times"></i>
-                </button>
-            `;
-            
-            document.body.appendChild(notification);
-            
-            // Auto remove after 5 seconds
-            setTimeout(() => {
-                notification.remove();
-            }, 5000);
-
-            // Reload button
-            notification.addEventListener('click', (e) => {
-                if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'I') {
-                    location.reload();
-                }
-            });
-        }
-
-        // Start real-time simulation
-        simulateRealTimeUpdates();
-
-        // Add print styles
-        const style = document.createElement('style');
-        style.textContent = `
-            @media print {
-                .sidebar, .mobile-toggle, .filter-section, .btn, .collapse-toggle {
-                    display: none !important;
-                }
-                .main-content {
-                    margin-left: 0 !important;
-                }
-                .timeline-details {
-                    display: block !important;
-                }
-                body {
-                    background: white !important;
-                }
-                * {
-                    color: black !important;
-                }
-            }
-        `;
-        document.head.appendChild(style);
     </script>
 </body>
 </html>

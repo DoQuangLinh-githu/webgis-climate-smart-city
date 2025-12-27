@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đồ Thị Dự Đoán AI - Climate Smart City TP.HCM</title>
+    <title>Đồ Thị Dự Đoán Biến Đổi Khí Hậu - Climate Smart City TP.HCM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -16,6 +16,7 @@
             --success: #10b981;
             --danger: #ef4444;
             --warning: #f59e0b;
+            --info: #06b6d4;
             --dark: #0f172a;
             --light: #f8fafc;
         }
@@ -123,7 +124,6 @@
             min-height: 100vh;
         }
 
-        /* Dashboard Header */
         .dashboard-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(59, 130, 246, 0.4);
@@ -188,7 +188,6 @@
             50% { opacity: 0.6; transform: scale(0.95); }
         }
 
-        /* Control Panel */
         .control-panel {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(59, 130, 246, 0.3);
@@ -235,12 +234,6 @@
             color: #f8fafc;
         }
 
-        .form-select option {
-            background: #1e293b;
-            color: #f8fafc;
-        }
-
-        /* Stats Grid */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -305,7 +298,6 @@
         .trend-up { color: var(--danger); }
         .trend-down { color: var(--success); }
 
-        /* Chart Section */
         .chart-wrapper {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(59, 130, 246, 0.3);
@@ -362,7 +354,6 @@
             height: 450px;
         }
 
-        /* Alert System */
         .alert-section {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(239, 68, 68, 0.4);
@@ -403,7 +394,6 @@
             border-left-color: var(--primary);
         }
 
-        /* Impact Cards */
         .impact-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -452,7 +442,6 @@
             font-size: 0.95rem;
         }
 
-        /* Solutions */
         .solution-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -516,37 +505,6 @@
             transform: scale(1.05);
         }
 
-        /* Map */
-        .map-container {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 24px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        #climateMap {
-            height: 500px;
-            border-radius: 16px;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border: none;
-            padding: 12px 28px;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
-        }
-
-        /* Framework Image */
         .framework-container {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(59, 130, 246, 0.3);
@@ -563,87 +521,20 @@
             margin-top: 20px;
         }
 
-        /* Mobile Responsive */
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.active {
-                transform: translateX(0);
-            }
-            .main-content {
-                margin-left: 0;
-                padding: 20px;
-            }
-            .dashboard-title {
-                font-size: 2rem;
-            }
-            .chart-container {
-                height: 350px;
-            }
-            .mobile-toggle {
-                position: fixed;
-                bottom: 20px;
-                right: 20px;
-                width: 60px;
-                height: 60px;
-                background: var(--primary);
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1.5rem;
-                color: white;
-                box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
-                z-index: 999;
-                cursor: pointer;
-            }
-        }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.8);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(59, 130, 246, 0.6);
-            border-radius: 5px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(59, 130, 246, 0.9);
-        }
-
-        /* Loading */
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #94a3b8;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 40px;
-            height: 40px;
-            border: 4px solid rgba(59, 130, 246, 0.3);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .dashboard-title { font-size: 2rem; }
+            .chart-container { height: 350px; }
         }
     </style>
 </head>
 <body>
-    <!-- Mobile Toggle -->
     <div class="mobile-toggle d-md-none" onclick="toggleSidebar()">
         <i class="fas fa-bars"></i>
     </div>
 
-    <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
@@ -652,24 +543,26 @@
         <ul class="nav flex-column">
             <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
             <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-database"></i> Cập Nhật Dữ Liệu</a></li>
+            <% if (user && user.role === 'admin') { %>
             <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-cogs"></i> Quản Lý Dữ Liệu</a></li>
             <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
             <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
             <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
+            <% } %>
             <li class="nav-item"><a class="nav-link active" href="/total-score"><i class="fas fa-chart-line"></i> Đồ Thị Suy Đoán</a></li>
             <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
             <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
         </ul>
         <div class="user-info">
-            <p class="mb-2"><strong>Admin User</strong></p>
-            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;">admin@csc.hcm.vn</p>
-            <span class="badge bg-primary">Quản trị viên</span>
+            <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;"><%= user ? user.email || '' : '' %></p>
+            <span class="badge bg-<%= user && user.role === 'admin' ? 'primary' : 'secondary' %>">
+                <%= user && user.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %>
+            </span>
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="main-content">
-        <!-- Dashboard Header -->
         <div class="dashboard-header">
             <h1 class="dashboard-title">Đồ Thị Dự Đoán Biến Đổi Khí Hậu</h1>
             <p class="last-updated">
@@ -688,43 +581,33 @@
             </div>
         </div>
 
-        <!-- Real-time Stats -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon" style="color: #ef4444;">🌡️</div>
                 <div class="stat-value" id="tempNow">32.8°C</div>
                 <div class="stat-label">Nhiệt độ hiện tại</div>
-                <div class="stat-trend trend-up">
-                    <i class="fas fa-arrow-up"></i> +1.5°C so với trung bình
-                </div>
+                <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> +1.5°C so với trung bình</div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon" style="color: #3b82f6;">🌊</div>
                 <div class="stat-value" id="seaNow">+142cm</div>
                 <div class="stat-label">Mực nước biển + lún</div>
-                <div class="stat-trend trend-up">
-                    <i class="fas fa-arrow-up"></i> So với năm 2000
-                </div>
+                <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> So với năm 2000</div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon" style="color: #f59e0b;">💨</div>
                 <div class="stat-value" id="co2Now">425ppm</div>
                 <div class="stat-label">Nồng độ CO₂</div>
-                <div class="stat-trend trend-up">
-                    <i class="fas fa-arrow-up"></i> +2.8ppm/năm
-                </div>
+                <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> +2.8ppm/năm</div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon" style="color: #8b5cf6;">🏙️</div>
                 <div class="stat-value" id="heatNow">+3.8°C</div>
                 <div class="stat-label">Đảo nhiệt đô thị</div>
-                <div class="stat-trend trend-up">
-                    <i class="fas fa-arrow-up"></i> So với ngoại ô
-                </div>
+                <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> So với ngoại ô</div>
             </div>
         </div>
 
-        <!-- Control Panel -->
         <div class="control-panel">
             <h4 class="mb-4"><i class="fas fa-sliders-h"></i> Điều Khiển Đồ Thị</h4>
             <div class="control-group">
@@ -757,59 +640,33 @@
             </div>
         </div>
 
-        <!-- Alert Section -->
         <div class="alert-section">
             <h4 class="mb-4"><i class="fas fa-exclamation-triangle"></i> Cảnh Báo Dự Đoán</h4>
             <div class="alert-item">
-                <div class="alert-icon" style="color: #ef4444;">
-                    <i class="fas fa-water"></i>
-                </div>
+                <div class="alert-icon" style="color: #ef4444;"><i class="fas fa-water"></i></div>
                 <div>
-                    <h6 style="color: #f8fafc; font-weight: 700; margin-bottom: 8px;">
-                        Nguy Cơ Ngập Cao - Năm 2050
-                    </h6>
-                    <p style="color: #cbd5e1; margin-bottom: 10px;">
-                        Dự đoán AI: <strong>20-40% diện tích TP.HCM</strong> có nguy cơ ngập thường xuyên do kết hợp lún đất (1-2cm/năm) và nước biển dâng. Khu vực Quận 2, 7, 8, 12 rủi ro cao nhất.
-                    </p>
-                    <small style="color: #94a3b8;">
-                        <i class="fas fa-brain"></i> Độ tin cậy: 87% | Nguồn: IPCC AR6, World Bank
-                    </small>
+                    <h6 style="color: #f8fafc; font-weight: 700; margin-bottom: 8px;">Nguy Cơ Ngập Cao - Năm 2050</h6>
+                    <p style="color: #cbd5e1; margin-bottom: 10px;">Dự đoán AI: <strong>20-40% diện tích TP.HCM</strong> có nguy cơ ngập thường xuyên...</p>
+                    <small style="color: #94a3b8;"><i class="fas fa-brain"></i> Độ tin cậy: 87%</small>
                 </div>
             </div>
             <div class="alert-item alert-warning">
-                <div class="alert-icon" style="color: #f59e0b;">
-                    <i class="fas fa-temperature-high"></i>
-                </div>
+                <div class="alert-icon" style="color: #f59e0b;"><i class="fas fa-temperature-high"></i></div>
                 <div>
-                    <h6 style="color: #f8fafc; font-weight: 700; margin-bottom: 8px;">
-                        Tăng Nhiệt Độ Cực Đoan
-                    </h6>
-                    <p style="color: #cbd5e1; margin-bottom: 10px;">
-                        Đảo nhiệt đô thị dự kiến tăng lên <strong>5-6°C</strong> vào năm 2070 nếu không có biện pháp. Số ngày nắng nóng trên 38°C sẽ tăng gấp 3 lần.
-                    </p>
-                    <small style="color: #94a3b8;">
-                        <i class="fas fa-brain"></i> Độ tin cậy: 92% | Nguồn: NASA, NOAA
-                    </small>
+                    <h6 style="color: #f8fafc; font-weight: 700; margin-bottom: 8px;">Tăng Nhiệt Độ Cực Đoan</h6>
+                    <p style="color: #cbd5e1; margin-bottom: 10px;">Đảo nhiệt đô thị dự kiến tăng lên <strong>5-6°C</strong> vào năm 2070...</p>
+                    <small style="color: #94a3b8;"><i class="fas fa-brain"></i> Độ tin cậy: 92%</small>
                 </div>
             </div>
         </div>
 
-        <!-- Main Prediction Chart -->
         <div class="chart-wrapper">
             <div class="chart-header">
-                <h4 class="chart-title" id="chartTitle">
-                    <i class="fas fa-chart-line"></i> Suy đoán mực nước biển dâng + lún đất tại TP.HCM
-                </h4>
+                <h4 class="chart-title" id="chartTitle"><i class="fas fa-chart-line"></i> Suy đoán mực nước biển dâng + lún đất tại TP.HCM</h4>
                 <div class="chart-actions">
-                    <div class="chart-btn" onclick="downloadChart()" title="Tải xuống">
-                        <i class="fas fa-download"></i>
-                    </div>
-                    <div class="chart-btn" onclick="toggleFullscreen()" title="Toàn màn hình">
-                        <i class="fas fa-expand"></i>
-                    </div>
-                    <div class="chart-btn" onclick="shareChart()" title="Chia sẻ">
-                        <i class="fas fa-share-alt"></i>
-                    </div>
+                    <div class="chart-btn" onclick="downloadChart()" title="Tải xuống"><i class="fas fa-download"></i></div>
+                    <div class="chart-btn" onclick="toggleFullscreen()" title="Toàn màn hình"><i class="fas fa-expand"></i></div>
+                    <div class="chart-btn" onclick="shareChart()" title="Chia sẻ"><i class="fas fa-share-alt"></i></div>
                 </div>
             </div>
             <div class="chart-container">
@@ -817,45 +674,27 @@
             </div>
         </div>
 
-        <!-- Dual Charts -->
         <div class="row g-4 mb-4">
             <div class="col-lg-6">
                 <div class="chart-wrapper">
                     <div class="chart-header">
-                        <h5 class="chart-title">
-                            <i class="fas fa-temperature-high"></i> Nhiệt Độ & Đảo Nhiệt
-                        </h5>
-                        <div class="chart-actions">
-                            <div class="chart-btn"><i class="fas fa-expand"></i></div>
-                        </div>
+                        <h5 class="chart-title"><i class="fas fa-temperature-high"></i> Nhiệt Độ & Đảo Nhiệt</h5>
                     </div>
-                    <div style="height: 350px;">
-                        <canvas id="tempChart"></canvas>
-                    </div>
+                    <div style="height: 350px;"><canvas id="tempChart"></canvas></div>
                 </div>
             </div>
             <div class="col-lg-6">
                 <div class="chart-wrapper">
                     <div class="chart-header">
-                        <h5 class="chart-title">
-                            <i class="fas fa-smog"></i> Nồng Độ CO₂
-                        </h5>
-                        <div class="chart-actions">
-                            <div class="chart-btn"><i class="fas fa-expand"></i></div>
-                        </div>
+                        <h5 class="chart-title"><i class="fas fa-smog"></i> Nồng Độ CO₂</h5>
                     </div>
-                    <div style="height: 350px;">
-                        <canvas id="co2Chart"></canvas>
-                    </div>
+                    <div style="height: 350px;"><canvas id="co2Chart"></canvas></div>
                 </div>
             </div>
         </div>
 
-        <!-- Impact Section -->
         <div class="mb-5">
-            <h3 class="mb-4" style="text-align: center;">
-                <i class="fas fa-exclamation-circle"></i> Tác Động Biến Đổi Khí Hậu Đến TP.HCM
-            </h3>
+            <h3 class="mb-4 text-center"><i class="fas fa-exclamation-circle"></i> Tác Động Biến Đổi Khí Hậu Đến TP.HCM</h3>
             <div class="impact-grid">
                 <div class="impact-card">
                     <img src="https://earth.org/wp-content/uploads/2020/06/Ho-Chi-Minh-1.jpg" alt="Dự báo ngập">
@@ -890,70 +729,52 @@
             </div>
         </div>
 
-        <!-- Solutions Section -->
         <div class="mb-5">
-            <h3 class="mb-4" style="text-align: center;">
-                <i class="fas fa-lightbulb"></i> Giải Pháp Climate Smart City
-            </h3>
+            <h3 class="mb-4 text-center"><i class="fas fa-lightbulb"></i> Giải Pháp Climate Smart City</h3>
             <div class="solution-grid">
                 <div class="solution-card">
-                    <div class="solution-icon" style="color: #3b82f6;">
-                        <i class="fas fa-satellite-dish"></i>
-                    </div>
+                    <div class="solution-icon" style="color: #3b82f6;"><i class="fas fa-satellite-dish"></i></div>
                     <h5>Hệ Thống IoT Giám Sát</h5>
-                    <p>Triển khai mạng lưới 500+ cảm biến thời gian thực giám sát mực nước, lún đất, chất lượng không khí và nhiệt độ. Cảnh báo sớm ngập lụt 24-48h trước.</p>
+                    <p>Triển khai mạng lưới 500+ cảm biến thời gian thực giám sát mực nước, lún đất, chất lượng không khí và nhiệt độ.</p>
                     <img src="https://www.mdpi.com/sensors/sensors-25-05477/article_deploy/html/images/sensors-25-05477-g001-550.jpg" alt="IoT sensors">
                 </div>
                 <div class="solution-card">
-                    <div class="solution-icon" style="color: #10b981;">
-                        <i class="fas fa-tree"></i>
-                    </div>
+                    <div class="solution-icon" style="color: #10b981;"><i class="fas fa-tree"></i></div>
                     <h5>Hạ Tầng Xanh</h5>
-                    <p>Tăng 30% diện tích cây xanh, triển khai vườn mái, công viên túi, hồ điều hòa để giảm ngập, hạ nhiệt đô thị và cải thiện không khí.</p>
+                    <p>Tăng 30% diện tích cây xanh, triển khai vườn mái, công viên túi, hồ điều hòa để giảm ngập, hạ nhiệt đô thị.</p>
                     <img src="https://www.apn-gcr.org/wp-content/uploads/2023/08/chuttersnap-nXJyZLBnyUQ-unsplash-1024x684.jpg" alt="Green infrastructure">
                 </div>
                 <div class="solution-card">
-                    <div class="solution-icon" style="color: #f59e0b;">
-                        <i class="fas fa-brain"></i>
-                    </div>
+                    <div class="solution-icon" style="color: #f59e0b;"><i class="fas fa-brain"></i></div>
                     <h5>AI & Dự Đoán Thông Minh</h5>
-                    <p>Sử dụng Machine Learning để dự đoán ngập lụt, tối ưu hóa thoát nước, quản lý giao thông và năng lượng dựa trên dữ liệu thời gian thực.</p>
+                    <p>Sử dụng Machine Learning để dự đoán ngập lụt, tối ưu hóa thoát nước, quản lý giao thông và năng lượng.</p>
                     <img src="https://imageio.forbes.com/specials-images/imageserve/5f3a4bb1ac30483f73eda75d/Artificial-Intelligence-And-Machine-Learning-In-Modern-Business/960x0.jpg?format=jpg&width=960" alt="AI prediction">
                 </div>
                 <div class="solution-card">
-                    <div class="solution-icon" style="color: #8b5cf6;">
-                        <i class="fas fa-city"></i>
-                    </div>
+                    <div class="solution-icon" style="color: #8b5cf6;"><i class="fas fa-city"></i></div>
                     <h5>Quy Hoạch Thích Ứng</h5>
-                    <p>Quy hoạch đô thị mới theo tiêu chuẩn chống ngập, xây dựng nhà chống lún, hệ thống thoát nước thông minh và khu dân cư nổi.</p>
+                    <p>Quy hoạch đô thị mới theo tiêu chuẩn chống ngập, xây dựng nhà chống lún, hệ thống thoát nước thông minh.</p>
                     <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXcycD090T4h8MQhmMdQMOKMfuD7V-YAUQj_9aNNdb7ozd9FoU7Bel7RyWSWjql0GPWxktEzH6w9F8N8_Zqpejo79KTaGabi2WAxCX92tNB3iRXOaPhHsAo7bL0_E-mPnlvOsbGYLw?key=SXhhn2NsMdtss5Qk5z8qSA" alt="Urban planning">
                 </div>
                 <div class="solution-card">
-                    <div class="solution-icon" style="color: #ec4899;">
-                        <i class="fas fa-bolt"></i>
-                    </div>
+                    <div class="solution-icon" style="color: #ec4899;"><i class="fas fa-bolt"></i></div>
                     <h5>Năng Lượng Tái Tạo</h5>
-                    <p>Chuyển đổi 50% năng lượng sang năng lượng mặt trời, gió đến 2030. Giảm phát thải CO₂ và ô nhiễm không khí, góp phần làm chậm BĐKH.</p>
+                    <p>Chuyển đổi 50% năng lượng sang năng lượng mặt trời, gió đến 2030. Giảm phát thải CO₂ và ô nhiễm không khí.</p>
                     <img src="https://www.un.org/sites/un2.un.org/files/2021/03/renewable_energy_img.jpg" alt="Renewable energy">
                 </div>
                 <div class="solution-card">
-                    <div class="solution-icon" style="color: #06b6d4;">
-                        <i class="fas fa-users"></i>
-                    </div>
+                    <div class="solution-icon" style="color: #06b6d4;"><i class="fas fa-users"></i></div>
                     <h5>Cộng Đồng Tham Gia</h5>
-                    <p>Ứng dụng di động cho phép người dân báo cáo ngập lụt, chất lượng không khí, đóng góp dữ liệu crowdsourcing nâng cao độ chính xác dự báo.</p>
+                    <p>Ứng dụng di động cho phép người dân báo cáo ngập lụt, chất lượng không khí, đóng góp dữ liệu crowdsourcing.</p>
                     <img src="https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?w=800" alt="Community">
                 </div>
             </div>
         </div>
 
-        <!-- Framework -->
         <div class="framework-container">
-            <h3 class="mb-4">
-                <i class="fas fa-network-wired"></i> Khung Climate Smart City Assessment Framework
-            </h3>
+            <h3 class="mb-4"><i class="fas fa-network-wired"></i> Khung Climate Smart City Assessment Framework</h3>
             <p style="color: #94a3b8; max-width: 800px; margin: 0 auto 30px;">
-                Hệ thống tích hợp đầy đủ các thành phần của một thành phố thông minh thích ứng với biến đổi khí hậu: IoT, AI/ML, Big Data, Blockchain, Cloud Computing và sự tham gia của cộng đồng.
+                Hệ thống tích hợp đầy đủ các thành phần của một thành phố thông minh thích ứng với biến đổi khí hậu.
             </p>
             <img src="https://www.iiot-world.com/wp-content/uploads/2018/01/the-smart-city-ecosystem-framework.jpg" alt="Smart City Framework" class="framework-img">
         </div>
@@ -961,53 +782,25 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Global variables
         let predictionChart, tempChart, co2Chart;
-        const currentScenario = { ssp1: 0.7, ssp2: 1.0, ssp5: 1.5 }; // Multipliers
+        const scenarioMultiplier = { ssp1: 0.7, ssp2: 1.0, ssp5: 1.5 };
 
-        // Data generation with realistic projections
         const data = {
-            temp: {
-                labels: Array.from({length: 101}, (_, i) => 2000 + i),
-                historical: Array.from({length: 25}, (_, i) => 0.8 + i * 0.024),
-                projected: Array.from({length: 76}, (_, i) => 1.4 + i * 0.032)
-            },
-            co2: {
-                labels: Array.from({length: 101}, (_, i) => 2000 + i),
-                historical: Array.from({length: 25}, (_, i) => 370 + i * 2.2),
-                projected: Array.from({length: 76}, (_, i) => 425 + i * 2.8)
-            },
-            hcm_sea: {
-                labels: Array.from({length: 101}, (_, i) => 2000 + i),
-                historical: Array.from({length: 25}, (_, i) => i * 4.8),
-                projected: Array.from({length: 76}, (_, i) => 120 + i * 8.5)
-            },
-            hcm_heat: {
-                labels: Array.from({length: 101}, (_, i) => 2000 + i),
-                historical: Array.from({length: 25}, (_, i) => 1.2 + i * 0.08),
-                projected: Array.from({length: 76}, (_, i) => 3.2 + i * 0.065)
-            }
+            temp: { labels: Array.from({length: 101}, (_, i) => 2000 + i), historical: Array.from({length: 25}, (_, i) => 0.8 + i * 0.024), projected: Array.from({length: 76}, (_, i) => 1.4 + i * 0.032) },
+            co2: { labels: Array.from({length: 101}, (_, i) => 2000 + i), historical: Array.from({length: 25}, (_, i) => 370 + i * 2.2), projected: Array.from({length: 76}, (_, i) => 425 + i * 2.8) },
+            hcm_sea: { labels: Array.from({length: 101}, (_, i) => 2000 + i), historical: Array.from({length: 25}, (_, i) => i * 4.8), projected: Array.from({length: 76}, (_, i) => 120 + i * 8.5) },
+            hcm_heat: { labels: Array.from({length: 101}, (_, i) => 2000 + i), historical: Array.from({length: 25}, (_, i) => 1.2 + i * 0.08), projected: Array.from({length: 76}, (_, i) => 3.2 + i * 0.065) }
         };
 
-        // Update time
         function updateTime() {
             const now = new Date();
-            const formatted = now.toLocaleString('vi-VN', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-            document.getElementById('currentTime').textContent = formatted;
+            document.getElementById('currentTime').textContent = now.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         }
 
-        // Sidebar toggle for mobile
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');
         }
 
-        // Chart update function
         function updateChart(indicator = 'hcm_sea', range = '2025-2050', scenario = 'ssp2') {
             if (predictionChart) predictionChart.destroy();
 
@@ -1016,193 +809,40 @@
             const endIdx = end - 2000 + 1;
             const labels = data[indicator].labels.slice(startIdx, endIdx);
 
-            const multiplier = currentScenario[scenario];
-            const hist = data[indicator].historical.slice(startIdx, Math.min(endIdx, 25))
-                .concat(Array(labels.length - Math.min(endIdx - startIdx, 25)).fill(null));
-            const proj = Array(Math.max(0, 25 - startIdx)).fill(null)
-                .concat(data[indicator].projected.slice(Math.max(0, startIdx - 25), endIdx - 25)
-                .map(v => v * multiplier));
+            const multiplier = scenarioMultiplier[scenario];
+            const hist = data[indicator].historical.slice(startIdx, Math.min(endIdx, 25)).concat(Array(labels.length - Math.min(endIdx - startIdx, 25)).fill(null));
+            const proj = Array(Math.max(0, 25 - startIdx)).fill(null).concat(data[indicator].projected.slice(Math.max(0, startIdx - 25), endIdx - 25).map(v => v * multiplier));
 
             const ctx = document.getElementById('predictionChart').getContext('2d');
             predictionChart = new Chart(ctx, {
                 type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Dữ liệu lịch sử (2000-2024)',
-                            data: hist,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            fill: true,
-                            tension: 0.4,
-                            borderWidth: 3,
-                            pointRadius: 0,
-                            pointHoverRadius: 6
-                        },
-                        {
-                            label: `Dự đoán AI (${scenario.toUpperCase()})`,
-                            data: proj,
-                            borderColor: '#ef4444',
-                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                            borderDash: [10, 5],
-                            fill: true,
-                            tension: 0.4,
-                            borderWidth: 3,
-                            pointRadius: 0,
-                            pointHoverRadius: 6
-                        }
-                    ]
-                },
+                data: { labels, datasets: [
+                    { label: 'Dữ liệu lịch sử (2000-2024)', data: hist, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.4, borderWidth: 3 },
+                    { label: `Dự đoán AI (${scenario.toUpperCase()})`, data: proj, borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', borderDash: [10, 5], fill: true, tension: 0.4, borderWidth: 3 }
+                ]},
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: {
-                                color: '#f8fafc',
-                                font: { size: 13, weight: '600' },
-                                padding: 15,
-                                usePointStyle: true
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#cbd5e1',
-                            borderColor: 'rgba(59, 130, 246, 0.5)',
-                            borderWidth: 1,
-                            padding: 12,
-                            displayColors: true,
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) label += ': ';
-                                    if (context.parsed.y !== null) {
-                                        label += context.parsed.y.toFixed(2);
-                                        if (indicator === 'hcm_sea') label += ' cm';
-                                        else if (indicator === 'temp' || indicator === 'hcm_heat') label += ' °C';
-                                        else if (indicator === 'co2') label += ' ppm';
-                                    }
-                                    return label;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
-                            ticks: { color: '#94a3b8', font: { size: 11 } }
-                        },
-                        y: {
-                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
-                            ticks: { color: '#94a3b8', font: { size: 11 } },
-                            title: {
-                                display: true,
-                                text: getYAxisLabel(indicator),
-                                color: '#cbd5e1',
-                                font: { size: 12, weight: '600' }
-                            }
-                        }
-                    }
+                    plugins: { legend: { position: 'top', labels: { color: '#f8fafc' } } },
+                    scales: { x: { grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { color: '#94a3b8' } }, y: { grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { color: '#94a3b8' } } }
                 }
             });
 
-            updateChartTitle(indicator, scenario);
+            const titles = { temp: 'Dự Đoán Nhiệt Độ Toàn Cầu', co2: 'Dự Đoán Nồng Độ CO₂', hcm_sea: 'Dự Đoán Mực Nước Biển Dâng + Lún Đất TP.HCM', hcm_heat: 'Dự Đoán Cường Độ Đảo Nhiệt Đô Thị TP.HCM' };
+            const scenarioNames = { ssp1: 'Kịch bản tốt nhất', ssp2: 'Kịch bản trung bình', ssp5: 'Kịch bản xấu nhất' };
+            document.getElementById('chartTitle').innerHTML = `<i class="fas fa-chart-line"></i> ${titles[indicator]} - ${scenarioNames[scenario]}`;
         }
 
-        // Helper functions
-        function getYAxisLabel(indicator) {
-            const labels = {
-                temp: 'Độ lệch nhiệt độ (°C)',
-                co2: 'Nồng độ CO₂ (ppm)',
-                hcm_sea: 'Mực nước (cm so với 2000)',
-                hcm_heat: 'Nhiệt độ tăng thêm (°C)'
-            };
-            return labels[indicator];
-        }
-
-        function updateChartTitle(indicator, scenario) {
-            const titles = {
-                temp: 'Dự Đoán Nhiệt Độ Toàn Cầu',
-                co2: 'Dự Đoán Nồng Độ CO₂',
-                hcm_sea: 'Dự Đoán Mực Nước Biển Dâng + Lún Đất TP.HCM',
-                hcm_heat: 'Dự Đoán Cường Độ Đảo Nhiệt Đô Thị TP.HCM'
-            };
-            const scenarioNames = {
-                ssp1: 'Kịch bản tốt nhất',
-                ssp2: 'Kịch bản trung bình',
-                ssp5: 'Kịch bản xấu nhất'
-            };
-            document.getElementById('chartTitle').innerHTML = 
-                `<i class="fas fa-chart-line"></i> ${titles[indicator]} - ${scenarioNames[scenario]}`;
-        }
-
-        // Initialize secondary charts
         function initSecondaryCharts() {
             // Temperature chart
             const tempCtx = document.getElementById('tempChart').getContext('2d');
-            tempChart = new Chart(tempCtx, {
-                type: 'line',
-                data: {
-                    labels: data.temp.labels.slice(0, 51),
-                    datasets: [{
-                        label: 'Nhiệt độ toàn cầu',
-                        data: data.temp.historical.concat(data.temp.projected.slice(0, 26)),
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#f8fafc' } }
-                    },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
-                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
-                    }
-                }
-            });
+            tempChart = new Chart(tempCtx, { type: 'line', data: { labels: data.temp.labels.slice(0, 51), datasets: [{ label: 'Nhiệt độ toàn cầu', data: data.temp.historical.concat(data.temp.projected.slice(0, 26)), borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false } });
 
             // CO2 chart
             const co2Ctx = document.getElementById('co2Chart').getContext('2d');
-            co2Chart = new Chart(co2Ctx, {
-                type: 'line',
-                data: {
-                    labels: data.co2.labels.slice(0, 51),
-                    datasets: [{
-                        label: 'Nồng độ CO₂',
-                        data: data.co2.historical.concat(data.co2.projected.slice(0, 26)),
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#f8fafc' } }
-                    },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
-                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
-                    }
-                }
-            });
+            co2Chart = new Chart(co2Ctx, { type: 'line', data: { labels: data.co2.labels.slice(0, 51), datasets: [{ label: 'Nồng độ CO₂', data: data.co2.historical.concat(data.co2.projected.slice(0, 26)), borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.1)', fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false } });
         }
 
-        // Chart actions
         function downloadChart() {
             const link = document.createElement('a');
             link.download = 'climate-prediction-chart.png';
@@ -1212,69 +852,24 @@
 
         function toggleFullscreen() {
             const wrapper = document.querySelector('.chart-wrapper');
-            if (!document.fullscreenElement) {
-                wrapper.requestFullscreen();
-            } else {
-                document.exitFullscreen();
-            }
+            if (!document.fullscreenElement) wrapper.requestFullscreen();
+            else document.exitFullscreen();
         }
 
         function shareChart() {
-            if (navigator.share) {
-                navigator.share({
-                    title: 'Dự đoán biến đổi khí hậu TP.HCM',
-                    text: 'Xem dự đoán biến đổi khí hậu từ hệ thống Climate Smart City',
-                    url: window.location.href
-                });
-            } else {
-                alert('Trình duyệt không hỗ trợ chia sẻ. Vui lòng sao chép URL.');
-            }
+            if (navigator.share) navigator.share({ title: 'Dự đoán biến đổi khí hậu TP.HCM', url: window.location.href });
+            else alert('Trình duyệt không hỗ trợ chia sẻ.');
         }
 
-        // Initialize on page load
         document.addEventListener('DOMContentLoaded', () => {
             updateTime();
             setInterval(updateTime, 60000);
-            
             updateChart();
             initSecondaryCharts();
 
-            // Event listeners
-            document.getElementById('indicatorSelect').addEventListener('change', (e) => {
-                updateChart(
-                    e.target.value,
-                    document.getElementById('yearRange').value,
-                    document.getElementById('scenarioSelect').value
-                );
-            });
-
-            document.getElementById('yearRange').addEventListener('change', (e) => {
-                updateChart(
-                    document.getElementById('indicatorSelect').value,
-                    e.target.value,
-                    document.getElementById('scenarioSelect').value
-                );
-            });
-
-            document.getElementById('scenarioSelect').addEventListener('change', (e) => {
-                updateChart(
-                    document.getElementById('indicatorSelect').value,
-                    document.getElementById('yearRange').value,
-                    e.target.value
-                );
-            });
-
-            // Click outside to close sidebar on mobile
-            document.addEventListener('click', (e) => {
-                const sidebar = document.getElementById('sidebar');
-                const toggle = document.querySelector('.mobile-toggle');
-                if (window.innerWidth < 768 && 
-                    !sidebar.contains(e.target) && 
-                    !toggle.contains(e.target) && 
-                    sidebar.classList.contains('active')) {
-                    sidebar.classList.remove('active');
-                }
-            });
+            document.getElementById('indicatorSelect').addEventListener('change', e => updateChart(e.target.value, document.getElementById('yearRange').value, document.getElementById('scenarioSelect').value));
+            document.getElementById('yearRange').addEventListener('change', e => updateChart(document.getElementById('indicatorSelect').value, e.target.value, document.getElementById('scenarioSelect').value));
+            document.getElementById('scenarioSelect').addEventListener('change', e => updateChart(document.getElementById('indicatorSelect').value, document.getElementById('yearRange').value, e.target.value));
         });
     </script>
 </body>
