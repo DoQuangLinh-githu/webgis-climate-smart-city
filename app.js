@@ -860,18 +860,52 @@ app.get('/', async (req, res) => {
       domainWeights[row.domain_id] = Number(row.weight) || 0;
     });
 
-    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC: Σ(wi × Zi)
+    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC: Σ(wi × Zi) SAU KHI CHUẨN HÓA TRỌNG SỐ
     const domainScores = {};
-    domains.forEach(domain => {
-      const domainAssessments = assessments.filter(a => a.domain_id === domain.domain_id);
 
-      const score = domainAssessments.reduce((sum, a) => {
-        const Zi = Number(a.score_awarded) || 0;
+    domains.forEach(domain => {
+      // Lấy các chỉ số thuộc lĩnh vực
+      const domainAssessments = assessments.filter(
+        a => a.domain_id === domain.domain_id
+      );
+
+      // a. Lọc chỉ số có dữ liệu hợp lệ
+      const validAssessments = domainAssessments.filter(a =>
+        a.score_awarded !== null &&
+        a.score_awarded !== undefined &&
+        a.score_awarded !== '-' &&
+        !isNaN(a.score_awarded)
+      );
+
+      // b. Nếu không có dữ liệu → điểm lĩnh vực = 0
+      if (validAssessments.length === 0) {
+        domainScores[domain.domain_id] = 0;
+        return;
+      }
+
+      // c. Tính tổng trọng số hợp lệ
+      const totalValidWeight = validAssessments.reduce(
+        (sum, a) => sum + (Number(a.weight_within_domain) || 0),
+        0
+      );
+
+      // d. Trường hợp trọng số = 0 → tránh chia cho 0
+      if (totalValidWeight === 0) {
+        domainScores[domain.domain_id] = 0;
+        return;
+      }
+
+      // e. Tính điểm lĩnh vực với trọng số đã chuẩn hóa
+      const domainScore = validAssessments.reduce((sum, a) => {
+        const Zi = Number(a.score_awarded);
         const wi = Number(a.weight_within_domain) || 0;
-        return sum + (wi * Zi);
+        const normalizedWeight = wi / totalValidWeight;
+
+        return sum + normalizedWeight * Zi;
       }, 0);
 
-      domainScores[domain.domain_id] = Number(score.toFixed(3));
+      // f. Làm tròn kết quả
+      domainScores[domain.domain_id] = Number(domainScore.toFixed(3));
     });
 
     // 5. TÍNH ĐIỂM TỔNG HỢP
@@ -1093,15 +1127,53 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
       domainWeights[row.domain_id] = Number(row.weight) || 0;
     });
 
-    // 4. Tính điểm từng lĩnh vực
-    const domainScores = {};
-    domains.forEach(domain => {
-      const domainAssessments = assessments.filter(a => a.domain_id === domain.domain_id);
-      const score = domainAssessments.reduce((sum, a) => {
-        return sum + (Number(a.score_awarded || 0) * Number(a.weight_within_domain || 0));
-      }, 0);
-      domainScores[domain.domain_id] = Number(score.toFixed(3));
-    });
+    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC (LOẠI CHỈ SỐ THIẾU DỮ LIỆU & CHUẨN HÓA TRỌNG SỐ)
+const domainScores = {};
+
+domains.forEach(domain => {
+  // Lấy các chỉ số thuộc lĩnh vực
+  const domainAssessments = assessments.filter(
+    a => a.domain_id === domain.domain_id
+  );
+
+  // a. Lọc chỉ số có dữ liệu hợp lệ
+  const validAssessments = domainAssessments.filter(a =>
+    a.score_awarded !== null &&
+    a.score_awarded !== undefined &&
+    a.score_awarded !== '-' &&
+    !isNaN(a.score_awarded)
+  );
+
+  // b. Nếu không có chỉ số hợp lệ → điểm = 0
+  if (validAssessments.length === 0) {
+    domainScores[domain.domain_id] = 0;
+    return;
+  }
+
+  // c. Tính tổng trọng số hợp lệ
+  const totalValidWeight = validAssessments.reduce(
+    (sum, a) => sum + (Number(a.weight_within_domain) || 0),
+    0
+  );
+
+  // d. Tránh chia cho 0
+  if (totalValidWeight === 0) {
+    domainScores[domain.domain_id] = 0;
+    return;
+  }
+
+  // e. Tính điểm lĩnh vực với trọng số đã chuẩn hóa
+  const score = validAssessments.reduce((sum, a) => {
+    const Zi = Number(a.score_awarded);
+    const wi = Number(a.weight_within_domain) || 0;
+    const normalizedWeight = wi / totalValidWeight;
+
+    return sum + normalizedWeight * Zi;
+  }, 0);
+
+  // f. Làm tròn kết quả
+  domainScores[domain.domain_id] = Number(score.toFixed(3));
+});
 
     // 5. Tính tổng điểm
     const totalScoreRaw = Object.values(domainScores).reduce((sum, score) => {

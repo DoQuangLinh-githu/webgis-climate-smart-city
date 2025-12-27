@@ -3265,7 +3265,7 @@
     }
 </style>
 
-<!-- JavaScript for validation, preview (ĐÃ CẬP NHẬT ĐỂ HỖ TRỢ NHẬP SỐ THEO KIỂU VIỆT NAM) -->
+<!-- JavaScript for validation, preview -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -3273,7 +3273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
     tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
 
-    // Real-time clock
+    // Real-time clock (giữ nguyên)
     function updateClock() {
         const now = new Date();
         const options = { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
@@ -3303,40 +3303,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === HÀM CHUẨN HÓA SỐ - Cho phép nhập thoải mái, tự động format ===
+    // === HÀM CHUẨN HÓA SỐ (giữ nguyên) ===
     function normalizeNumberInput(input) {
         input.addEventListener('input', function(e) {
             let value = this.value;
-
-            // Chỉ giữ lại số, dấu chấm, dấu phẩy và dấu trừ (ở đầu)
             value = value.replace(/[^0-9.,-]/g, '');
-
-            // Chỉ cho phép 1 dấu trừ ở đầu
             if (value.indexOf('-') > 0 || (value.match(/-/g) || []).length > 1) {
                 value = value.replace(/-/g, '');
                 if (this.value.startsWith('-')) value = '-' + value;
             }
-
-            // Xử lý dấu phẩy và chấm
             const partsByComma = value.split(',');
             if (partsByComma.length > 2) {
-                // Nhiều phẩy → coi là phân cách nghìn → xóa hết
                 value = partsByComma.join('');
             } else if (partsByComma.length === 2) {
-                // 1 phẩy → coi là thập phân → chuyển thành chấm
                 value = partsByComma[0] + '.' + partsByComma[1];
             }
-
-            // Xử lý nhiều dấu chấm
             const partsByDot = value.split('.');
             if (partsByDot.length > 2) {
                 value = partsByDot[0] + '.' + partsByDot.slice(1).join('');
             }
-
             this.value = value;
         });
 
-        // Khi rời khỏi ô: format đẹp theo kiểu Việt Nam (123.456,78)
         input.addEventListener('blur', function() {
             const cleaned = this.value.replace(/\./g, '').replace(/,/g, '.');
             const num = parseFloat(cleaned);
@@ -3345,7 +3333,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Khi focus: bỏ format để dễ sửa
         input.addEventListener('focus', function() {
             const cleaned = this.value.replace(/\./g, '').replace(/,/g, '.');
             const num = parseFloat(cleaned);
@@ -3355,20 +3342,142 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Áp dụng cho tất cả input số cũ
     document.querySelectorAll('input[type="number"]').forEach(input => {
-        input.type = 'text'; // Quan trọng: đổi sang text
+        input.type = 'text';
         normalizeNumberInput(input);
     });
 
-    // Hàm kiểm tra số hợp lệ
+    // Hàm kiểm tra số hợp lệ (giữ nguyên)
     function isValidNumber(str) {
         if (!str || str === '-' || str === '.' || str === ',') return false;
         const normalized = str.replace(/\./g, '').replace(/,/g, '.');
         return !isNaN(parseFloat(normalized)) && isFinite(normalized);
     }
 
-    // Form submission validation (cập nhật để hỗ trợ định dạng mới)
+    // === SỬA CHÍNH: Preview calculation - Cho phép input trống → null ===
+    async function calculatePreview(indicatorCode) {
+        const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
+        const fieldCard = button.closest('.field-card');
+        const inputs = fieldCard.querySelectorAll(`[name^="${indicatorCode}[params]"]`);
+        const params = {};
+        let hasData = false;        // Kiểm tra có ít nhất 1 ô được nhập không
+        let isValid = true;         // Kiểm tra các ô đã nhập có hợp lệ không
+
+        inputs.forEach(input => {
+            const paramName = input.name.match(/\[params\]\[(.+?)\]/)?.[1];
+            if (!paramName) return;
+
+            let displayValue = input.value.trim();           // Giá trị hiển thị người dùng thấy
+            let normalized = displayValue.replace(/\./g, '').replace(/,/g, '.');
+
+            if (displayValue === '') {
+                // Ô trống → gửi null, không báo lỗi
+                params[paramName] = null;
+            } else {
+                // Có nhập → kiểm tra hợp lệ
+                hasData = true;
+                if (!isValidNumber(normalized)) {
+                    isValid = false;
+                    input.classList.add('is-invalid');
+                    let feedback = input.parentNode.querySelector('.invalid-feedback');
+                    if (!feedback) {
+                        feedback = document.createElement('div');
+                        feedback.className = 'invalid-feedback';
+                        feedback.textContent = 'Vui lòng nhập số hợp lệ';
+                        input.parentNode.appendChild(feedback);
+                    }
+                    feedback.style.display = 'block';
+                } else {
+                    input.classList.remove('is-invalid');
+                    const feedback = input.parentNode.querySelector('.invalid-feedback');
+                    if (feedback) feedback.remove();
+                    params[paramName] = parseFloat(normalized);
+                }
+            }
+        });
+
+        // Trường hợp tất cả ô đều trống → coi như không có dữ liệu
+        if (!hasData) {
+            document.getElementById('previewValue').textContent = 'NULL';
+            document.getElementById('previewLevel').textContent = 'N/A';
+            document.getElementById('previewScore').textContent = 'N/A';
+            document.getElementById('previewDescription').textContent = 'Không có dữ liệu đầu vào';
+            const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+            previewModal.show();
+            return;
+        }
+
+        // Nếu có dữ liệu nhưng có ô sai định dạng
+        if (!isValid) {
+            alert('Vui lòng sửa các trường được đánh dấu đỏ trước khi xem trước.');
+            return;
+        }
+
+        try {
+            const form = button.closest('form') || document.querySelector('form');
+            const response = await fetch('/cndl/preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    indicatorCode,
+                    params,  // Có thể chứa null nếu ô trống
+                    year: form.querySelector('[name="year"]')?.value || new Date().getFullYear(),
+                    city: form.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh',
+                }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                let displayValue = 'N/A';
+                if (typeof result.value === 'number') {
+                    displayValue = result.value % 1 === 0 
+                        ? result.value.toLocaleString('vi-VN') 
+                        : parseFloat(result.value.toFixed(4)).toLocaleString('vi-VN');
+                } else if (result.value !== undefined && result.value !== null) {
+                    displayValue = result.value;
+                } else if (result.value === null) {
+                    displayValue = 'NULL';
+                }
+
+                let displayScore = 'N/A';
+                if (result.score !== null && result.score !== undefined) {
+                    displayScore = result.score % 1 === 0 
+                        ? result.score.toLocaleString('vi-VN') 
+                        : parseFloat(result.score.toFixed(2)).toLocaleString('vi-VN');
+                }
+
+                document.getElementById('previewValue').textContent = displayValue;
+                document.getElementById('previewLevel').textContent = result.level || 'N/A';
+                document.getElementById('previewScore').textContent = displayScore;
+                document.getElementById('previewDescription').textContent = result.description || 'Không có mô tả';
+
+                const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+                previewModal.show();
+            } else {
+                alert(`Lỗi: ${result.message || 'Có lỗi xảy ra khi tính toán.'}`);
+            }
+        } catch (error) {
+            console.error('Lỗi khi xem trước:', error);
+            alert('Không thể kết nối đến máy chủ. Vui lòng thử lại.');
+        }
+    }
+
+    // Attach preview button events (giữ nguyên)
+    document.querySelectorAll('.preview-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const indicatorCode = btn.dataset.indicator;
+            if (!indicatorCode) {
+                alert('Không tìm thấy mã chỉ số.');
+                return;
+            }
+            calculatePreview(indicatorCode);
+        });
+    });
+
+    // === PHẦN CŨ VỀ SUBMIT FORM (giữ nguyên, không thay đổi vì bạn chưa yêu cầu sửa submit) ===
+    // Nếu sau này muốn submit cũng gửi null, cần sửa thêm phần này tương tự.
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', function(e) {
             const inputs = form.querySelectorAll('.accordion-collapse.show input[required], .accordion-collapse.show select[required]');
@@ -3400,108 +3509,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 alert('Vui lòng điền đầy đủ và đúng định dạng các trường bắt buộc.');
             }
-        });
-    });
-
-        // Preview calculation (ĐÃ SỬA ĐỂ KHÔNG HIỂN THỊ SỐ 0 THỪA)
-    async function calculatePreview(indicatorCode) {
-        const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
-        const fieldCard = button.closest('.field-card');
-        const inputs = fieldCard.querySelectorAll(`[name^="${indicatorCode}[params]"]`);
-        const params = {};
-        let isValid = true;
-
-        inputs.forEach(input => {
-            const paramName = input.name.match(/\[params\]\[(.+?)\]/)?.[1];
-            let value = input.value.trim();
-
-            // Chuẩn hóa về số thuần (chấm làm thập phân)
-            value = value.replace(/\./g, '').replace(/,/g, '.');
-
-            if (!paramName || !isValidNumber(value)) {
-                isValid = false;
-                input.classList.add('is-invalid');
-                let feedback = input.parentNode.querySelector('.invalid-feedback');
-                if (!feedback) {
-                    feedback = document.createElement('div');
-                    feedback.className = 'invalid-feedback';
-                    feedback.textContent = 'Vui lòng nhập số hợp lệ';
-                    input.parentNode.appendChild(feedback);
-                }
-                feedback.style.display = 'block';
-            } else {
-                input.classList.remove('is-invalid');
-                const feedback = input.parentNode.querySelector('.invalid-feedback');
-                if (feedback) feedback.remove();
-                params[paramName] = parseFloat(value);
-            }
-        });
-
-        if (!isValid) {
-            alert('Vui lòng điền đầy đủ và đúng định dạng các trường bắt buộc.');
-            return;
-        }
-
-        try {
-            const form = button.closest('form') || document.querySelector('form');
-            const response = await fetch('/cndl/preview', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({
-                    indicatorCode,
-                    params,
-                    year: form.querySelector('[name="year"]')?.value || new Date().getFullYear(),
-                    city: form.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh',
-                }),
-            });
-
-            const result = await response.json();
-
-            if (response.ok) {
-                // Hiển thị Giá trị (value) đẹp, không thừa số 0
-                let displayValue = 'N/A';
-                if (typeof result.value === 'number') {
-                    displayValue = result.value % 1 === 0 
-                        ? result.value.toLocaleString('vi-VN') 
-                        : parseFloat(result.value.toFixed(4)).toLocaleString('vi-VN');
-                } else if (result.value !== undefined) {
-                    displayValue = result.value;
-                }
-
-                // Hiển thị Điểm (score) đẹp, không thừa số 0
-                let displayScore = 'N/A';
-                if (result.score !== null && result.score !== undefined) {
-                    displayScore = result.score % 1 === 0 
-                        ? result.score.toLocaleString('vi-VN') 
-                        : parseFloat(result.score.toFixed(2)).toLocaleString('vi-VN');
-                }
-
-                document.getElementById('previewValue').textContent = displayValue;
-                document.getElementById('previewLevel').textContent = result.level || 'N/A';
-                document.getElementById('previewScore').textContent = displayScore;
-                document.getElementById('previewDescription').textContent = result.description || 'Không có mô tả';
-
-                const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
-                previewModal.show();
-            } else {
-                alert(`Lỗi: ${result.message || 'Có lỗi xảy ra khi tính toán.'}`);
-            }
-        } catch (error) {
-            console.error('Lỗi khi xem trước:', error);
-            alert('Không thể kết nối đến máy chủ. Vui lòng thử lại.');
-        }
-    }
-
-    // Attach preview button events
-    document.querySelectorAll('.preview-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const indicatorCode = btn.dataset.indicator;
-            if (!indicatorCode) {
-                alert('Không tìm thấy mã chỉ số.');
-                return;
-            }
-            calculatePreview(indicatorCode);
         });
     });
 });
