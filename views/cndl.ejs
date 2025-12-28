@@ -3123,9 +3123,10 @@
     </div>
 </div>
 </main>
+
 <!-- Preview Modal -->
 <div class="modal fade preview-modal" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="previewModalLabel">Kết quả xem trước</h5>
@@ -3144,7 +3145,7 @@
     </div>
 </div>
 
-<!-- CSS for error highlighting -->
+<!-- CSS for error highlighting + cải thiện độ rõ chữ modal -->
 <style>
     .is-invalid {
         border-color: #dc3545 !important;
@@ -3156,6 +3157,28 @@
     }
     .is-invalid ~ .invalid-feedback {
         display: block;
+    }
+
+    /* === Chỉ thêm phần này để chữ trong modal rõ hơn === */
+    .preview-modal .modal-body {
+        color: #212529 !important;
+        font-weight: 500;
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+
+    .preview-modal .modal-body strong {
+        color: #0d6efd !important;
+        font-weight: 600;
+    }
+
+    .preview-modal .modal-body span {
+        color: #343a40 !important;
+        font-weight: 500;
+    }
+
+    .preview-modal .modal-content {
+        border: 1px solid #dee2e6;
     }
 </style>
 
@@ -3371,7 +3394,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // === PHẦN CŨ VỀ SUBMIT FORM (giữ nguyên, không thay đổi vì bạn chưa yêu cầu sửa submit) ===
-    // Nếu sau này muốn submit cũng gửi null, cần sửa thêm phần này tương tự.
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', function(e) {
             const inputs = form.querySelectorAll('.accordion-collapse.show input[required], .accordion-collapse.show select[required]');
