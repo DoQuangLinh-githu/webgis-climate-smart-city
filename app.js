@@ -218,7 +218,7 @@ const formulas = {
   'SRRW': (p) => {
     const srrw_l = parseFloat(p.SRRW_L) || 0;
     const tsr = parseFloat(p.TSR) || 1;
-    const result = (srrw_l / tsr) * 100;
+    const result = ((srrw_l * 2) / tsr) * 100;
     return isNaN(result) || !isFinite(result) ? 0 : Math.min(100, result);
   },
   'RoadCap': (p) => {
@@ -279,9 +279,9 @@ const formulas = {
     return isNaN(value) || !isFinite(value) || value < 0 ? 0 : value;
   },
   'R_USWA': (p) => {
-    const result = (parseFloat(p.P_W) || 0) / (parseFloat(p.P_S) || 1) * 100;
-    return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
-  },
+    const ratio = parseFloat(p.ratio) || 0;
+    return Math.max(0, Math.min(100, ratio));
+},
   'WasteInit': (p) => {
     const result = parseFloat(p.Waste_Init) || 0;
     return Math.max(1, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));

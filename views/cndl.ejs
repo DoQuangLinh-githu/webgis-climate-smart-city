@@ -1788,7 +1788,7 @@
                                     <div class="form-floating">
                                         <input type="number" id="SRRW_L_SRRW" name="SRRW[params][SRRW_L]" class="form-control" step="any">
                                         <label for="SRRW_L_SRRW">
-                                            Chiều dài đường có thông tin giao thông trực tuyến (SRRW_L, km)
+                                            Số lượng camera (SRRW_L, km)
                                             <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Chiều dài đường có tích hợp cảnh báo giao thông thời gian thực"></i>
                                         </label>
                                     </div>
@@ -2641,41 +2641,39 @@
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 33: Tỷ lệ tiếp cận nước sạch đô thị</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên số dân được cấp nước an toàn."></i>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                                title="Nhập trực tiếp tỷ lệ phần trăm dân số được tiếp cận nước sạch an toàn theo tiêu chuẩn."></i>
                         </div>
                         <div class="card-body p-3">
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="P_W_R_USWA" name="R_USWA[params][P_W]" class="form-control" step="any">
-                                        <label for="P_W_R_USWA">
-                                            Số dân được cấp nước an toàn (P_W, người)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Số dân được tiếp cận nước sạch an toàn"></i>
+                                        <input type="number" 
+                                            id="ratio_R_USWA" 
+                                            name="R_USWA[params][ratio]" 
+                                            class="form-control" 
+                                            min="0" 
+                                            max="100" 
+                                            step="0.01" 
+                                            placeholder="Ví dụ: 98.5">
+                                        <label for="ratio_R_USWA">
+                                            Tỷ lệ tiếp cận nước sạch (%)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Tỷ lệ phần trăm dân số đô thị được tiếp cận nước sạch đạt chuẩn (0–100%)"></i>
                                         </label>
+                                    </div>
+                                    <div class="form-text text-muted small mt-1">
+                                        Nhập trực tiếp tỷ lệ %, ví dụ: 95.8
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-end">
-                                    <a href="https://docs.google.com/spreadsheets/d/1M_30__9PbR8eunJxEGtWATTkiSskwupz/edit?gid=1175144582#gid=1175144582" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <a href="https://docs.google.com/spreadsheets/d/1M_30__9PbR8eunJxEGtWATTkiSskwupz/edit?gid=1175144582#gid=1175144582" 
+                                    target="_blank" title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
                             </div>
-                            <div class="row mb-3 align-items-end">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="number" id="P_S_R_USWA" name="R_USWA[params][P_S]" class="form-control" step="any">
-                                        <label for="P_S_R_USWA">
-                                            Tổng dân số phục vụ (P_S, người)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Tổng dân số được phục vụ trong thành phố"></i>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://docs.google.com/spreadsheets/d/1M_30__9PbR8eunJxEGtWATTkiSskwupz/edit?gid=1175144582#gid=1175144582" target="_blank" title="Xem tài liệu hỗ trợ">
-                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                    </a>
-                                </div>
-                            </div>
+
                             <button type="button" class="btn preview-btn" data-indicator="R_USWA">Xem trước kết quả</button>
                             <div class="chart-container" id="chart_R_USWA">
                                 <canvas id="ruswaChart"></canvas>
