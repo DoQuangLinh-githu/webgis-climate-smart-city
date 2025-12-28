@@ -336,8 +336,11 @@
                     Năng lượng & Công trình xanh
                 </button>
             </h2>
-            <div id="collapse1" class="accordion-collapse collapse show" aria-labelledby="heading1" data-bs-parent="#domainAccordion">
+            <div id="collapse1" class="accordion-collapse collapse" aria-labelledby="heading1" data-bs-parent="#domainAccordion">
                 <div class="accordion-body">
+                    <form action="/cndl" method="POST" novalidate>
+                        <input type="hidden" name="year" value="<%= year || new Date().getFullYear() %>">
+                        <input type="hidden" name="city" value="TP. Hồ Chí Minh">
 
                     <!-- Phần chọn chỉ số cần nhập dữ liệu -->
                     <div class="indicator-list mb-5 p-4 bg-dark bg-opacity-10 rounded">
@@ -399,10 +402,6 @@
                             </label>
                         </div>
                     </div>
-
-                    <form action="/cndl" method="POST" novalidate>
-                        <input type="hidden" name="year" value="<%= year || new Date().getFullYear() %>">
-                        <input type="hidden" name="city" value="TP. Hồ Chí Minh">
                 <!-- Indicator 1: ENI_RWE -->
                 <div class="indicator-section" id="section_ENI_RWE" style="display: block;"> <!-- checked mặc định -->
                     <div class="field-card">
