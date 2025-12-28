@@ -5,296 +5,366 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Đăng ký tài khoản để truy cập hệ thống Climate Smart City, quản lý và phân tích dữ liệu thành phố thông minh.">
     <title>Đăng Ký - Climate Smart City</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #007bff;
-            --primary-dark: #0056b3;
-            --success-color: #28a745;
-            --warning-color: #ffc107;
-            --danger-color: #dc3545;
-            --info-color: #17a2b8;
-            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-color: #2d2d2d;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            --border-color: rgba(255, 255, 255, 0.2);
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --dark: #0f172a;
+            --light: #f8fafc;
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background: var(--gradient-bg);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: #f8fafc;
             min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--text-color);
-            line-height: 1.7;
-            animation: gradientShift 15s ease infinite;
-            background-size: 200% 200%;
         }
 
-        .main-container {
-            min-height: 100vh;
-            padding: 3rem 1.5rem;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
+        /* Sidebar - fixed dark mode giống các trang khác */
         .sidebar {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border-radius: 20px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            padding: 2rem;
-            position: sticky;
-            top: 2rem;
-            animation: slideInLeft 0.6s ease-in-out;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
         }
 
-        .sidebar-logo {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 1.5rem;
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h5 {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-bottom: 5px;
         }
 
         .sidebar-logo img {
             max-width: 120px;
-            border-radius: 10px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
 
         .nav-link {
-            color: var(--text-color);
-            padding: 0.8rem 1.5rem;
+            color: #cbd5e1;
+            padding: 14px 18px;
             border-radius: 12px;
-            margin: 0.6rem 0;
-            transition: all 0.4s ease;
+            margin: 6px 0;
+            font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 1rem;
-            font-weight: 500;
-            font-size: 1.1rem;
+            gap: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        .nav-link:hover, .nav-link.active {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            width: 100%;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
             color: white;
-            transform: translateX(8px) scale(1.02);
-            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+            transform: translateX(5px);
         }
 
-        .main-content, .form-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
+        .user-info {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: 20px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            padding: 2.5rem;
-            animation: fadeIn 0.6s ease-in-out;
-            margin-bottom: 2rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            padding: 40px;
             max-width: 500px;
-            margin-left: auto;
-            margin-right: auto;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
         }
 
         .form-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 45px rgba(59, 130, 246, 0.3);
         }
 
         .form-header {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white;
             padding: 1.5rem 2rem;
             border-radius: 15px 15px 0 0;
-            font-size: 1.5rem;
-            font-weight: 600;
+            font-size: 1.8rem;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 0.75rem;
-        }
-
-        .form-control {
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 0.9rem 1.2rem;
-            transition: all 0.3s ease;
-            font-size: 1rem;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
-            outline: none;
-        }
-
-        .input-group .form-control {
-            padding-right: 3rem;
-        }
-
-        .btn-primary, .btn-primary-custom {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
-            border: none;
-            border-radius: 30px;
-            padding: 0.9rem 2.5rem;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: all 0.4s ease;
-        }
-
-        .btn-primary:hover, .btn-primary-custom:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.5);
-            background: linear-gradient(45deg, var(--primary-dark), var(--primary-color));
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+            margin: -40px -40px 30px -40px;
+            text-align: center;
+            justify-content: center;
         }
 
         .form-label {
             font-weight: 600;
-            font-size: 1.1rem;
-            color: var(--text-color);
+            color: #cbd5e1;
             margin-bottom: 0.5rem;
         }
 
-        .text-primary {
-            color: var(--primary-color);
-            font-weight: 600;
-            text-decoration: none;
+        .form-control {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 14px 18px;
             transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .input-group .form-control {
+            padding-right: 50px;
+        }
+
+        .btn-outline-secondary {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(59, 130, 246, 0.4);
+            color: #cbd5e1;
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 30px;
+            padding: 16px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, var(--success), #059669);
+        }
+
+        .password-strength {
+            height: 8px;
+            border-radius: 8px;
+            margin-top: 10px;
+            background: rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+            width: 0;
+        }
+
+        .password-strength.weak { background: var(--danger); width: 33%; }
+        .password-strength.medium { background: var(--warning); width: 66%; }
+        .password-strength.strong { background: var(--success); width: 100%; }
+
+        .text-primary {
+            color: var(--primary) !important;
         }
 
         .text-primary:hover {
             text-decoration: underline;
         }
 
-        .password-strength {
-            height: 8px;
-            border-radius: 8px;
-            margin-top: 8px;
-            background: #e2e8f0;
-            transition: all 0.3s ease;
-            width: 0;
+        .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #f8fafc;
         }
 
-        .password-strength.weak { background: var(--danger-color); width: 33%; }
-        .password-strength.medium { background: var(--warning-color); width: 66%; }
-        .password-strength.strong { background: var(--success-color); width: 100%; }
+        .modal-header {
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
 
-        @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @media (max-width: 768px) {
+            .sidebar { 
+                transform: translateX(-100%); 
+            }
+            .sidebar.active { 
+                transform: translateX(0); 
+            }
+            .main-content { 
+                margin-left: 0; 
+                padding: 20px; 
+            }
+            .form-header {
+                margin: -20px -20px 25px -20px;
+                border-radius: 12px 12px 0 0;
+                font-size: 1.6rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="container-fluid main-container">
-        <div class="row">
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-3 d-md-block sidebar">
-                <div class="position-sticky pt-3 px-3">
-                    <div class="sidebar-logo">
-                        <img src="https://via.placeholder.com/120" alt="Climate Smart City Logo" />
+    <!-- Mobile toggle -->
+    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg z-index-2000" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar - giữ nguyên cấu trúc -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo text-center mb-3">
+                <img src="https://via.placeholder.com/120" alt="Climate Smart City Logo" />
+            </div>
+            <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
+            <p>TP. Hồ Chí Minh</p>
+        </div>
+
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Trang Chủ</a></li>
+            <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a></li>
+            <li class="nav-item"><a class="nav-link active" href="/register"><i class="fas fa-user-plus"></i> Đăng Ký</a></li>
+            <li class="nav-item"><a class="nav-link" href="/about"><i class="fas fa-info-circle"></i> Giới Thiệu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/contact"><i class="fas fa-envelope"></i> Liên Hệ</a></li>
+        </ul>
+
+        <div class="user-info">
+            <p class="mb-2">Khách viếng thăm</p>
+            <span class="badge bg-secondary rounded-pill px-3 py-2">Guest</span>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính - form đăng ký căn giữa -->
+    <main class="main-content">
+        <div class="form-card">
+            <div class="form-header">
+                <h2><i class="fas fa-user-plus me-2"></i>Đăng Ký Tài Khoản</h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="/register" class="needs-validation" novalidate id="registerForm">
+                    <div class="mb-4">
+                        <label for="username" class="form-label"><i class="fas fa-user me-1"></i>Tên người dùng</label>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tên người dùng" required pattern="[a-zA-Z0-9_]{3,20}">
+                        <div class="invalid-feedback">Tên người dùng phải có 3-20 ký tự (chữ, số, gạch dưới)</div>
+                        <div class="form-text text-muted">Sẽ dùng để đăng nhập và hiển thị</div>
                     </div>
-                    <div class="text-center mb-4">
-                        <h5 class="text-muted">Climate Smart City</h5>
+
+                    <div class="mb-4">
+                        <label for="email" class="form-label"><i class="fas fa-envelope me-1"></i>Email</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Nhập email" required>
+                        <div class="invalid-feedback">Vui lòng nhập email hợp lệ</div>
+                        <div class="form-text text-muted">Dùng để xác nhận và khôi phục mật khẩu</div>
                     </div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Trang Chủ</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a></li>
-                        <li class="nav-item"><a class="nav-link active" href="/register"><i class="fas fa-user-plus"></i> Đăng Ký</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/about"><i class="fas fa-info-circle"></i> Giới Thiệu</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/contact"><i class="fas fa-envelope"></i> Liên Hệ</a></li>
-                    </ul>
-                    <hr>
-                    <div class="text-center">
-                        <p class="mb-2">Khách viếng thăm</p>
-                        <span class="badge bg-secondary rounded-pill px-3 py-2">Guest</span>
-                    </div>
-                </div>
-            </nav>
 
-            <!-- Nội dung chính -->
-            <main class="col-md-9 ms-sm-auto col-lg-9 px-md-4 main-content">
-                <div class="form-card animate__animated animate__fadeInUp">
-                    <div class="form-header">
-                        <h2><i class="fas fa-user-plus me-2"></i>Đăng Ký Tài Khoản</h2>
-                    </div>
-                    <div class="card-body p-4">
-                        <form method="POST" action="/register" class="needs-validation" novalidate id="registerForm">
-                            <div class="mb-4">
-                                <label for="username" class="form-label"><i class="fas fa-user me-1"></i>Tên người dùng</label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tên người dùng" required pattern="[a-zA-Z0-9_]{3,20}">
-                                <div class="invalid-feedback">Tên người dùng phải có 3-20 ký tự (chữ, số, gạch dưới)</div>
-                                <div class="form-text">Sẽ dùng để đăng nhập và hiển thị</div>
-                            </div>
-
-                            <div class="mb-4">
-                                <label for="email" class="form-label"><i class="fas fa-envelope me-1"></i>Email</label>
-                                <input type="email" class="form-control" id="email" name="email" placeholder="Nhập email" required>
-                                <div class="invalid-feedback">Vui lòng nhập email hợp lệ</div>
-                                <div class="form-text">Dùng để xác nhận và khôi phục mật khẩu</div>
-                            </div>
-
-                            <!-- Mật khẩu -->
-                            <div class="mb-4">
-                                <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Mật khẩu</label>
-                                <div class="input-group">
-                                    <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8">
-                                    <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="password">
-                                        <i class="fas fa-eye" id="password-icon"></i>
-                                    </button>
-                                </div>
-                                <div class="invalid-feedback">Mật khẩu phải có ít nhất 8 ký tự</div>
-                                <div class="form-text">Độ dài tối thiểu: 8 ký tự</div>
-                                <div class="password-strength" id="password-strength"></div>
-                            </div>
-
-                            <!-- Xác nhận mật khẩu -->
-                            <div class="mb-4">
-                                <label for="confirmPassword" class="form-label"><i class="fas fa-lock me-1"></i>Xác nhận mật khẩu</label>
-                                <div class="input-group">
-                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required minlength="8">
-                                    <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="confirmPassword">
-                                        <i class="fas fa-eye" id="confirmPassword-icon"></i>
-                                    </button>
-                                </div>
-                                <div class="invalid-feedback">Mật khẩu xác nhận không khớp</div>
-                            </div>
-
-                            <div class="mb-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
-                                    <label class="form-check-label" for="terms">
-                                        Tôi đồng ý với <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#termsModal">Điều khoản dịch vụ</a> và <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#privacyModal">Chính sách bảo mật</a>
-                                    </label>
-                                    <div class="invalid-feedback d-block">Bạn phải đồng ý với điều khoản sử dụng</div>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary-custom w-100 mb-3" id="registerBtn">
-                                <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
-                                <i class="fas fa-user-plus me-2"></i>Tạo Tài Khoản
+                    <!-- Mật khẩu -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Mật khẩu</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required minlength="8">
+                            <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="password">
+                                <i class="fas fa-eye" id="password-icon"></i>
                             </button>
-                        </form>
+                        </div>
+                        <div class="invalid-feedback">Mật khẩu phải có ít nhất 8 ký tự</div>
+                        <div class="form-text text-muted">Độ dài tối thiểu: 8 ký tự</div>
+                        <div class="password-strength" id="password-strength"></div>
+                    </div>
 
-                        <div class="text-center mt-3">
-                            <p class="text-muted mb-0">
-                                Đã có tài khoản? <a href="/login" class="text-primary fw-semibold">Đăng nhập ngay</a>
-                            </p>
+                    <!-- Xác nhận mật khẩu -->
+                    <div class="mb-4">
+                        <label for="confirmPassword" class="form-label"><i class="fas fa-lock me-1"></i>Xác nhận mật khẩu</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu" required minlength="8">
+                            <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="confirmPassword">
+                                <i class="fas fa-eye" id="confirmPassword-icon"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">Mật khẩu xác nhận không khớp</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                Tôi đồng ý với <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#termsModal">Điều khoản dịch vụ</a> và <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#privacyModal">Chính sách bảo mật</a>
+                            </label>
+                            <div class="invalid-feedback d-block">Bạn phải đồng ý với điều khoản sử dụng</div>
                         </div>
                     </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 mb-3" id="registerBtn">
+                        <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                        <i class="fas fa-user-plus me-2"></i>Tạo Tài Khoản
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <p class="text-muted mb-0">
+                        Đã có tài khoản? <a href="/login" class="text-primary fw-semibold">Đăng nhập ngay</a>
+                    </p>
                 </div>
-            </main>
+            </div>
         </div>
-    </div>
-<!-- Terms Modal -->
+    </main>
+
+    <!-- Terms Modal -->
     <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -344,7 +414,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         (function() {
             'use strict';
@@ -360,7 +430,7 @@
                 return;
             }
 
-            // XỬ LÝ NÚT CON MẮT - DÙNG addEventListener (AN TOÀN 100%)
+            // Toggle eye icon
             document.querySelectorAll('.toggle-password-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const targetId = this.getAttribute('data-target');
@@ -381,7 +451,7 @@
                 });
             });
 
-            // Thanh sức mạnh mật khẩu
+            // Password strength
             function updatePasswordStrength() {
                 const val = password.value;
                 passwordStrength.classList.remove('weak', 'medium', 'strong');
@@ -471,6 +541,10 @@
 
             checkFormValidity();
         })();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
     </script>
 </body>
 </html>
