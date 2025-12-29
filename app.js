@@ -1382,20 +1382,21 @@ app.post(
   [
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
     body('*.params.*')
-  .optional()
-  .trim()
+  .optional({ checkFalsy: true })   // ← CỰC KỲ QUAN TRỌNG
   .customSanitizer(value => {
-    if (value === '' || value == null) return value;
+    if (value === '' || value === null || value === undefined) return null;
 
-    return String(value)
-      .replace(/\./g, '')   // bỏ dấu phân nghìn
-      .replace(/,/g, '.')   // đổi thập phân về chuẩn JS
+    const cleaned = String(value)
+      .replace(/\./g, '')
+      .replace(/,/g, '.')
       .replace(/[^\d.-]/g, '');
+
+    return cleaned === '' ? null : cleaned;
   })
   .custom(value => {
-    if (value === '' || value == null) return true;
-    const num = parseFloat(value);
-    return !isNaN(num) && isFinite(num);
+    if (value === null) return true;
+    const num = Number(value);
+    return Number.isFinite(num);
   })
   .withMessage('Tham số phải là số hợp lệ (có thể âm, dương, hoặc thập phân)')
   ],
