@@ -1381,24 +1381,26 @@ app.post(
   upload.any(),
   [
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
-    body('*.params.*')
-  .optional({ checkFalsy: true })   // ← CỰC KỲ QUAN TRỌNG
-  .customSanitizer(value => {
-    if (value === '' || value === null || value === undefined) return null;
+    body().custom((_, { req }) => {
+  for (const key in req.body) {
+    const match = key.match(/^.+?\[params\]\[.+?\]$/);
+    if (!match) continue;
+
+    const value = req.body[key];
+
+    if (value === '' || value === null || value === undefined) continue;
 
     const cleaned = String(value)
       .replace(/\./g, '')
-      .replace(/,/g, '.')
-      .replace(/[^\d.-]/g, '');
+      .replace(/,/g, '.');
 
-    return cleaned === '' ? null : cleaned;
-  })
-  .custom(value => {
-    if (value === null) return true;
-    const num = Number(value);
-    return Number.isFinite(num);
-  })
-  .withMessage('Tham số phải là số hợp lệ (có thể âm, dương, hoặc thập phân)')
+    const num = parseFloat(cleaned);
+    if (isNaN(num) || !isFinite(num)) {
+      throw new Error('Tham số phải là số hợp lệ (có thể âm, dương, hoặc thập phân)');
+    }
+  }
+  return true;
+})
   ],
   async (req, res) => {
     const errors = validationResult(req);
