@@ -3351,37 +3351,56 @@
 
         // === HÀM CHUẨN HÓA SỐ (giữ nguyên) ===
         function normalizeNumberInput(input) {
-            input.addEventListener('input', function(e) {
+
+            // Khi gõ: cho phép 0-9 . , -
+            input.addEventListener('input', function () {
                 let value = this.value;
+
+                // Chỉ cho phép số, dấu chấm, dấu phẩy, dấu trừ
                 value = value.replace(/[^0-9.,-]/g, '');
-                if (value.indexOf('-') > 0 || (value.match(/-/g) || []).length > 1) {
-                    value = value.replace(/-/g, '');
-                    if (this.value.startsWith('-')) value = '-' + value;
+
+                // Chỉ cho phép 1 dấu trừ ở đầu
+                value = value.replace(/(?!^)-/g, '');
+
+                // Chỉ cho phép 1 dấu phẩy (thập phân)
+                const commaCount = (value.match(/,/g) || []).length;
+                if (commaCount > 1) {
+                    value = value.replace(/,/g, (m, i) => i === value.indexOf(',') ? ',' : '');
                 }
-                const partsByComma = value.split(',');
-                if (partsByComma.length > 2) {
-                    value = partsByComma.join('');
-                } else if (partsByComma.length === 2) {
-                    value = partsByComma[0] + '.' + partsByComma[1];
-                }
-                const partsByDot = value.split('.');
-                if (partsByDot.length > 2) {
-                    value = partsByDot[0] + '.' + partsByDot.slice(1).join('');
-                }
+
                 this.value = value;
             });
 
-            input.addEventListener('blur', function() {
-                const cleaned = this.value.replace(/\./g, '').replace(/,/g, '.');
-                const num = parseFloat(cleaned);
-                if (!isNaN(num)) {
-                    this.value = num.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 10 });
-                }
+            // Khi rời ô → format chuẩn VN: . hàng nghìn, , thập phân
+            input.addEventListener('blur', function () {
+                let raw = this.value;
+
+                if (!raw) return;
+
+                // Chuẩn hóa để parse
+                let normalized = raw
+                    .replace(/\./g, '')   // bỏ dấu ngàn
+                    .replace(',', '.');   // đổi thập phân về JS
+
+                const num = parseFloat(normalized);
+                if (isNaN(num)) return;
+
+                this.value = num.toLocaleString('vi-VN', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 10
+                });
             });
 
-            input.addEventListener('focus', function() {
-                const cleaned = this.value.replace(/\./g, '').replace(/,/g, '.');
-                const num = parseFloat(cleaned);
+            // Khi focus → giữ dấu phẩy là thập phân
+            input.addEventListener('focus', function () {
+                let raw = this.value;
+                if (!raw) return;
+
+                let normalized = raw
+                    .replace(/\./g, '')
+                    .replace(',', '.');
+
+                const num = parseFloat(normalized);
                 if (!isNaN(num)) {
                     this.value = num.toString().replace('.', ',');
                 }

@@ -102,33 +102,28 @@ const formulas = {
     return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
   },
   "R_CO2e": (p) => {
-  // ===== 1. DỮ LIỆU ĐẦU VÀO (theo Excel) =====
+  // ===== 1. DỮ LIỆU ĐẦU VÀO =====
   const {
     co2eb_nam_DUL,
     co2eb_nam_LPG,
-    co2eb_BAU_D,
-    co2eb_BAU_LPG
+    nam_BAU   // <-- NĂM nhập vào (ví dụ: 2030)
   } = p;
 
-  // ===== 2. HỆ SỐ CỐ ĐỊNH (đúng Excel) =====
+  // ===== 2. HỆ SỐ CỐ ĐỊNH =====
   const TJ_DUL = 43;
   const TJ_LPG = 11.6;
 
-  // Hệ số phát thải (kg/TJ)
   const EF_DUL = { CO2: 74100, CH4: 3.9, N2O: 3.9 };
   const EF_LPG = { CO2: 100000, CH4: 30, N2O: 4 };
 
-  // Hệ số quy đổi CO2e
   const GWP = { CO2: 1, CH4: 28, N2O: 265 };
 
-  // ===== 3. HÀM TÍNH CO2e CHO 1 NGUỒN =====
+  // ===== 3. HÀM TÍNH CO2e =====
   const calcCO2e = (fuel, TJ, EF) => {
     const energyTJ = (fuel * TJ) / 1_000_000;
-
     const co2 = (energyTJ * EF.CO2) / 1000;
     const ch4 = (energyTJ * EF.CH4) / 1000;
     const n2o = (energyTJ * EF.N2O) / 1000;
-
     return (
       co2 * GWP.CO2 +
       ch4 * GWP.CH4 +
@@ -136,16 +131,18 @@ const formulas = {
     );
   };
 
-  // ===== 4. TÍNH PHÁT THẢI =====
+  // ===== 4. PHÁT THẢI NĂM HIỆN TẠI =====
   const total_nam =
     calcCO2e(co2eb_nam_DUL, TJ_DUL, EF_DUL) +
     calcCO2e(co2eb_nam_LPG, TJ_LPG, EF_LPG);
 
-  const total_BAU =
-    calcCO2e(co2eb_BAU_D, TJ_DUL, EF_DUL) +
-    calcCO2e(co2eb_BAU_LPG, TJ_LPG, EF_LPG);
+  // ===== 5. BAU THEO CÔNG THỨC y = ax + b =====
+  const a = 1200;   // ← hệ số tăng phát thải mỗi năm (tấn CO2e/năm)
+  const b = 35000;  // ← phát thải gốc tại năm 0 (tấn CO2e)
 
-  // ===== 5. TÍNH R_CO2e (%) =====
+  const total_BAU = a * nam_BAU + b;
+
+  // ===== 6. TÍNH R_CO2e (%) =====
   if (total_BAU <= 0) return 0;
 
   const reduction =
