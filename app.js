@@ -1416,9 +1416,11 @@ app.post(
         'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
       ];
 
+      // === HÀM CHUẨN HÓA SỐ (chỉ thêm/sửa ở đây) ===
       const toNumber = (value) => {
         if (value === '' || value == null || value === undefined) return null;
-        const cleaned = String(value).replace(/,/g, '.').trim();
+        // Thay dấu chấm phân nghìn và đổi phẩy thành chấm thập phân
+        const cleaned = String(value).trim().replace(/\./g, '').replace(/,/g, '.');
         const num = parseFloat(cleaned);
         return isNaN(num) ? null : num;
       };
@@ -1449,7 +1451,7 @@ app.post(
         const indicatorData = params[indicator_code];
         const rawParams = indicatorData.params || {};
 
-        // Chuyển params sang số
+        // === CHỖ DUY NHẤT ĐƯỢC SỬA: CHUẨN HÓA TẤT CẢ PARAMS TRƯỚC KHI TÍNH ===
         const paramsNum = Object.fromEntries(
           Object.entries(rawParams).map(([k, v]) => [k, toNumber(v)])
         );
@@ -1547,7 +1549,7 @@ app.post(
 
         const assessmentId = upsertRes.rows[0].assessment_id;
 
-        // === XỬ LÝ FILE ===
+        // === XỬ LÝ FILE (giữ nguyên hoàn toàn) ===
         const files = req.files?.filter(f => 
           f.fieldname.startsWith(`${indicator_code}[reference]`) && 
           f.fieldname.endsWith('[]')
