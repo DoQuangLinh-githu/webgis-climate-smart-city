@@ -1252,7 +1252,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     if (client) client.release();
   }
 });
-// POST /cndl – PHIÊN BẢN HOÀN CHỈNH CUỐI CÙNG: KHÔNG NHẬP → VALUE & SCORE = NULL
+// POST /cndl – PHIÊN BẢN HOÀN CHỈNH CUỐI CÙNG: KHÔNG NHẬP → VALUE, SCORE, LEVEL = NULL
 app.post(
   '/cndl',
   authenticateToken,
@@ -1342,12 +1342,11 @@ app.post(
 
         const { indicator_id, domain_id, unit_code } = indicatorRes.rows[0];
 
+        // Khởi tạo giá trị mặc định khi KHÔNG có dữ liệu
         let finalValue = null;
-        let selectedLevel = {
-          level: 'N/A',
-          score_value: null,  // ← SCORE = NULL KHI KHÔNG CÓ DỮ LIỆU
-          description: 'Chưa có dữ liệu'
-        };
+        let levelToSave = null;
+        let scoreToSave = null;
+        let descriptionToSave = 'Chưa có dữ liệu';
 
         if (hasValidData) {
           let calculated = null;
@@ -1367,6 +1366,7 @@ app.post(
             finalValue = Math.max(0, Math.min(100, finalValue));
           }
 
+          // Chỉ tính level & score nếu có finalValue hợp lệ
           if (finalValue !== null) {
             const levelsRes = await client.query(
               `SELECT level, score_value, description, min_value, max_value 
@@ -1379,20 +1379,19 @@ app.post(
               const min = row.min_value;
               const max = row.max_value;
               if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
-                selectedLevel = {
-                  level: row.level,
-                  score_value: row.score_value ?? null,  // giữ null nếu DB có null
-                  description: row.description || ''
-                };
+                levelToSave = row.level;                    // số nguyên (1-5)
+                scoreToSave = row.score_value ?? null;
+                descriptionToSave = row.description || '';
                 matched = true;
                 break;
               }
             }
             if (!matched) {
-              selectedLevel.description = 'Giá trị ngoài thang đánh giá';
+              descriptionToSave = 'Giá trị ngoài thang đánh giá';
             }
           }
         }
+        // Nếu không có dữ liệu → giữ NULL cho value, score, level
 
         const valueStr = finalValue !== null ? finalValue.toFixed(6) : null;
         const paramsJson = hasValidData ? JSON.stringify(paramsNum) : null;
@@ -1404,7 +1403,7 @@ app.post(
         );
         const oldValues = oldRes.rows[0] || null;
 
-        // === LUÔN UPSERT ĐỂ GHI ĐÈ (CÓ DỮ LIỆU → LƯU BÌNH THƯỜNG, KHÔNG CÓ → SET NULL) ===
+        // === LUÔN UPSERT ĐỂ GHI ĐÈ TRẠNG THÁI ===
         const upsertRes = await client.query(
           `INSERT INTO Assessments_Template 
            (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
@@ -1421,8 +1420,8 @@ app.post(
            RETURNING assessment_id`,
           [
             city, year, domain_id, indicator_id, indicator_code,
-            valueStr, unit_code, selectedLevel.score_value, assessor,
-            selectedLevel.level, selectedLevel.description, paramsJson
+            valueStr, unit_code, scoreToSave, assessor,
+            levelToSave, descriptionToSave, paramsJson
           ]
         );
 
@@ -1481,7 +1480,7 @@ app.post(
 
         await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
 
-        // Ghi lịch sử
+        // Ghi lịch sử thay đổi
         await client.query(
           `INSERT INTO edit_history 
            (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
@@ -1492,9 +1491,9 @@ app.post(
             oldValues ? JSON.stringify(oldValues) : null,
             JSON.stringify({
               value: valueStr,
-              score_awarded: selectedLevel.score_value,
-              level: selectedLevel.level,
-              description: selectedLevel.description,
+              score_awarded: scoreToSave,
+              level: levelToSave,
+              description: descriptionToSave,
               params: paramsJson
             }),
             assessor,

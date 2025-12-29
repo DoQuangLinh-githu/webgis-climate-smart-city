@@ -410,7 +410,7 @@
             </div>
         </div>
 
-        <!-- Bảng dữ liệu -->
+       <!-- Bảng dữ liệu (ĐÃ SỬA ĐỂ HIỂN THỊ ĐÚNG KHI VALUE/SCORE/LEVEL/DESCRIPTION LÀ NULL) -->
         <div class="table-container">
             <h4 class="card-title mb-4"><i class="fas fa-table"></i> Danh Sách Chỉ Số Climate Smart City</h4>
             
@@ -436,17 +436,32 @@
                                     data-month="<%= ass.month || '' %>" 
                                     data-year="<%= ass.year_display || '' %>"
                                     data-date="<%= ass.date_iso || '' %>">
-                                    <td><%= ass.domain_name %></td>
-                                    <td><%= ass.indicator_name %></td>
-                                    <td><%= ass.value %></td>
-                                    <td><%= ass.score_awarded %></td>
+                                    <td><%= ass.domain_name || '—' %></td>
+                                    <td><%= ass.indicator_name || '—' %></td>
+                                    
+                                    <!-- Giá trị: hiển thị số hoặc "—" nếu NULL -->
+                                    <td><%= ass.value !== null ? ass.value : '—' %></td>
+                                    
+                                    <!-- Điểm: hiển thị số hoặc "—" nếu NULL -->
+                                    <td><%= ass.score_awarded !== null ? ass.score_awarded : '—' %></td>
+                                    
+                                    <!-- Cấp độ: chỉ hiển thị badge màu nếu level không NULL -->
                                     <td>
-                                        <span class="badge-level level-<%= ass.level %>">
-                                            Cấp <%= ass.level %>
-                                        </span>
+                                        <% if (ass.level !== null) { %>
+                                            <span class="badge-level level-<%= ass.level %>">
+                                                Cấp <%= ass.level %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge-level level-0">N/A</span>
+                                        <% } %>
                                     </td>
-                                    <td><%= ass.description || 'Không có mô tả' %></td>
+                                    
+                                    <!-- Mô tả: hiển thị mô tả thật hoặc "Chưa có dữ liệu" nếu NULL -->
+                                    <td><%= ass.description || 'Chưa có dữ liệu' %></td>
+                                    
+                                    <!-- Ngày cập nhật: hiển thị ngày hoặc "—" nếu NULL -->
                                     <td><%= ass.date_obj ? new Date(ass.date_obj).toLocaleDateString('vi-VN') : '—' %></td>
+                                    
                                     <td>
                                         <div class="d-flex gap-2">
                                             <a href="/edit_cndl/<%= ass.assessment_id %>" class="btn btn-sm btn-primary">
