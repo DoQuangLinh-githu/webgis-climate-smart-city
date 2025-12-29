@@ -3532,42 +3532,37 @@
                 if (indicatorCode) calculatePreview(indicatorCode);
             });
         });
-
-        // === SUBMIT FORM: CHỈ GỬI CHỈ SỐ NÀO CÓ ÍT NHẤT 1 GIÁ TRỊ ĐƯỢC ĐIỀN ===
+                    // === SUBMIT FORM: KHÔNG DISABLE INPUT ===
         document.querySelectorAll('form').forEach(form => {
-            form.addEventListener('submit', function(e) {
-                // Duyệt qua tất cả các section đang hiển thị (các chỉ số được check)
-                const visibleSections = form.querySelectorAll('.indicator-section[style*="block"]');
+        form.addEventListener('submit', function () {
 
-                visibleSections.forEach(section => {
-                    const indicatorCode = section.id.replace('section_', '');
-                    const inputs = section.querySelectorAll(`input[name^="${indicatorCode}"], select[name^="${indicatorCode}"]`);
-                    
-                    let hasFilledValue = false;
+            const visibleSections = form.querySelectorAll('.indicator-section[style*="block"]');
 
-                    inputs.forEach(input => {
-                        if (input.value.trim() !== '') {
-                            hasFilledValue = true;
-                        }
-                    });
+            visibleSections.forEach(section => {
+            const indicatorCode = section.id.replace('section_', '');
+            const inputs = section.querySelectorAll(
+                `input[name^="${indicatorCode}"], select[name^="${indicatorCode}"]`
+            );
 
-                    // Nếu tất cả ô đều trống → disable tất cả input của chỉ số này → không gửi gì cả
-                    if (!hasFilledValue) {
-                        inputs.forEach(input => {
-                            input.disabled = true;  // Không gửi field nào
-                        });
-                    } else {
-                        // Có ít nhất 1 ô điền → enable lại (phòng trường hợp trước đó bị disable)
-                        inputs.forEach(input => {
-                            input.disabled = false;
-                        });
-                    }
-                });
+            let hasFilledValue = false;
 
-                // Luôn cho submit (không preventDefault)
-                // Backend sẽ nhận: nếu không có field nào của chỉ số → lưu NULL cho chỉ số đó
+            inputs.forEach(input => {
+                if (input.value.trim() !== '') {
+                hasFilledValue = true;
+                }
             });
+
+            // ❗ KHÔNG disable input
+            if (!hasFilledValue) {
+                inputs.forEach(input => {
+                input.value = '';   // Gửi rỗng → backend hiểu là NULL
+                });
+            }
+            });
+
         });
+        });
+
     });
 </script>
 </body>
