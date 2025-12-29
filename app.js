@@ -1383,8 +1383,9 @@ app.post(
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
     body().custom((_, { req }) => {
   for (const key in req.body) {
-    const match = key.match(/^.+?\[params\]\[.+?\]$/);
-    if (!match) continue;
+
+    // CHỈ validate field có hậu tố [value]
+    if (!key.endsWith('[params][value]')) continue;
 
     const value = req.body[key];
 
@@ -1396,7 +1397,7 @@ app.post(
 
     const num = parseFloat(cleaned);
     if (isNaN(num) || !isFinite(num)) {
-      throw new Error('Tham số phải là số hợp lệ (có thể âm, dương, hoặc thập phân)');
+      throw new Error('Giá trị định lượng phải là số hợp lệ');
     }
   }
   return true;
