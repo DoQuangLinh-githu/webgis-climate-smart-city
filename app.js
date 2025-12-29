@@ -811,104 +811,161 @@ function parseRange(criteria) {
   }
   return { min_value: null, max_value: null };
 }
-// ==================== TRANG CHỦ CHO GUEST (PHIÊN BẢN CHỈ XEM – CÓ TRỌNG SỐ) ====================
-  app.get('/', async (req, res) => {
-    let client;
-    try {
-      const year = new Date().getFullYear();
-      const city = 'TP. Hồ Chí Minh';
+// ==================== TRANG CHỦ CHO GUEST (CÁCH 2 AHP CHÍNH XÁC – DÙNG BẢNG indicator_pairwise) ====================
+app.get('/', async (req, res) => {
+  let client;
+  try {
+    const year = new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
 
-      client = await pool.connect();
+    client = await pool.connect();
 
-      // 1. LẤY DOMAINS & INDICATORS
-      const domainsRes = await client.query('SELECT * FROM Domains ORDER BY domain_id');
-      const indicatorsRes = await client.query('SELECT * FROM Indicators ORDER BY domain_id, indicator_id');
+    // 1. LẤY DOMAINS & INDICATORS
+    const domainsRes = await client.query('SELECT * FROM Domains ORDER BY domain_id');
+    const indicatorsRes = await client.query('SELECT * FROM Indicators ORDER BY domain_id, indicator_id');
 
-      const domains = domainsRes.rows;
-      const indicators = indicatorsRes.rows;
+    const domains = domainsRes.rows;
+    const indicators = indicatorsRes.rows;
 
-      // 2. LẤY ASSESSMENTS + TRỌNG SỐ CHỈ SỐ (an toàn với NULL)
-      const assessmentsRes = await client.query(
-        `
-        SELECT
-          a.domain_id,
-          a.indicator_id,
-          a.value,
-          a.score_awarded,
-          a.level,
-          COALESCE(a.date::text, '') AS date_str,
-          d.name AS domain_name,
-          i.name AS indicator_name,
-          COALESCE(iw.weight_within_domain, 0) AS weight_within_domain
-        FROM Assessments_Template a
-        JOIN Domains d ON a.domain_id = d.domain_id
-        JOIN Indicators i ON a.indicator_id = i.indicator_id
-        LEFT JOIN indicatorweights iw
-          ON a.indicator_id = iw.indicator_id AND a.domain_id = iw.domain_id
-        WHERE a.city = $1 AND a.year = $2
-        ORDER BY a.domain_id, a.indicator_id
-        `,
-        [city, year]
+    // 2. LẤY ASSESSMENTS
+    const assessmentsRes = await client.query(
+      `
+      SELECT
+        a.domain_id,
+        a.indicator_id,
+        a.value,
+        a.score_awarded,
+        a.level,
+        COALESCE(a.date::text, '') AS date_str,
+        d.name AS domain_name,
+        i.name AS indicator_name
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      ORDER BY a.domain_id, a.indicator_id
+      `,
+      [city, year]
+    );
+
+    const assessments = assessmentsRes.rows;
+
+    // 3. TRỌNG SỐ LĨNH VỰC (giữ nguyên)
+    const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
+    const domainWeights = {};
+    domainWeightsRes.rows.forEach(row => {
+      domainWeights[row.domain_id] = Number(row.weight) || 0;
+    });
+
+    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC – CÁCH 2 AHP CHÍNH XÁC
+    const domainScores = {};
+
+    for (const domain of domains) {
+      const domainId = domain.domain_id;
+
+      // Lấy assessments của domain này
+      const domainAssessments = assessments.filter(a => a.domain_id === domainId);
+
+      // Lọc chỉ số có dữ liệu score_awarded hợp lệ
+      const validAssessments = domainAssessments.filter(a =>
+        a.score_awarded !== null &&
+        a.score_awarded !== undefined &&
+        a.score_awarded !== '-' &&
+        !isNaN(Number(a.score_awarded))
       );
 
-      const assessments = assessmentsRes.rows;
+      if (validAssessments.length === 0) {
+        domainScores[domainId] = 0;
+        continue;
+      }
 
-      // 3. TRỌNG SỐ LĨNH VỰC
-      const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
-      const domainWeights = {};
-      domainWeightsRes.rows.forEach(row => {
-        domainWeights[row.domain_id] = Number(row.weight) || 0;
+      // Danh sách indicator_id có dữ liệu (kiểu INTEGER)
+      const validIndicatorIds = validAssessments.map(a => a.indicator_id);
+
+      // LẤY MA TRẬN PAIRWISE GỐC TỪ BẢNG indicator_pairwise
+      const pairwiseRes = await client.query(
+        `
+        SELECT indicator_i, indicator_j, value
+        FROM indicator_pairwise
+        WHERE domain_id = $1
+          AND indicator_i = ANY($2::int[])
+          AND indicator_j = ANY($2::int[])
+        ORDER BY indicator_i, indicator_j
+        `,
+        [domainId, validIndicatorIds]
+      );
+
+      // Map nhanh giá trị pairwise(i,j)
+      const pairwiseMap = {};
+      pairwiseRes.rows.forEach(row => {
+        pairwiseMap[`${row.indicator_i}-${row.indicator_j}`] = Number(row.value);
       });
 
-      // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC: Σ(w'i × Zi)
-  //    với w'i = wi / Σ(wi) (chỉ tính các chỉ số có dữ liệu)
-  const domainScores = {};
+      // Sắp xếp validIndicatorIds để thứ tự nhất quán (theo ID tăng dần)
+      validIndicatorIds.sort((a, b) => a - b);
 
-  domains.forEach(domain => {
+      const n = validIndicatorIds.length;
 
-    // Lấy các chỉ số thuộc lĩnh vực
-    const domainAssessments = assessments.filter(
-      a => a.domain_id === domain.domain_id
-    );
+      // Xây ma trận subset n x n
+      const matrix = Array.from({ length: n }, () => Array(n).fill(1.0));
 
-    // a. Lọc chỉ số có dữ liệu hợp lệ
-    const validAssessments = domainAssessments.filter(a =>
-      a.score_awarded !== null &&
-      a.score_awarded !== undefined &&
-      a.score_awarded !== '-' &&
-      !isNaN(a.score_awarded)
-    );
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const key = `${validIndicatorIds[i]}-${validIndicatorIds[j]}`;
+          if (pairwiseMap[key] !== undefined) {
+            matrix[i][j] = pairwiseMap[key];
+          } else {
+            // Nếu thiếu ô nào (do dữ liệu chưa đầy đủ), để 1 (an toàn)
+            matrix[i][j] = 1.0;
+            if (i === j) matrix[i][j] = 1.0; // chắc chắn diagonal = 1
+          }
+        }
+      }
 
-    // b. Không có dữ liệu → điểm = 0
-    if (validAssessments.length === 0) {
-      domainScores[domain.domain_id] = 0;
-      return;
+      // Tính tổng từng cột
+      const colSums = Array(n).fill(0);
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          colSums[j] += matrix[i][j];
+        }
+      }
+
+      // Chuẩn hóa ma trận (chia từng ô cho tổng cột)
+      const normalizedMatrix = matrix.map((row, i) =>
+        row.map((val, j) => colSums[j] > 0 ? val / colSums[j] : 0)
+      );
+
+      // Tính trọng số = trung bình các hàng
+      const weights = normalizedMatrix.map(row =>
+        row.reduce((sum, val) => sum + val, 0) / n
+      );
+
+      // Map trọng số về indicator_id
+      const weightMap = {};
+      let totalWeight = 0;
+      for (let i = 0; i < n; i++) {
+        weightMap[validIndicatorIds[i]] = weights[i];
+        totalWeight += weights[i];
+      }
+
+      // Chuẩn hóa lại để tổng trọng số = 1 chính xác
+      if (totalWeight > 0) {
+        for (const id of validIndicatorIds) {
+          weightMap[id] = weightMap[id] / totalWeight;
+        }
+      }
+
+      // Tính điểm lĩnh vực
+      let domainScore = 0;
+      for (const assessment of validAssessments) {
+        const id = assessment.indicator_id;
+        const score = Number(assessment.score_awarded);
+        const weight = weightMap[id] || 0;
+        domainScore += weight * score;
+      }
+
+      domainScores[domainId] = Number(domainScore.toFixed(3));
     }
-
-    // c. Tổng trọng số của các chỉ số hợp lệ
-    const totalValidWeight = validAssessments.reduce(
-      (sum, a) => sum + (Number(a.weight_within_domain) || 0),
-      0
-    );
-
-    // d. Tránh chia cho 0
-    if (totalValidWeight === 0) {
-      domainScores[domain.domain_id] = 0;
-      return;
-    }
-
-    // e. TÍNH ĐIỂM LĨNH VỰC (AHP – chuẩn hóa lại trọng số)
-    const domainScore = validAssessments.reduce((sum, a) => {
-      const Zi = Number(a.score_awarded);
-      const wi = Number(a.weight_within_domain) || 0;
-
-      const normalizedWeight = wi / totalValidWeight; // Σ = 1
-
-      return sum + normalizedWeight * Zi;
-    }, 0);
-
-    domainScores[domain.domain_id] = Number(domainScore.toFixed(3));
-  });
 
     // 5. TÍNH ĐIỂM TỔNG HỢP
     const totalScore = Object.entries(domainScores).reduce((sum, [domainId, score]) => {
@@ -918,7 +975,7 @@ function parseRange(criteria) {
 
     const finalTotalScore = Number(totalScore.toFixed(3));
 
-    // 6. XẾP HẠNG TỔNG THỂ THEO ĐIỂM (0-100)
+    // 6. XẾP HẠNG TỔNG THỂ (giữ nguyên logic cũ)
     let overallLevel = 1;
     let overallStars = '★';
     let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
@@ -941,7 +998,7 @@ function parseRange(criteria) {
       overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
     }
 
-    // 7. LẤY GEOJSON (nếu có)
+    // 7. LẤY GEOJSON
     let geojson = null;
     try {
       const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
@@ -952,7 +1009,7 @@ function parseRange(criteria) {
       console.log('Không tải được GeoJSON:', e.message);
     }
 
-    // 8. RENDER TRANG
+    // 8. RENDER TRANG CHỦ
     res.render('index', {
       totalScore: Math.round(finalTotalScore),
       overallLevel,
@@ -1082,7 +1139,7 @@ app.post(
   }
 );
 
-// Tuyến đường GET /dashboard
+// Tuyến đường GET /dashboard – DÙNG CÁCH 2 AHP CHÍNH XÁC 100%
 app.get('/dashboard', authenticateToken, async (req, res) => {
   let client;
   try {
@@ -1099,7 +1156,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     const domains = domainsRes.rows || [];
     const indicators = indicatorsRes.rows || [];
 
-    // 2. Lấy Assessments + trọng số chỉ số (an toàn với NULL)
+    // 2. Lấy Assessments (không cần trọng số cũ nữa)
     const assessmentsRes = await client.query(`
       SELECT 
         a.assessment_id,
@@ -1110,78 +1167,134 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
         a.level,
         COALESCE(a.date::text, '') AS date,
         d.name AS domain_name,
-        i.name AS indicator_name,
-        COALESCE(iw.weight_within_domain, 0) AS weight_within_domain
+        i.name AS indicator_name
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       JOIN Indicators i ON a.indicator_id = i.indicator_id
-      LEFT JOIN indicatorweights iw ON a.indicator_id = iw.indicator_id AND a.domain_id = iw.domain_id
       WHERE a.city = $1 AND a.year = $2
       ORDER BY a.domain_id, a.indicator_id
     `, [city, year]);
 
     const assessments = assessmentsRes.rows || [];
 
-    // 3. Trọng số lĩnh vực
+    // 3. Trọng số lĩnh vực (giữ nguyên)
     const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
     const domainWeights = {};
     domainWeightsRes.rows.forEach(row => {
       domainWeights[row.domain_id] = Number(row.weight) || 0;
     });
 
-    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC: Σ(w'i × Zi)
-  //    với w'i = wi / Σ(wi) (chỉ tính các chỉ số có dữ liệu)
-  const domainScores = {};
+    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC – CÁCH 2: TÍNH LẠI AHP TỪ MA TRẬN GỐC
+    const domainScores = {};
 
-  domains.forEach(domain => {
+    for (const domain of domains) {
+      const domainId = domain.domain_id;
 
-    // Lấy các chỉ số thuộc lĩnh vực
-    const domainAssessments = assessments.filter(
-      a => a.domain_id === domain.domain_id
-    );
+      // Lấy assessments của domain này
+      const domainAssessments = assessments.filter(a => a.domain_id === domainId);
 
-    // a. Lọc chỉ số có dữ liệu hợp lệ
-    const validAssessments = domainAssessments.filter(a =>
-      a.score_awarded !== null &&
-      a.score_awarded !== undefined &&
-      a.score_awarded !== '-' &&
-      !isNaN(a.score_awarded)
-    );
+      // Lọc chỉ số có dữ liệu score_awarded hợp lệ (có điểm số)
+      const validAssessments = domainAssessments.filter(a =>
+        a.score_awarded !== null &&
+        a.score_awarded !== undefined &&
+        a.score_awarded !== '-' &&
+        !isNaN(Number(a.score_awarded))
+      );
 
-    // b. Không có dữ liệu → điểm = 0
-    if (validAssessments.length === 0) {
-      domainScores[domain.domain_id] = 0;
-      return;
+      if (validAssessments.length === 0) {
+        domainScores[domainId] = 0;
+        continue;
+      }
+
+      // Danh sách indicator_id có dữ liệu
+      const validIndicatorIds = validAssessments.map(a => a.indicator_id);
+
+      // LẤY MA TRẬN PAIRWISE GỐC TỪ BẢNG indicator_pairwise
+      const pairwiseRes = await client.query(
+        `
+        SELECT indicator_i, indicator_j, value
+        FROM indicator_pairwise
+        WHERE domain_id = $1
+          AND indicator_i = ANY($2::int[])
+          AND indicator_j = ANY($2::int[])
+        ORDER BY indicator_i, indicator_j
+        `,
+        [domainId, validIndicatorIds]
+      );
+
+      // Map nhanh giá trị (i,j)
+      const pairwiseMap = {};
+      pairwiseRes.rows.forEach(row => {
+        pairwiseMap[`${row.indicator_i}-${row.indicator_j}`] = Number(row.value);
+      });
+
+      // Sắp xếp ID để thứ tự ma trận nhất quán
+      validIndicatorIds.sort((a, b) => a - b);
+
+      const n = validIndicatorIds.length;
+
+      // Xây ma trận con n x n
+      const matrix = Array.from({ length: n }, () => Array(n).fill(1.0));
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const key = `${validIndicatorIds[i]}-${validIndicatorIds[j]}`;
+          if (pairwiseMap[key] !== undefined) {
+            matrix[i][j] = pairwiseMap[key];
+          } else {
+            // Nếu thiếu ô (do lỗi dữ liệu), để 1 (an toàn)
+            matrix[i][j] = (i === j) ? 1.0 : 1.0;
+          }
+        }
+      }
+
+      // Tính tổng từng cột
+      const colSums = Array(n).fill(0);
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          colSums[j] += matrix[i][j];
+        }
+      }
+
+      // Chuẩn hóa ma trận
+      const normalizedMatrix = matrix.map((row, i) =>
+        row.map((val, j) => (colSums[j] > 0 ? val / colSums[j] : 0))
+      );
+
+      // Tính trọng số = trung bình hàng
+      const weights = normalizedMatrix.map(row =>
+        row.reduce((sum, val) => sum + val, 0) / n
+      );
+
+      // Map trọng số về indicator_id
+      const weightMap = {};
+      let totalWeight = 0;
+      for (let i = 0; i < n; i++) {
+        weightMap[validIndicatorIds[i]] = weights[i];
+        totalWeight += weights[i];
+      }
+
+      // Chuẩn hóa lại để tổng = 1 chính xác
+      if (totalWeight > 0) {
+        for (const id of validIndicatorIds) {
+          weightMap[id] /= totalWeight;
+        }
+      }
+
+      // Tính điểm lĩnh vực
+      let domainScore = 0;
+      for (const assessment of validAssessments) {
+        const id = assessment.indicator_id;
+        const score = Number(assessment.score_awarded);
+        const weight = weightMap[id] || 0;
+        domainScore += weight * score;
+      }
+
+      domainScores[domainId] = Number(domainScore.toFixed(3));
     }
-
-    // c. Tổng trọng số của các chỉ số hợp lệ
-    const totalValidWeight = validAssessments.reduce(
-      (sum, a) => sum + (Number(a.weight_within_domain) || 0),
-      0
-    );
-
-    // d. Tránh chia cho 0
-    if (totalValidWeight === 0) {
-      domainScores[domain.domain_id] = 0;
-      return;
-    }
-
-    // e. TÍNH ĐIỂM LĨNH VỰC (AHP – chuẩn hóa lại trọng số)
-    const domainScore = validAssessments.reduce((sum, a) => {
-      const Zi = Number(a.score_awarded);
-      const wi = Number(a.weight_within_domain) || 0;
-
-      const normalizedWeight = wi / totalValidWeight; // Σ = 1
-
-      return sum + normalizedWeight * Zi;
-    }, 0);
-
-    domainScores[domain.domain_id] = Number(domainScore.toFixed(3));
-  });
 
     // 5. Tính tổng điểm
-    const totalScoreRaw = Object.values(domainScores).reduce((sum, score) => {
-      const domainId = Object.keys(domainScores).find(key => domainScores[key] === score);
+    const totalScoreRaw = Object.entries(domainScores).reduce((sum, [domainId, score]) => {
       const weight = domainWeights[domainId] || 0;
       return sum + (score * weight);
     }, 0);
@@ -1191,12 +1304,21 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     let overallLevel = 1;
     let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
 
-    if (totalScore >= 81) { overallLevel = 5; overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.'; }
-    else if (totalScore >= 61) { overallLevel = 4; overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.'; }
-    else if (totalScore >= 41) { overallLevel = 3; overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.'; }
-    else if (totalScore >= 21) { overallLevel = 2; overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.'; }
+    if (totalScore >= 81) {
+      overallLevel = 5;
+      overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+    } else if (totalScore >= 61) {
+      overallLevel = 4;
+      overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+    } else if (totalScore >= 41) {
+      overallLevel = 3;
+      overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+    } else if (totalScore >= 21) {
+      overallLevel = 2;
+      overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+    }
 
-    // 7. GeoJSON (an toàn)
+    // 7. GeoJSON
     let geojson = null;
     try {
       const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
@@ -1211,7 +1333,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     const yearsRes = await client.query('SELECT DISTINCT year FROM Assessments_Template WHERE city = $1 ORDER BY year DESC', [city]);
     const years = yearsRes.rows.map(r => r.year);
 
-    // 9. Render thành công
+    // 9. Render dashboard
     res.render('dashboard', {
       user,
       domains,
@@ -1232,20 +1354,19 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     console.error('LỖI DASHBOARD:', err.message);
     console.error(err.stack);
 
-    // Render trang với dữ liệu tối thiểu, không crash
     res.render('dashboard', {
       user: req.user || null,
       domains: [],
       indicators: [],
       assessments: [],
-      domainScores: {1:0,2:0,3:0,4:0,5:0},
+      domainScores: {},
       totalScore: 0,
       overallLevel: 1,
       overallDescription: 'Không có dữ liệu để hiển thị.',
       geojson: null,
       years: [],
       selectedYear: null,
-      error: 'Không thể tải dữ liệu. Có thể chưa có dữ liệu cho năm ' + (req.query.year || new Date().getFullYear()) + '. Vui lòng cập nhật dữ liệu trước.',
+      error: 'Không thể tải dữ liệu. Vui lòng kiểm tra lại năm hoặc dữ liệu đánh giá.',
       success: null
     });
   } finally {
