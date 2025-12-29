@@ -1295,8 +1295,9 @@ app.post(
         'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
       ];
 
+      // Trả về null nếu giá trị rỗng hoặc không hợp lệ
       const toNumber = (value) => {
-        if (value === '' || value == null || value === undefined) return null; // ← QUAN TRỌNG: trả về null thay vì 0
+        if (value === '' || value == null || value === undefined) return null;
         const cleaned = String(value).replace(/,/g, '.').trim();
         const num = parseFloat(cleaned);
         return isNaN(num) ? null : num;
@@ -1331,18 +1332,19 @@ app.post(
         const indicatorData = params[indicator_code] || {};
         const rawParams = indicatorData.params || {};
 
-        // Nếu không có params nào → bỏ qua hoàn toàn indicator này (giống như không check checkbox)
+        // Nếu không có params nào được gửi → bỏ qua (tương đương không check checkbox)
         if (Object.keys(rawParams).length === 0) continue;
 
-        // Chuyển params sang số, nếu tất cả đều null → bỏ qua indicator
+        // Chuyển params sang số (null nếu trống)
         const paramsNum = Object.fromEntries(
           Object.entries(rawParams).map(([k, v]) => [k, toNumber(v)])
         );
 
-        const allNull = Object.values(paramsNum).every(v => v === null);
-        if (allNull) continue; // ← Không lưu gì cả nếu toàn bộ input trống
+        // Kiểm tra có ít nhất một giá trị hợp lệ không → nếu không thì bỏ qua
+        const hasValidData = Object.values(paramsNum).some(v => v !== null);
+        if (!hasValidData) continue;
 
-        // === LẤY FILE THEO FIELDNAME DẠNG [reference][param][] ===
+        // === LẤY FILE ===
         const files = req.files?.filter(f => 
           f.fieldname.startsWith(`${indicator_code}[reference]`) && 
           f.fieldname.endsWith('[]')
@@ -1356,12 +1358,12 @@ app.post(
 
         const { indicator_id, domain_id, unit_code } = indicatorRes.rows[0];
 
-        // Tính giá trị chỉ khi có dữ liệu hợp lệ
+        // === TÍNH GIÁ TRỊ ===
         let value = null;
         if (formulas[indicator_code]) {
           try {
-            value = formulas[indicator_code](paramsNum);
-            if (!isFinite(value)) value = null;
+            const calculated = formulas[indicator_code](paramsNum);
+            value = isNaN(calculated) || !isFinite(calculated) ? null : calculated;
           } catch (err) {
             console.error(`Lỗi công thức ${indicator_code}:`, err.message);
             value = null;
@@ -1374,15 +1376,16 @@ app.post(
           finalValue = Math.max(0, Math.min(100, finalValue));
         }
 
-        // Xác định level & score (nếu value null → level N/A, score 0)
+        // === XÁC ĐỊNH LEVEL & SCORE ===
         const levelsRes = await client.query(
           `SELECT level, score_value, description, min_value, max_value 
            FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level ASC`,
           [indicator_id]
         );
 
-        let selectedLevel = { level: 'N/A', score_value: 0, description: '' };
+        let selectedLevel = { level: 'N/A', score_value: 0, description: 'Chưa đủ dữ liệu để đánh giá' };
         if (finalValue !== null) {
+          let matched = false;
           for (const row of levelsRes.rows) {
             const min = row.min_value;
             const max = row.max_value;
@@ -1392,11 +1395,16 @@ app.post(
                 score_value: row.score_value || 0,
                 description: row.description || ''
               };
+              matched = true;
               break;
             }
           }
+          if (!matched) {
+            selectedLevel.description = 'Giá trị ngoài thang đánh giá';
+          }
         }
 
+        // === LẤY GIÁ TRỊ CŨ ĐỂ GHI LỊCH SỬ ===
         const oldRes = await client.query(
           'SELECT value, score_awarded, level, description, params FROM Assessments_Template WHERE city = $1 AND year = $2 AND indicator_code = $3',
           [city, year, indicator_code]
@@ -1405,6 +1413,7 @@ app.post(
 
         const valueStr = finalValue !== null ? finalValue.toFixed(6) : null;
 
+        // === UPSERT VÀO DB ===
         const upsertRes = await client.query(
           `INSERT INTO Assessments_Template 
            (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
@@ -1423,7 +1432,7 @@ app.post(
 
         const assessmentId = upsertRes.rows[0].assessment_id;
 
-        // === XỬ LÝ FILE CHO INDICATOR NÀY (giữ nguyên hoàn toàn) ===
+        // === XỬ LÝ FILE (GIỮ NGUYÊN HOÀN TOÀN) ===
         for (const file of files) {
           const match = file.fieldname.match(/\[reference\]\[(.+?)\]\[\]$/);
           if (!match) continue;
@@ -1470,9 +1479,10 @@ app.post(
           }
         }
 
+        // Xóa cột cũ nếu tồn tại
         await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
 
-        // Ghi lịch sử (giữ nguyên)
+        // === GHI LỊCH SỬ ===
         await client.query(
           `INSERT INTO edit_history 
            (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
