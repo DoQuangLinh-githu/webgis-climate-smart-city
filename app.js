@@ -234,16 +234,19 @@ const formulas = {
     const result = parseFloat(p.CleanAirPlan) || 0;
     return isNaN(result) || !isFinite(result) ? 0 : Math.min(5, Math.max(1, result));
   },
-  'AQI_TDE': (p) => {
-    const exceedDays = p.AQI_exceed_days || [];
-    const totalDays = parseFloat(p.total_days) || 1;
-    if (!Array.isArray(exceedDays) || exceedDays.length === 0 || totalDays <= 0) {
-      return 0;
-    }
-    const totalDaysAboveThreshold = exceedDays.reduce((sum, days) => sum + (parseFloat(days) || 0), 0);
-    const result = totalDaysAboveThreshold / totalDays;  // Đã bỏ * 100
-    return isNaN(result) || !isFinite(result) ? 0 : Math.min(1, Math.max(0, result));  // Giới hạn từ 0 đến 1
-  },
+  "AQI_TDE": (p) => {
+  const station1 = parseFloat(p.AQI_LyChinhThang) || 0;
+  const station2 = parseFloat(p.AQI_DongNamBo) || 0;
+  const totalDays = parseFloat(p.total_days) || 0;
+
+  if (totalDays <= 0) return 0;
+
+  const result = (station1 + station2) / totalDays;
+
+  return isNaN(result) || !isFinite(result)
+    ? 0
+    : Math.min(1, Math.max(0, result));
+},
   'WImanage': (p) => {
     const result = parseFloat(p.WImanage) || 0;
     return Math.max(1, Math.min(5, isNaN(result) || !isFinite(result) ? 0 : result));
@@ -1379,15 +1382,22 @@ app.post(
   [
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
     body('*.params.*')
-      .optional()
-      .trim()
-      .customSanitizer(value => String(value).replace(/,/g, '.').replace(/[^\d.-]/g, ''))
-      .custom(value => {
-        if (value === '' || value == null) return true;
-        const num = parseFloat(value);
-        return !isNaN(num) && isFinite(num);
-      })
-      .withMessage('Tham số phải là số hợp lệ (có thể âm, dương, hoặc thập phân)')
+  .optional()
+  .trim()
+  .customSanitizer(value => {
+    if (value === '' || value == null) return value;
+
+    return String(value)
+      .replace(/\./g, '')   // bỏ dấu phân nghìn
+      .replace(/,/g, '.')   // đổi thập phân về chuẩn JS
+      .replace(/[^\d.-]/g, '');
+  })
+  .custom(value => {
+    if (value === '' || value == null) return true;
+    const num = parseFloat(value);
+    return !isNaN(num) && isFinite(num);
+  })
+  .withMessage('Tham số phải là số hợp lệ (có thể âm, dương, hoặc thập phân)')
   ],
   async (req, res) => {
     const errors = validationResult(req);
