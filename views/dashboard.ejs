@@ -356,7 +356,7 @@
             </div>
         </div>
 
-        <!-- Bảng dữ liệu chỉ số (giữ nguyên hoàn toàn) -->
+       <!-- Bảng dữ liệu chỉ số (ĐÃ SỬA ĐỂ HIỂN THỊ ĐÚNG KHI VALUE/SCORE/LEVEL = NULL) -->
         <div class="field-card">
             <div class="field-header">
                 <h5>Dữ Liệu Chỉ Số TP. Hồ Chí Minh</h5>
@@ -382,16 +382,40 @@
                         <tbody>
                             <% assessments.forEach(ass => { %>
                                 <tr>
-                                    <td><%= domains.find(d => d.domain_id === ass.domain_id).name %></td>
-                                    <td><%= indicators.find(i => i.indicator_id === ass.indicator_id).name %></td>
-                                    <td><%= ass.value %></td>
-                                    <td><%= ass.score_awarded %></td>
-                                    <td><span class="badge bg-<%= ['secondary','danger','warning','info','success'][ass.level || 1] %>">Level <%= ass.level || 1 %></span></td>
-                                    <td><%= new Date(ass.date).toLocaleDateString('vi-VN') %></td>
+                                    <td><%= domains.find(d => d.domain_id === ass.domain_id)?.name || '—' %></td>
+                                    <td><%= indicators.find(i => i.indicator_id === ass.indicator_id)?.name || '—' %></td>
+                                    
+                                    <!-- Giá trị: hiển thị số hoặc "—" nếu NULL -->
+                                    <td><%= ass.value !== null ? ass.value : '—' %></td>
+                                    
+                                    <!-- Điểm: hiển thị số hoặc "—" nếu NULL -->
+                                    <td><%= ass.score_awarded !== null ? ass.score_awarded : '—' %></td>
+                                    
+                                    <!-- Cấp độ: chỉ hiển thị badge nếu level không NULL -->
+                                    <td>
+                                        <% if (ass.level !== null) { %>
+                                            <span class="badge bg-<%= ['secondary','danger','warning','info','success'][ass.level] || 'secondary' %>">
+                                                Level <%= ass.level %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">N/A</span>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <td><%= ass.date ? new Date(ass.date).toLocaleDateString('vi-VN') : '—' %></td>
+                                    
                                     <td>
                                         <a href="/edit_cndl/<%= ass.assessment_id %>" class="btn btn-sm btn-primary">Sửa</a>
                                         <% if (user && user.role === 'admin') { %>
-                                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#detailModal" onclick="showDetail('<%= ass.assessment_id %>', '<%= domains.find(d => d.domain_id === ass.domain_id).name %>', '<%= indicators.find(i => i.indicator_id === ass.indicator_id).name %>', '<%= ass.value %>', '<%= ass.score_awarded %>', '<%= ass.level || 1 %>')">Chi tiết</button>
+                                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#detailModal" 
+                                                    onclick="showDetail('<%= ass.assessment_id %>', 
+                                                                       '<%= domains.find(d => d.domain_id === ass.domain_id)?.name || '' %>', 
+                                                                       '<%= indicators.find(i => i.indicator_id === ass.indicator_id)?.name || '' %>', 
+                                                                       '<%= ass.value !== null ? ass.value : '' %>', 
+                                                                       '<%= ass.score_awarded !== null ? ass.score_awarded : '' %>', 
+                                                                       '<%= ass.level !== null ? ass.level : '' %>')">
+                                                Chi tiết
+                                            </button>
                                         <% } %>
                                     </td>
                                 </tr>
@@ -408,7 +432,7 @@
             </div>
         </div>
 
-        <!-- Modal Chi Tiết (giữ nguyên) -->
+        <!-- Modal Chi Tiết (ĐÃ SỬA ĐỂ HIỂN THỊ ĐÚNG KHI CÁC TRƯỜNG LÀ NULL) -->
         <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -425,7 +449,7 @@
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Điểm:</strong> <span id="modal-score"></span></p>
-                                <p><strong>Cấp độ:</strong> <span id="modal-level" class="badge"></span></p>
+                                <p><strong>Cấp độ:</strong> <span id="modal-level" class="badge bg-secondary"></span></p>
                             </div>
                         </div>
                     </div>
@@ -445,12 +469,25 @@
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
     <script>
         function showDetail(id, domain, indicator, value, score, level) {
-            document.getElementById('modal-domain').textContent = domain;
-            document.getElementById('modal-indicator').textContent = indicator;
-            document.getElementById('modal-value').textContent = value;
-            document.getElementById('modal-score').textContent = score;
-            document.getElementById('modal-level').textContent = `Level ${level}`;
-            document.getElementById('modal-level').className = `badge bg-${['secondary','danger','warning','info','success'][level]}`;
+            document.getElementById('modal-domain').textContent = domain || '—';
+            document.getElementById('modal-indicator').textContent = indicator || '—';
+            
+            // Giá trị
+            document.getElementById('modal-value').textContent = value !== '' ? value : '—';
+            
+            // Điểm
+            document.getElementById('modal-score').textContent = score !== '' ? score : '—';
+            
+            // Cấp độ
+            const levelEl = document.getElementById('modal-level');
+            if (level !== '' && level !== null) {
+                levelEl.textContent = `Level ${level}`;
+                const colors = ['secondary', 'danger', 'warning', 'info', 'success'];
+                levelEl.className = `badge bg-${colors[level] || 'secondary'}`;
+            } else {
+                levelEl.textContent = 'N/A';
+                levelEl.className = 'badge bg-secondary';
+            }
         }
 
         function deleteIndicator() {

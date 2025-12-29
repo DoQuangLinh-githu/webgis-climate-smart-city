@@ -1321,9 +1321,11 @@ app.post(
         }
       }
 
-      // === XỬ LÝ TỪNG INDICATOR ===
-      for (const indicator_code of indicatorCodes) {
-        const indicatorData = params[indicator_code] || {};
+      // === CHỈ XỬ LÝ NHỮNG INDICATOR ĐƯỢC GỬI TỪ FORM ===
+      for (const indicator_code of Object.keys(params)) {
+        if (!indicatorCodes.includes(indicator_code)) continue;
+
+        const indicatorData = params[indicator_code];
         const rawParams = indicatorData.params || {};
 
         // Chuyển params sang số
@@ -1342,7 +1344,6 @@ app.post(
 
         const { indicator_id, domain_id, unit_code } = indicatorRes.rows[0];
 
-        // Khởi tạo giá trị mặc định khi KHÔNG có dữ liệu
         let finalValue = null;
         let levelToSave = null;
         let scoreToSave = null;
@@ -1366,7 +1367,6 @@ app.post(
             finalValue = Math.max(0, Math.min(100, finalValue));
           }
 
-          // Chỉ tính level & score nếu có finalValue hợp lệ
           if (finalValue !== null) {
             const levelsRes = await client.query(
               `SELECT level, score_value, description, min_value, max_value 
@@ -1379,7 +1379,7 @@ app.post(
               const min = row.min_value;
               const max = row.max_value;
               if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
-                levelToSave = row.level;                    // số nguyên (1-5)
+                levelToSave = row.level;
                 scoreToSave = row.score_value ?? null;
                 descriptionToSave = row.description || '';
                 matched = true;
@@ -1391,7 +1391,6 @@ app.post(
             }
           }
         }
-        // Nếu không có dữ liệu → giữ NULL cho value, score, level
 
         const valueStr = finalValue !== null ? finalValue.toFixed(6) : null;
         const paramsJson = hasValidData ? JSON.stringify(paramsNum) : null;
@@ -1403,7 +1402,7 @@ app.post(
         );
         const oldValues = oldRes.rows[0] || null;
 
-        // === LUÔN UPSERT ĐỂ GHI ĐÈ TRẠNG THÁI ===
+        // === UPSERT ===
         const upsertRes = await client.query(
           `INSERT INTO Assessments_Template 
            (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
