@@ -3304,7 +3304,6 @@
         border: 1px solid #dee2e6;
     }
 </style>
-
 <!-- JavaScript for validation, preview -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -3349,8 +3348,6 @@
         }
         updateClock();
         setInterval(updateClock, 1000);
-
-        // === ĐÃ XÓA: Toggle required khi mở accordion (vì không còn trường required nào) ===
 
         // === HÀM CHUẨN HÓA SỐ (giữ nguyên) ===
         function normalizeNumberInput(input) {
@@ -3403,7 +3400,7 @@
             return !isNaN(parseFloat(normalized)) && isFinite(normalized);
         }
 
-        // === PREVIEW: Cho phép trống → null (giữ nguyên, đã tốt) ===
+        // === PREVIEW: Giữ nguyên, cho phép trống → null ===
         async function calculatePreview(indicatorCode) {
             const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
             const fieldCard = button.closest('.field-card');
@@ -3509,27 +3506,47 @@
             }
         }
 
-        // Attach preview button events (giữ nguyên)
+        // Attach preview button events
         document.querySelectorAll('.preview-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const indicatorCode = btn.dataset.indicator;
-                if (!indicatorCode) {
-                    alert('Không tìm thấy mã chỉ số.');
-                    return;
-                }
-                calculatePreview(indicatorCode);
+                if (indicatorCode) calculatePreview(indicatorCode);
             });
         });
 
-        // === SUBMIT FORM: ĐÃ SỬA - KHÔNG BẮT BUỘC NỮA, CHO PHÉP ĐỂ TRỐNG ===
+        // === SUBMIT FORM: CHỈ GỬI CHỈ SỐ NÀO CÓ ÍT NHẤT 1 GIÁ TRỊ ĐƯỢC ĐIỀN ===
         document.querySelectorAll('form').forEach(form => {
             form.addEventListener('submit', function(e) {
-                // Không validate required nữa
-                // Không preventDefault → luôn cho submit
-                // Các trường trống sẽ được backend xử lý thành null (do preview đã gửi null, và form bình thường nếu thiếu field thì null)
-                
-                // Optional: Có thể thêm thông báo nhẹ nếu muốn
-                // console.log('Đang lưu dữ liệu... Các trường trống sẽ được lưu là null.');
+                // Duyệt qua tất cả các section đang hiển thị (các chỉ số được check)
+                const visibleSections = form.querySelectorAll('.indicator-section[style*="block"]');
+
+                visibleSections.forEach(section => {
+                    const indicatorCode = section.id.replace('section_', '');
+                    const inputs = section.querySelectorAll(`input[name^="${indicatorCode}"], select[name^="${indicatorCode}"]`);
+                    
+                    let hasFilledValue = false;
+
+                    inputs.forEach(input => {
+                        if (input.value.trim() !== '') {
+                            hasFilledValue = true;
+                        }
+                    });
+
+                    // Nếu tất cả ô đều trống → disable tất cả input của chỉ số này → không gửi gì cả
+                    if (!hasFilledValue) {
+                        inputs.forEach(input => {
+                            input.disabled = true;  // Không gửi field nào
+                        });
+                    } else {
+                        // Có ít nhất 1 ô điền → enable lại (phòng trường hợp trước đó bị disable)
+                        inputs.forEach(input => {
+                            input.disabled = false;
+                        });
+                    }
+                });
+
+                // Luôn cho submit (không preventDefault)
+                // Backend sẽ nhận: nếu không có field nào của chỉ số → lưu NULL cho chỉ số đó
             });
         });
     });
