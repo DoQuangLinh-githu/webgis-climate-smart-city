@@ -101,12 +101,12 @@ const formulas = {
     const result = (0.2 * (B_P / B_AC) + 0.8 * (S_GB / S_BC)) * 100;
     return Math.max(0, Math.min(100, isNaN(result) || !isFinite(result) ? 0 : result));
   },
-  "R_CO2e": (p) => {
+  'R_CO2e': (p) => {
   // ===== 1. DỮ LIỆU ĐẦU VÀO =====
   const {
-    co2eb_nam_DUL,
-    co2eb_nam_LPG,
-    nam_BAU   // <-- NĂM nhập vào (ví dụ: 2030)
+    co2eb_nam_DUL,   // tiêu thụ dầu (kg hoặc tấn theo thiết kế hệ thống)
+    co2eb_nam_LPG,   // tiêu thụ LPG
+    nam_BAU          // năm cần tính BAU (ví dụ: 2030)
   } = p;
 
   // ===== 2. HỆ SỐ CỐ ĐỊNH =====
@@ -118,12 +118,13 @@ const formulas = {
 
   const GWP = { CO2: 1, CH4: 28, N2O: 265 };
 
-  // ===== 3. HÀM TÍNH CO2e =====
+  // ===== 3. HÀM TÍNH PHÁT THẢI CO2e =====
   const calcCO2e = (fuel, TJ, EF) => {
     const energyTJ = (fuel * TJ) / 1_000_000;
     const co2 = (energyTJ * EF.CO2) / 1000;
     const ch4 = (energyTJ * EF.CH4) / 1000;
     const n2o = (energyTJ * EF.N2O) / 1000;
+
     return (
       co2 * GWP.CO2 +
       ch4 * GWP.CH4 +
@@ -136,11 +137,15 @@ const formulas = {
     calcCO2e(co2eb_nam_DUL, TJ_DUL, EF_DUL) +
     calcCO2e(co2eb_nam_LPG, TJ_LPG, EF_LPG);
 
-  // ===== 5. BAU THEO CÔNG THỨC y = ax + b =====
-  const a = 1200;   // ← hệ số tăng phát thải mỗi năm (tấn CO2e/năm)
-  const b = 35000;  // ← phát thải gốc tại năm 0 (tấn CO2e)
+  // ===== 5. BAU TUYẾN TÍNH (y = ax + b) =====
+  // Năm gốc BAU (năm đầu chuỗi số liệu)
+  const NAM_GOC = 2013;
 
-  const total_BAU = a * nam_BAU + b;
+  // Hệ số BAU (suy ra từ đồ thị)
+  const a = 1.18 * 1_000_000; // tấn CO2e / năm
+  const b = 9.5 * 1_000_000;  // phát thải tại năm 2013 (tấn CO2e)
+
+  const total_BAU = a * (nam_BAU - NAM_GOC) + b;
 
   // ===== 6. TÍNH R_CO2e (%) =====
   if (total_BAU <= 0) return 0;
@@ -978,24 +983,24 @@ app.get('/', async (req, res) => {
     // 6. XẾP HẠNG TỔNG THỂ (giữ nguyên logic cũ)
     let overallLevel = 1;
     let overallStars = '★';
-    let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
+    let overallDescription = 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.';
 
     if (finalTotalScore >= 81) {
       overallLevel = 5;
       overallStars = '★★★★★';
-      overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+      overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.';
     } else if (finalTotalScore >= 61) {
       overallLevel = 4;
       overallStars = '★★★★';
-      overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+      overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.';
     } else if (finalTotalScore >= 41) {
       overallLevel = 3;
       overallStars = '★★★';
-      overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+      overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.';
     } else if (finalTotalScore >= 21) {
       overallLevel = 2;
       overallStars = '★★';
-      overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+      overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.';
     }
 
     // 7. LẤY GEOJSON
@@ -1302,20 +1307,20 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
 
     // 6. Xếp hạng tổng thể
     let overallLevel = 1;
-    let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
+    let overallDescription = 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.';
 
     if (totalScore >= 81) {
       overallLevel = 5;
-      overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+      overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.';
     } else if (totalScore >= 61) {
       overallLevel = 4;
-      overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+      overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.';
     } else if (totalScore >= 41) {
       overallLevel = 3;
-      overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+      overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.';
     } else if (totalScore >= 21) {
       overallLevel = 2;
-      overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+      overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.';
     }
 
     // 7. GeoJSON
