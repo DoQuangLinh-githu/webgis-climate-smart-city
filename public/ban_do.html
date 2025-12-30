@@ -3,473 +3,405 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bản đồ TP.HCM - Nhúng Dashboard</title>
-    
+    <title>Dashboard Thích nghi Biến đổi Khí hậu - TP.HCM</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
     <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
-    <style type="text/css">@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/latin-ext/wght/normal.woff2);unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:400;src:url(/cf-fonts/v/inter/5.0.16/greek/wght/normal.woff2);unicode-range:U+0370-03FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/greek/wght/normal.woff2);unicode-range:U+0370-03FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:500;src:url(/cf-fonts/v/inter/5.0.16/latin-ext/wght/normal.woff2);unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/latin-ext/wght/normal.woff2);unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/greek/wght/normal.woff2);unicode-range:U+0370-03FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:600;src:url(/cf-fonts/v/inter/5.0.16/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/greek/wght/normal.woff2);unicode-range:U+0370-03FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/latin-ext/wght/normal.woff2);unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/greek-ext/wght/normal.woff2);unicode-range:U+1F00-1FFF;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/cyrillic/wght/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/vietnamese/wght/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/cyrillic-ext/wght/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C88,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:Inter;font-style:normal;font-weight:700;src:url(/cf-fonts/v/inter/5.0.16/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}</style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
     <style>
-        html, body {
+        * {
             margin: 0;
             padding: 0;
-            height: 100%;
-            overflow: hidden;
-            background: #0f172a;
-            font-family: 'Inter', sans-serif;
-            color: white;
+            box-sizing: border-box;
         }
-        #map {
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 24px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .header p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 2000px;
+            margin: 0 auto;
+        }
+
+        /* Map Card */
+        .map-card {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+        }
+        .map-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0,0,0,0.6);
+            border-color: rgba(96,165,250,0.3);
+        }
+
+        /* Card Header */
+        .card-header {
+            padding: 18px 20px;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #60a5fa;
+            margin-bottom: 4px;
+        }
+        .card-header .subtitle {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Map Container */
+        .map-container {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+        }
+        .map-view {
             width: 100%;
             height: 100%;
         }
 
-        /* Panel chính - tối ưu vị trí, kích thước */
-        #controls {
+        /* Legend Overlay */
+        .legend-overlay {
             position: absolute;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1000;
+            bottom: 12px;
+            right: 12px;
             background: rgba(15, 23, 42, 0.95);
             backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 20px;
-            width: 360px;
-            max-height: 82vh;
-            overflow-y: auto;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.65);
-            border: 1px solid rgba(255,255,255,0.1);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        #controls.legend-only #layer-list {
-            display: none;
-        }
-
-        /* Nút toggle layer */
-        #layer-toggle {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1001;
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(12px);
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
-            font-size: 22px;
-            transition: all 0.3s ease;
-        }
-        #layer-toggle:hover {
-            background: rgba(255,255,255,0.18);
-            transform: scale(1.12);
-        }
-
-        /* Bảng chú thích bằng sao - thiết kế đẹp, hiện đại */
-        #level-legend {
-            background: rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 20px;
-            font-size: 15px;
+            border-radius: 12px;
+            padding: 14px 16px;
             border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            z-index: 100;
+            max-width: 200px;
         }
-        #level-legend h5 {
-            margin: 0 0 20px 0;
+        .legend-title {
+            font-size: 11px;
+            font-weight: 600;
             color: #60a5fa;
-            font-weight: 700;
-            font-size: 17px;
-            text-align: center;
+            margin-bottom: 10px;
+            text-transform: uppercase;
             letter-spacing: 0.5px;
         }
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 16px;
-            margin: 14px 0;
-            font-weight: 500;
+            gap: 8px;
+            margin: 6px 0;
+            font-size: 11px;
         }
         .legend-stars {
-            font-size: 32px;
-            letter-spacing: 5px;
+            font-size: 16px;
+            letter-spacing: 1px;
             flex-shrink: 0;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.7);
         }
 
-        /* Danh sách layer */
-        .layer-item {
+        /* Controls */
+        .map-controls {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 100;
+            display: flex;
+            gap: 8px;
+        }
+        .control-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 12px 0;
-            font-size: 14px;
-            border-top: 1px solid rgba(255,255,255,0.08);
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
         }
-        .layer-item:first-child { border-top: none; }
-        .layer-color {
-            width: 20px;
-            height: 20px;
-            border-radius: 6px;
-            flex-shrink: 0;
-        }
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 26px;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background: #475569;
-            transition: .3s;
-            border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 2px;
-            bottom: 2px;
-            background: white;
-            transition: .3s;
-            border-radius: 50%;
-        }
-        input:checked + .slider { background: #3b82f6; }
-        input:checked + .slider:before { transform: translateX(24px); }
-
-        /* Nút trên cùng */
-        #top-right {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            display: flex;
-            gap: 12px;
-        }
-        .btn-control {
+        .control-btn:hover {
             background: rgba(255,255,255,0.15);
-            color: white;
-            border: none;
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            cursor: pointer;
-            font-size: 20px;
-            transition: all .25s;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .btn-control:hover {
-            background: rgba(255,255,255,0.28);
             transform: scale(1.08);
         }
 
-        /* Popup - tối ưu đẹp hơn */
-        .ol-popup {
-            position: absolute;
-            background: rgba(15,23,42,0.98);
-            color: white;
-            padding: 18px;
-            border-radius: 16px;
-            min-width: 320px;
-            bottom: 50px;
-            left: -160px;
-            box-shadow: 0 14px 48px rgba(0,0,0,0.65);
-            border: 1px solid rgba(255,255,255,0.12);
-            pointer-events: none;
-            z-index: 1000;
+        /* Responsive */
+        @media (max-width: 1600px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
-        .ol-popup:after {
-            content: '';
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .map-card {
+                height: 420px;
+            }
+        }
+
+        /* Loading */
+        .loading {
             position: absolute;
-            bottom: -10px;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
-            border: 10px solid transparent;
-            border-top-color: rgba(15,23,42,0.98);
-        }
-        .ol-popup .close {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            color: #94a3b8;
-            font-size: 1.6rem;
-            cursor: pointer;
-        }
-        .ol-popup h4 {
-            margin: 0 0 14px;
+            transform: translate(-50%, -50%);
             color: #60a5fa;
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-        .ol-popup table {
-            font-size: 0.94rem;
-            width: 100%;
-        }
-        .ol-popup td {
-            padding: 5px 0;
-            color: #e2e8f0;
-        }
-        .ol-popup td:first-child {
-            color: #94a3b8;
-            font-weight: 600;
-            width: 120px;
+            font-size: 14px;
         }
     </style>
 </head>
 <body>
-    <div id="map"></div>
-
-    <!-- Nút toggle layer -->
-    <div id="layer-toggle" title="Mở/Đóng danh sách lớp bản đồ">
-        <i class="fas fa-layer-group"></i>
+    <!-- Header -->
+    <div class="header">
+        <h1>Dashboard Thích nghi Biến đổi Khí hậu</h1>
+        <p>Thành phố Hồ Chí Minh - Phân tích đa lĩnh vực</p>
     </div>
 
-    <!-- Controls panel -->
-    <div id="controls" class="legend-only">
-        <!-- Bảng chú thích bằng sao -->
-        <div id="level-legend">
-            <h5>Mức độ thích nghi với BĐKH</h5>
-            <div class="legend-item">
-                <div class="legend-stars" style="color:#f65e5e;">★</div>
-                <span>Rất thấp</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-stars" style="color:#FB8C00;">★★</div>
-                <span>Thấp</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-stars" style="color:#FDD835;">★★★</div>
-                <span>Trung bình</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-stars" style="color:#4cf073;">★★★★</div>
-                <span>Cao</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-stars" style="color:#4594e9;">★★★★★</div>
-                <span>Rất cao</span>
-            </div>
-        </div>
-
-        <div id="layer-list"></div>
-    </div>
-
-    <!-- Nút trên cùng -->
-    <div id="top-right">
-        <button class="btn-control" id="satellite-btn" title="Chuyển nền vệ tinh">
-            <i class="fas fa-satellite"></i>
-        </button>
-        <button class="btn-control" id="fullscreen-btn" title="Toàn màn hình">
-            <i class="fas fa-expand"></i>
-        </button>
-    </div>
-
-    <!-- Popup -->
-    <div id="popup" class="ol-popup" style="display:none;">
-        <a href="#" id="popup-closer" class="close">×</a>
-        <h4 id="popup-title">Thông tin đối tượng</h4>
-        <div id="popup-content"></div>
-    </div>
+    <!-- Dashboard Grid -->
+    <div class="dashboard" id="dashboard"></div>
 
     <script>
-        // Base layers
-        const osm = new ol.layer.Tile({
-            source: new ol.source.OSM(),
-            visible: true
-        });
-
-        const satellite = new ol.layer.Tile({
-            source: new ol.source.XYZ({
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                attributions: 'Esri, Maxar, Earthstar Geographics'
-            }),
-            visible: false
-        });
-
-        // Khởi tạo map
-        const map = new ol.Map({
-            target: 'map',
-            layers: [osm, satellite],
-            view: new ol.View({
-                center: ol.proj.fromLonLat([106.700, 10.775]),
-                zoom: 11.5
-            })
-        });
-
-        // Popup
-        const popup = document.getElementById('popup');
-        const overlay = new ol.Overlay({
-            element: popup,
-            autoPan: { animation: { duration: 250 } }
-        });
-        map.addOverlay(overlay);
-
-        document.getElementById('popup-closer').onclick = () => {
-            overlay.setPosition(undefined);
-            return false;
-        };
-
-        // Toggle controls
-        const controls = document.getElementById('controls');
-        const toggleBtn = document.getElementById('layer-toggle');
-        toggleBtn.addEventListener('click', () => {
-            controls.classList.toggle('legend-only');
-        });
-
-        // Danh sách layer
-        const layersConfig = [
-            {id:'rail', name:'Tuyến đường sắt', file:'hien_trang_tuyen_duong_sat_WGS84.geojson', color:'#7F7F7F', visible:false},
-            {id:'road', name:'Mạng lưới đường bộ', file:'hien_trang_mang_luoi_duong_bo_WGS84.geojson', color:'#dc2626', visible:false},
-            {id:'waterway', name:'Đường thủy nội địa', file:'hien_trang_tuyen_duong_thuy_noi_dia_WGS84.geojson', color:'#0891b2', visible:false},
-            {id:'river', name:'Sông & kênh rạch', file:'hien_trang_song_noi_tinh_WGS84.geojson', color:'#0369a1', visible:false},
-            {id:'dike', name:'Hệ thống đê điều', file:'hien_trang_he_thong_de_dieu_WGS84.geojson', color:'#1e40af', visible:false},
-            {id:'landuse', name:'Sử dụng đất 2020', file:'hien_trang_su_dung_dat_cap_tinh_WGS84.geojson', color:'#7c2d12', visible:false},
-            {id:'city', name:'Mức độ thích nghi với BĐKH', file:'tp_hcm_WGS84.geojson', visible:true, width:4},
-            {id:'ward', name:'Phường/Xã/Thị trấn', file:'phuong_xa_WGS84.geojson', color:'#f59e0b', visible:false, opacity:0.15}
+        // Cấu hình 6 bản đồ
+        const mapsConfig = [
+            {
+                id: 'overview',
+                title: 'Tổng quan',
+                subtitle: 'Mức độ thích nghi chung',
+                level: 3,
+                description: 'Đánh giá tổng hợp'
+            },
+            {
+                id: 'energy',
+                title: 'Năng lượng',
+                subtitle: 'Hệ thống điện & năng lượng',
+                level: 4,
+                description: 'Khả năng cung cấp năng lượng'
+            },
+            {
+                id: 'planning',
+                title: 'Quy hoạch',
+                subtitle: 'Quy hoạch đô thị & phát triển',
+                level: 3,
+                description: 'Tính bền vững quy hoạch'
+            },
+            {
+                id: 'transport',
+                title: 'Giao thông',
+                subtitle: 'Hạ tầng & vận tải',
+                level: 2,
+                description: 'Khả năng chịu tải giao thông'
+            },
+            {
+                id: 'water',
+                title: 'Quản lý nước',
+                subtitle: 'Cấp nước & thoát nước',
+                level: 3,
+                description: 'Hệ thống cấp thoát nước'
+            },
+            {
+                id: 'wastewater',
+                title: 'Quản lý nước thải',
+                subtitle: 'Xử lý & môi trường',
+                level: 4,
+                description: 'Năng lực xử lý nước thải'
+            }
         ];
 
-        layersConfig.forEach(cfg => {
-            if (cfg.id !== 'city') {
-                const div = document.createElement('div');
-                div.className = 'layer-item';
-                div.innerHTML = `
-                    <div class="layer-color" style="background:${cfg.color}"></div>
-                    <span style="flex:1">${cfg.name}</span>
-                    <label class="switch">
-                        <input type="checkbox" ${cfg.visible ? 'checked' : ''}>
-                        <span class="slider"></span>
-                    </label>`;
-                document.getElementById('layer-list').appendChild(div);
+        // Style theo level
+        const levelStyles = {
+            1: { fill: '#f65e5e', stroke: '#E53935', name: 'Rất thấp' },
+            2: { fill: '#FB8C00', stroke: '#f77e1a', name: 'Thấp' },
+            3: { fill: '#FDD835', stroke: '#FDD835', name: 'Trung bình' },
+            4: { fill: '#4cf073', stroke: '#43A047', name: 'Cao' },
+            5: { fill: '#4594e9', stroke: '#1E88E5', name: 'Rất cao' }
+        };
 
-                const cb = div.querySelector('input');
+        // Tạo HTML cho mỗi map card
+        function createMapCard(config) {
+            const card = document.createElement('div');
+            card.className = 'map-card';
+            card.innerHTML = `
+                <div class="card-header">
+                    <h3>${config.title}</h3>
+                    <div class="subtitle">${config.subtitle}</div>
+                </div>
+                <div class="map-container">
+                    <div id="map-${config.id}" class="map-view"></div>
+                    <div class="loading">Đang tải bản đồ...</div>
+                    
+                    <!-- Map Controls -->
+                    <div class="map-controls">
+                        <button class="control-btn satellite-btn" title="Chuyển nền vệ tinh">
+                            <i class="fas fa-satellite"></i>
+                        </button>
+                        <button class="control-btn zoom-in" title="Phóng to">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="control-btn zoom-out" title="Thu nhỏ">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
 
-                fetch(`data/${cfg.file}`)
-                    .then(r => r.ok ? r.json() : Promise.reject())
-                    .then(geojson => {
-                        const styleConfig = new ol.style.Style({
-                            stroke: new ol.style.Stroke({ color: cfg.color || '#888', width: cfg.width || 2.5 }),
-                            fill: new ol.style.Fill({ color: (cfg.color || '#888') + (cfg.opacity ? Math.round(cfg.opacity*255).toString(16).padStart(2,'0') : '33') })
-                        });
+                    <!-- Legend -->
+                    <div class="legend-overlay">
+                        <div class="legend-title">Mức độ thích nghi</div>
+                        <div class="legend-item">
+                            <div class="legend-stars" style="color:#f65e5e;">★</div>
+                            <span>Rất thấp</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-stars" style="color:#FB8C00;">★★</div>
+                            <span>Thấp</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-stars" style="color:#FDD835;">★★★</div>
+                            <span>Trung bình</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-stars" style="color:#4cf073;">★★★★</div>
+                            <span>Cao</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-stars" style="color:#4594e9;">★★★★★</div>
+                            <span>Rất cao</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
 
-                        const layer = new ol.layer.Vector({
-                            source: new ol.source.Vector({
-                                features: new ol.format.GeoJSON().readFeatures(geojson, {
-                                    dataProjection: 'EPSG:4326',
-                                    featureProjection: 'EPSG:3857'
-                                })
-                            }),
-                            style: styleConfig,
-                            visible: cfg.visible
-                        });
-
-                        map.addLayer(layer);
-                        if (cb) cb.addEventListener('change', () => layer.setVisible(cb.checked));
-                    })
-                    .catch(() => {
-                        if (div) div.style.opacity = '0.5';
-                    });
-            } else {
-                // Layer thành phố - mức độ thích nghi
-                fetch(`data/${cfg.file}`)
-                    .then(r => r.ok ? r.json() : Promise.reject())
-                    .then(geojson => {
-                        let level = 1;
-                        try {
-                            if (window.parent && typeof window.parent.overallLevel !== 'undefined') {
-                                level = window.parent.overallLevel;
-                            } else if (window.top && typeof window.top.overallLevel !== 'undefined') {
-                                level = window.top.overallLevel;
-                            }
-                        } catch (e) {
-                            console.log('Không lấy được overallLevel từ parent');
-                        }
-
-                        const urlParams = new URLSearchParams(window.location.search);
-                        const urlLevel = parseInt(urlParams.get('level'));
-                        if (!isNaN(urlLevel) && urlLevel >= 1 && urlLevel <= 5) {
-                            level = urlLevel;
-                        }
-
-                        const levelStyles = {
-                            1: { fill: '#f65e5e', stroke: '#E53935' },
-                            2: { fill: '#FB8C00', stroke: '#f77e1a' },
-                            3: { fill: '#FDD835', stroke: '#FDD835' },
-                            4: { fill: '#4cf073', stroke: '#43A047' },
-                            5: { fill: '#4594e9', stroke: '#1E88E5' }
-                        };
-
-                        const style = levelStyles[level] || levelStyles[1];
-
-                        const styleConfig = new ol.style.Style({
-                            stroke: new ol.style.Stroke({ color: style.stroke, width: cfg.width || 4 }),
-                            fill: new ol.style.Fill({ color: style.fill + 'aa' })
-                        });
-
-                        const layer = new ol.layer.Vector({
-                            source: new ol.source.Vector({
-                                features: new ol.format.GeoJSON().readFeatures(geojson, {
-                                    dataProjection: 'EPSG:4326',
-                                    featureProjection: 'EPSG:3857'
-                                })
-                            }),
-                            style: styleConfig,
-                            visible: true
-                        });
-
-                        map.addLayer(layer);
-                    })
-                    .catch(err => {
-                        console.error('Không tải được tp_hcm_WGS84.geojson:', err);
-                    });
-            }
-        });
-
-        // Popup click
-        map.on('singleclick', evt => {
-            let found = false;
-            map.forEachFeatureAtPixel(evt.pixel, f => {
-                if (found) return;
-                found = true;
-                const p = f.getProperties();
-                let html = '<table>';
-                for (const [k, v] of Object.entries(p)) {
-                    if (k !== 'geometry') html += `<tr><td><strong>${k}</strong></td><td>${v || '—'}</td></tr>`;
-                }
-                html += '</table>';
-
-                document.getElementById('popup-title').textContent = 'Thông tin';
-                document.getElementById('popup-content').innerHTML = html;
-                overlay.setPosition(evt.coordinate);
+        // Khởi tạo map cho mỗi card
+        function initializeMap(config, container) {
+            const style = levelStyles[config.level];
+            
+            // Base layers
+            const osm = new ol.layer.Tile({
+                source: new ol.source.OSM(),
+                visible: true
             });
-            if (!found) overlay.setPosition(undefined);
+
+            const satellite = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                    attributions: 'Esri'
+                }),
+                visible: false
+            });
+
+            // Tạo map
+            const map = new ol.Map({
+                target: `map-${config.id}`,
+                layers: [osm, satellite],
+                view: new ol.View({
+                    center: ol.proj.fromLonLat([106.700, 10.775]),
+                    zoom: 10.5
+                }),
+                controls: []
+            });
+
+            // Load GeoJSON
+            fetch('data/tp_hcm_WGS84.geojson')
+                .then(r => r.json())
+                .then(geojson => {
+                    const styleConfig = new ol.style.Style({
+                        stroke: new ol.style.Stroke({ 
+                            color: style.stroke, 
+                            width: 3 
+                        }),
+                        fill: new ol.style.Fill({ 
+                            color: style.fill + 'aa' 
+                        })
+                    });
+
+                    const layer = new ol.layer.Vector({
+                        source: new ol.source.Vector({
+                            features: new ol.format.GeoJSON().readFeatures(geojson, {
+                                dataProjection: 'EPSG:4326',
+                                featureProjection: 'EPSG:3857'
+                            })
+                        }),
+                        style: styleConfig
+                    });
+
+                    map.addLayer(layer);
+                    container.querySelector('.loading').style.display = 'none';
+                })
+                .catch(() => {
+                    container.querySelector('.loading').textContent = 'Không tải được dữ liệu';
+                });
+
+            // Controls
+            const satelliteBtn = container.querySelector('.satellite-btn');
+            satelliteBtn.addEventListener('click', () => {
+                osm.setVisible(!osm.getVisible());
+                satellite.setVisible(!satellite.getVisible());
+            });
+
+            const zoomIn = container.querySelector('.zoom-in');
+            zoomIn.addEventListener('click', () => {
+                const view = map.getView();
+                view.animate({ zoom: view.getZoom() + 1, duration: 250 });
+            });
+
+            const zoomOut = container.querySelector('.zoom-out');
+            zoomOut.addEventListener('click', () => {
+                const view = map.getView();
+                view.animate({ zoom: view.getZoom() - 1, duration: 250 });
+            });
+
+            return map;
+        }
+
+        // Render dashboard
+        const dashboard = document.getElementById('dashboard');
+        mapsConfig.forEach(config => {
+            const card = createMapCard(config);
+            dashboard.appendChild(card);
+            
+            // Delay để DOM render
+            setTimeout(() => {
+                initializeMap(config, card);
+            }, 100);
         });
-
-        // Nút chuyển nền vệ tinh
-        document.getElementById('satellite-btn').onclick = () => {
-            osm.setVisible(!osm.getVisible());
-            satellite.setVisible(!satellite.getVisible());
-        };
-
-        // Nút toàn màn hình
-        document.getElementById('fullscreen-btn').onclick = () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
-            } else {
-                document.exitFullscreen();
-            }
-        };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b4ebcc1ceafb6a3',t:'MTc2NjkwMDU3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>

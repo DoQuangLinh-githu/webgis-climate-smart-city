@@ -1373,7 +1373,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     if (client) client.release();
   }
 });
-// POST /cndl – PHIÊN BẢN HOÀN CHỈNH ĐÃ SỬA: CHỈ UPDATE CHỈ SỐ ĐƯỢC TICK TRONG LĨNH VỰC ĐƯỢC NHẤN LƯU, SKIP NẾU KHÔNG CÓ DỮ LIỆU HOẶC KHÔNG TICK
+// POST /cndl – PHIÊN BẢN ĐÃ SỬA LỖI indicatorCodes is not defined
 app.post(
   '/cndl',
   authenticateToken,
@@ -1414,6 +1414,15 @@ app.post(
       const ip = req.ip;
       const userAgent = req.get('User-Agent');
 
+      // KHỞI TẠO DANH SÁCH TẤT CẢ CHỈ SỐ – BẮT BUỘC PHẢI CÓ Ở ĐÂY
+      const indicatorCodes = [
+        'ENI_RWE', 'SENIRE', 'EI_Save', 'EI_LR', 'SLI', 'GBpromo', 'VNGBI', 'R_CO2e',
+        'R_S-water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
+        'NMT', 'PT_c', 'PT1000', 'STL', 'SRRW', 'RoadCap', 'AQstation', 'AQdata', 'CleanAirPlan', 'AQI_TDE',
+        'WImanage', 'WI_loss', 'WI_rr', 'FloodRisk', 'Ewater', 'Ewwater', 'DigWater', 'R_USWA',
+        'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
+      ];
+
       // === HÀM CHUẨN HÓA SỐ ===
       const toNumber = (value) => {
         if (value === '' || value == null || value === undefined) return null;
@@ -1441,7 +1450,7 @@ app.post(
         }
       }
 
-      // === CHỈ XỬ LÝ NHỮNG CHỈ SỐ ĐƯỢC GỬI LÊN TỪ FORM (TỨC LÀ CÓ TICK TRONG LĨNH VỰC ĐƯỢC NHẤN LƯU) ===
+      // === CHỈ XỬ LÝ NHỮNG CHỈ SỐ ĐƯỢC GỬI LÊN (TỨC LÀ ĐƯỢC TICK TRONG LĨNH VỰC ĐƯỢC NHẤN LƯU) ===
       for (const indicator_code of Object.keys(params)) {
         const indicatorData = params[indicator_code];
         const rawParams = indicatorData.params || {};
@@ -1451,7 +1460,7 @@ app.post(
           Object.entries(rawParams).map(([k, v]) => [k, toNumber(v)])
         );
 
-        // Nếu không có dữ liệu hợp lệ (không tick hoặc tick nhưng rỗng hết) → skip, giữ nguyên cũ
+        // Nếu không có dữ liệu hợp lệ (tick nhưng rỗng hết) → skip, giữ nguyên cũ
         const hasValidData = Object.values(paramsNum).some(v => v !== null);
         if (!hasValidData) continue;
 
@@ -1637,7 +1646,6 @@ app.post(
     }
   }
 );
-
 // GET /cndl - Trang nhập liệu (giữ nguyên hoàn toàn)
 app.get('/cndl', authenticateToken, async (req, res) => {
   try {
