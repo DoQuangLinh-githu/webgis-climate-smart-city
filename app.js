@@ -1373,20 +1373,16 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     if (client) client.release();
   }
 });
-// POST /cndl – PHIÊN BẢN HOÀN CHỈNH ĐÃ SỬA LỖI: KHÔNG TICK → TỰ ĐỘNG NULL
+// POST /cndl – PHIÊN BẢN HOÀN CHỈNH ĐÃ SỬA: CHỈ UPDATE CHỈ SỐ ĐƯỢC TICK TRONG LĨNH VỰC ĐƯỢC NHẤN LƯU, SKIP NẾU KHÔNG CÓ DỮ LIỆU HOẶC KHÔNG TICK
 app.post(
   '/cndl',
   authenticateToken,
-  // Nếu bạn muốn chỉ admin mới được nhập dữ liệu thì bật lại dòng dưới
-  // checkRole('admin'),
   upload.any(),
   [
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
     body().custom((_, { req }) => {
       for (const key in req.body) {
-        // Chỉ validate các field định lượng có hậu tố [params][...]
         if (!key.endsWith('[params][value]')) continue;
-
         const value = req.body[key];
         if (value === '' || value === null || value === undefined) continue;
 
@@ -1418,16 +1414,7 @@ app.post(
       const ip = req.ip;
       const userAgent = req.get('User-Agent');
 
-      // DANH SÁCH ĐẦY ĐỦ TẤT CẢ CÁC CHỈ SỐ – BẮT BUỘC XỬ LÝ HẾT MỖI LẦN LƯU
-      const indicatorCodes = [
-        'ENI_RWE', 'SENIRE', 'EI_Save', 'EI_LR', 'SLI', 'GBpromo', 'VNGBI', 'R_CO2e',
-        'R_S-water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
-        'NMT', 'PT_c', 'PT1000', 'STL', 'SRRW', 'RoadCap', 'AQstation', 'AQdata', 'CleanAirPlan', 'AQI_TDE',
-        'WImanage', 'WI_loss', 'WI_rr', 'FloodRisk', 'Ewater', 'Ewwater', 'DigWater', 'R_USWA',
-        'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
-      ];
-
-      // Hàm chuẩn hóa số từ chuỗi Việt Nam (1.234,56 → 1234.56)
+      // === HÀM CHUẨN HÓA SỐ ===
       const toNumber = (value) => {
         if (value === '' || value == null || value === undefined) return null;
         const cleaned = String(value).trim().replace(/\./g, '').replace(/,/g, '.');
@@ -1437,31 +1424,37 @@ app.post(
 
       const uploadedFiles = [];
 
-      // === LẤY DỮ LIỆU TỪ FORM (chỉ những chỉ số được tick mới gửi lên) ===
-      const submittedParams = {};
+      // === XỬ LÝ DỮ LIỆU NESTED ===
+      const params = {};
       for (const key of Object.keys(req.body)) {
         const match = key.match(/^(.+?)\[params\]\[(.+?)\]$/);
         if (match) {
           const [_, indicator, param] = match;
-          if (!submittedParams[indicator]) submittedParams[indicator] = {};
-          submittedParams[indicator][param] = req.body[key];
+          if (!params[indicator]) params[indicator] = { params: {}, reference: {} };
+          params[indicator].params[param] = req.body[key];
+        } else if (indicatorCodes.includes(key)) {
+          try {
+            const parsed = typeof req.body[key] === 'string' ? JSON.parse(req.body[key]) : req.body[key];
+            if (!params[key]) params[key] = { params: {}, reference: {} };
+            Object.assign(params[key].params, parsed.params || {});
+          } catch (e) { /* bỏ qua */ }
         }
       }
 
-      // === LOOP QUA TẤT CẢ CÁC CHỈ SỐ TRONG HỆ THỐNG ===
-      for (const indicator_code of indicatorCodes) {
-        // Nếu không được tick → submittedParams[indicator_code] = undefined → rawParams = {}
-        const rawParams = submittedParams[indicator_code] || {};
+      // === CHỈ XỬ LÝ NHỮNG CHỈ SỐ ĐƯỢC GỬI LÊN TỪ FORM (TỨC LÀ CÓ TICK TRONG LĨNH VỰC ĐƯỢC NHẤN LƯU) ===
+      for (const indicator_code of Object.keys(params)) {
+        const indicatorData = params[indicator_code];
+        const rawParams = indicatorData.params || {};
 
-        // Chuẩn hóa tất cả params thành số (hoặc null)
+        // Chuẩn hóa params
         const paramsNum = Object.fromEntries(
           Object.entries(rawParams).map(([k, v]) => [k, toNumber(v)])
         );
 
-        // Kiểm tra có ít nhất 1 giá trị hợp lệ không → quyết định có dữ liệu hay không
+        // Nếu không có dữ liệu hợp lệ (không tick hoặc tick nhưng rỗng hết) → skip, giữ nguyên cũ
         const hasValidData = Object.values(paramsNum).some(v => v !== null);
+        if (!hasValidData) continue;
 
-        // Lấy thông tin indicator từ DB
         const indicatorRes = await client.query(
           'SELECT indicator_id, domain_id, unit_code FROM Indicators WHERE code = $1',
           [indicator_code]
@@ -1475,69 +1468,58 @@ app.post(
         let scoreToSave = null;
         let descriptionToSave = 'Chưa có dữ liệu';
 
-        if (hasValidData) {
-          // Có tick + có dữ liệu → tính toán bình thường
-          let calculated = null;
-          if (formulas[indicator_code]) {
-            try {
-              calculated = formulas[indicator_code](paramsNum);
-              if (isNaN(calculated) || !isFinite(calculated)) calculated = null;
-            } catch (err) {
-              console.error(`Lỗi công thức ${indicator_code}:`, err.message);
-              calculated = null;
+        let calculated = null;
+        if (formulas[indicator_code]) {
+          try {
+            calculated = formulas[indicator_code](paramsNum);
+            if (isNaN(calculated) || !isFinite(calculated)) calculated = null;
+          } catch (err) {
+            console.error(`Lỗi công thức ${indicator_code}:`, err.message);
+            calculated = null;
+          }
+        }
+
+        finalValue = calculated !== null ? parseFloat(calculated.toFixed(2)) : null;
+
+        if (unit_code === 'percent' && finalValue !== null) {
+          finalValue = Math.max(0, Math.min(100, finalValue));
+        }
+
+        if (finalValue !== null) {
+          const levelsRes = await client.query(
+            `SELECT level, score_value, description, min_value, max_value 
+             FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level ASC`,
+            [indicator_id]
+          );
+
+          let matched = false;
+          for (const row of levelsRes.rows) {
+            const min = row.min_value;
+            const max = row.max_value;
+            if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
+              levelToSave = row.level;
+              scoreToSave = row.score_value ?? null;
+              descriptionToSave = row.description || '';
+              matched = true;
+              break;
             }
           }
-
-          finalValue = calculated !== null ? parseFloat(calculated.toFixed(2)) : null;
-
-          // Giới hạn % từ 0-100 nếu là đơn vị phần trăm
-          if (unit_code === 'percent' && finalValue !== null) {
-            finalValue = Math.max(0, Math.min(100, finalValue));
+          if (!matched) {
+            descriptionToSave = 'Giá trị ngoài thang đánh giá';
           }
-
-          // Tìm level và score nếu có value
-          if (finalValue !== null) {
-            const levelsRes = await client.query(
-              `SELECT level, score_value, description, min_value, max_value 
-               FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level ASC`,
-              [indicator_id]
-            );
-
-            let matched = false;
-            for (const row of levelsRes.rows) {
-              const min = row.min_value;
-              const max = row.max_value;
-              if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
-                levelToSave = row.level;
-                scoreToSave = row.score_value ?? null;
-                descriptionToSave = row.description || '';
-                matched = true;
-                break;
-              }
-            }
-            if (!matched) {
-              descriptionToSave = 'Giá trị ngoài thang đánh giá';
-            }
-          }
-        } else {
-          // KHÔNG TICK HOẶC KHÔNG CÓ DỮ LIỆU → ÉP VỀ NULL HẾT
-          finalValue = null;
-          levelToSave = null;
-          scoreToSave = null;
-          descriptionToSave = 'Chưa có dữ liệu';
         }
 
         const valueStr = finalValue !== null ? finalValue.toFixed(6) : null;
-        const paramsJson = hasValidData ? JSON.stringify(paramsNum) : null;
+        const paramsJson = JSON.stringify(paramsNum);
 
-        // Lấy dữ liệu cũ để ghi lịch sử
+        // Lấy giá trị cũ để ghi lịch sử
         const oldRes = await client.query(
           'SELECT value, score_awarded, level, description, params FROM Assessments_Template WHERE city = $1 AND year = $2 AND indicator_code = $3',
           [city, year, indicator_code]
         );
         const oldValues = oldRes.rows[0] || null;
 
-        // UPSERT: Luôn ghi đè (nếu có cũ → cập nhật null, nếu chưa có → insert null)
+        // === UPSERT ===
         const upsertRes = await client.query(
           `INSERT INTO Assessments_Template 
            (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
@@ -1561,7 +1543,7 @@ app.post(
 
         const assessmentId = upsertRes.rows[0].assessment_id;
 
-        // === XỬ LÝ FILE TẢI LÊN (giữ nguyên hoàn toàn) ===
+        // === XỬ LÝ FILE ===
         const files = req.files?.filter(f => 
           f.fieldname.startsWith(`${indicator_code}[reference]`) && 
           f.fieldname.endsWith('[]')
@@ -1612,10 +1594,7 @@ app.post(
           }
         }
 
-        // Nếu không có file mới → xóa reference cũ
-        if (files.length === 0) {
-          await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
-        }
+        await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
 
         // Ghi lịch sử thay đổi
         await client.query(
@@ -1644,10 +1623,10 @@ app.post(
       await client.query('COMMIT');
 
       const successMsg = uploadedFiles.length > 0
-        ? `Lưu thành công! Đã tải lên ${uploadedFiles.length} file. Các chỉ số không chọn đã được đặt về trạng thái chưa có dữ liệu.`
-        : 'Lưu thành công! Các chỉ số không chọn đã được đặt về trạng thái chưa có dữ liệu.';
+        ? `Lưu thành công! Đã upload ${uploadedFiles.length} file.`
+        : 'Lưu thành công!';
 
-      res.redirect(`/dashboard?year=${year}&success=${encodeURIComponent(successMsg)}`);
+      res.redirect(`/dashboard?year=${year}&success=${encodeURIComponent(successMsg)}&files=${encodeURIComponent(JSON.stringify(uploadedFiles))}`);
 
     } catch (err) {
       await client.query('ROLLBACK');
