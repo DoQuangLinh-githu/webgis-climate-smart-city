@@ -1378,13 +1378,14 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     if (client) client.release();
   }
 });
-// POST /cndl – ĐÃ SỬA LỖI: luôn lưu NULL cho chỉ số không tick hoặc rỗng
+// POST /cndl – ĐÃ SỬA LỖI: luôn lưu NULL cho chỉ số không tick hoặc rỗng 
 app.post(
   '/cndl',
   authenticateToken,
   upload.any(),
   [
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
+    body('domain_id').isInt().withMessage('Thiếu lĩnh vực đánh giá'), // ✅ THÊM
     body().custom((_, { req }) => {
       for (const key in req.body) {
         if (!key.endsWith('[params][value]')) continue;
@@ -1416,11 +1417,12 @@ app.post(
 
       const year = parseInt(req.body.year) || new Date().getFullYear();
       const city = req.body.city || 'TP. Hồ Chí Minh';
+      const domainIdSelected = parseInt(req.body.domain_id); // ✅ THÊM
       const assessor = req.user.username;
       const ip = req.ip;
       const userAgent = req.get('User-Agent');
 
-      // DANH SÁCH TẤT CẢ CHỈ SỐ (cần phải có để loop lưu NULL sau)
+      // DANH SÁCH TẤT CẢ CHỈ SỐ (GIỮ NGUYÊN – KHÔNG XÓA)
       const indicatorCodes = [
         'ENI_RWE', 'SENIRE', 'EI_Save', 'EI_LR', 'SLI', 'GBpromo', 'VNGBI', 'R_CO2e',
         'R_S-water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
@@ -1428,6 +1430,13 @@ app.post(
         'WImanage', 'WI_loss', 'WI_rr', 'FloodRisk', 'Ewater', 'Ewwater', 'DigWater', 'R_USWA',
         'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
       ];
+
+      // ✅ THÊM: CHỈ SỐ THEO LĨNH VỰC ĐANG SỬA
+      const indicatorByDomainRes = await client.query(
+        `SELECT code FROM Indicators WHERE domain_id = $1`,
+        [domainIdSelected]
+      );
+      const indicatorCodesByDomain = indicatorByDomainRes.rows.map(r => r.code);
 
       // Hàm chuẩn hóa số (giữ nguyên)
       const toNumber = (value) => {
@@ -1450,16 +1459,15 @@ app.post(
         }
       }
 
-      // === 1. XỬ LÝ CÁC CHỈ SỐ ĐƯỢC GỬI LÊN (được tick) ===
+      // === 1. XỬ LÝ CÁC CHỈ SỐ ĐƯỢC GỬI LÊN (CHỈ TRONG DOMAIN) ===
       for (const indicator_code of Object.keys(submittedParams)) {
-        if (!indicatorCodes.includes(indicator_code)) continue; // bỏ qua nếu code lạ
+        if (!indicatorCodesByDomain.includes(indicator_code)) continue; // ✅ SỬA
 
         const rawParams = submittedParams[indicator_code] || {};
         const paramsNum = Object.fromEntries(
           Object.entries(rawParams).map(([k, v]) => [k, toNumber(v)])
         );
 
-        // Nếu tick nhưng rỗng hết → coi như không có dữ liệu (sẽ lưu NULL ở bước sau)
         const hasValidData = Object.values(paramsNum).some(v => v !== null);
         if (!hasValidData) continue;
 
@@ -1470,16 +1478,20 @@ app.post(
         );
       }
 
-      // === 2. ĐIỀU QUAN TRỌNG: LƯU NULL CHO TẤT CẢ CHỈ SỐ KHÔNG ĐƯỢC TICK HOẶC RỖNG ===
-      for (const indicator_code of indicatorCodes) {
-        // Nếu chỉ số này đã được xử lý ở trên (có dữ liệu) → bỏ qua
-        if (Object.keys(submittedParams).includes(indicator_code)) continue;
+      // === 2. LƯU NULL – CHỈ CHO CHỈ SỐ THUỘC DOMAIN ĐANG SỬA ===
+      for (const indicator_code of indicatorCodesByDomain) {
+        const submitted = submittedParams[indicator_code];
 
-        // Lưu NULL cho chỉ số không tick
+        const hasData =
+          submitted &&
+          Object.values(submitted).some(v => toNumber(v) !== null);
+
+        if (hasData) continue;
+
         await processAndSaveIndicator(
           client,
           city, year, indicator_code, {}, assessor, ip, userAgent,
-          uploadedFiles, [] // không có file
+          uploadedFiles, []
         );
       }
 
