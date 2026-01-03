@@ -9,80 +9,147 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #0a0e1a;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
             color: white;
             min-height: 100vh;
         }
 
         .header {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            padding: 32px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            padding: 48px 32px;
             text-align: center;
-            border-bottom: 3px solid rgba(59, 130, 246, 0.5);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+            border-bottom: 2px solid rgba(96, 165, 250, 0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
         }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
         .header h1 {
-            font-size: 36px;
+            font-size: 42px;
             font-weight: 900;
-            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 50%, #3b82f6 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 40px rgba(96, 165, 250, 0.3);
         }
+        
         .header p {
-            color: #94a3b8;
+            color: #cbd5e1;
             font-size: 18px;
-            margin-top: 12px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
         }
 
         .maps-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
-            gap: 28px;
-            padding: 32px;
+            grid-template-columns: repeat(auto-fit, minmax(650px, 1fr));
+            gap: 32px;
+            padding: 40px;
+            max-width: 2000px;
+            margin: 0 auto;
         }
 
         .map-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
-            border-radius: 28px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6), rgba(15, 23, 42, 0.8));
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
             overflow: hidden;
-            border: 2px solid rgba(96,165,250,0.4);
-            box-shadow: 0 16px 64px rgba(0,0,0,0.7);
-            transition: all 0.4s ease;
-            height: 680px;
+            border: 1px solid rgba(96,165,250,0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 700px;
             display: flex;
             flex-direction: column;
             position: relative;
         }
+        
+        .map-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(96,165,250,0.3), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
         .map-card:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 32px 80px rgba(59, 130, 246, 0.5);
-            border-color: #60a5fa;
+            transform: translateY(-8px);
+            box-shadow: 0 32px 80px rgba(59, 130, 246, 0.3);
+            border-color: rgba(96,165,250,0.5);
+        }
+        
+        .map-card:hover::before {
+            opacity: 1;
         }
 
         .overview-card {
             grid-column: 1 / -1;
-            height: 720px;
-            border: 3px solid #60a5fa;
-            box-shadow: 0 24px 100px rgba(59, 130, 246, 0.6);
+            height: 750px;
+            border: 2px solid rgba(96,165,250,0.4);
+            box-shadow: 0 24px 80px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+        }
+        
+        .overview-card::before {
+            background: linear-gradient(135deg, rgba(96,165,250,0.5), transparent);
         }
 
         .card-header {
-            padding: 24px;
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(30, 41, 59, 0.6));
-            border-bottom: 1px solid rgba(96,165,250,0.4);
+            padding: 28px 32px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(30, 41, 59, 0.3));
+            border-bottom: 1px solid rgba(96,165,250,0.2);
             text-align: center;
+            position: relative;
         }
+        
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+        }
+        
         .card-header h3 {
-            font-size: 26px;
+            font-size: 28px;
             font-weight: 800;
-            color: #60a5fa;
+            color: #93c5fd;
             margin-bottom: 8px;
+            letter-spacing: 0.3px;
         }
+        
         .card-header .subtitle {
-            font-size: 17px;
+            font-size: 16px;
             color: #94a3b8;
             font-weight: 500;
         }
@@ -91,6 +158,7 @@
             flex: 1;
             position: relative;
         }
+        
         .map-view {
             width: 100%;
             height: 100%;
@@ -98,77 +166,123 @@
 
         .level-badge {
             position: absolute;
-            top: 32px;
-            left: 32px;
+            top: 28px;
+            left: 28px;
             z-index: 100;
-            background: rgba(15, 23, 42, 0.96);
-            backdrop-filter: blur(16px);
-            padding: 18px 28px;
-            border-radius: 24px;
-            border: 2px solid rgba(96,165,250,0.6);
-            font-size: 48px;
-            letter-spacing: 10px;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.8);
-            text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px 32px;
+            border-radius: 20px;
+            border: 2px solid rgba(96,165,250,0.4);
+            font-size: 52px;
+            letter-spacing: 8px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+            text-shadow: 0 4px 16px rgba(0,0,0,0.8);
+            transition: all 0.3s ease;
         }
+        
+        .level-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+        }
+        
         .overview-card .level-badge {
-            font-size: 60px;
-            padding: 24px 36px;
+            font-size: 64px;
+            padding: 28px 40px;
             letter-spacing: 12px;
         }
 
         .stars-legend {
             position: absolute;
-            top: 32px;
-            right: 32px;
-            background: rgba(15, 23, 42, 0.96);
-            border-radius: 24px;
-            padding: 24px;
-            border: 2px solid rgba(96,165,250,0.5);
-            box-shadow: 0 12px 48px rgba(0,0,0,0.8);
+            top: 28px;
+            right: 28px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 2px solid rgba(96,165,250,0.3);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
             z-index: 100;
-            min-width: 240px;
+            min-width: 260px;
+            transition: all 0.3s ease;
         }
+        
+        .stars-legend:hover {
+            border-color: rgba(96,165,250,0.5);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+        }
+        
         .stars-legend-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
             color: #60a5fa;
             text-transform: uppercase;
             letter-spacing: 2px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(96,165,250,0.2);
         }
+        
         .stars-legend-item {
             display: flex;
             align-items: center;
             gap: 16px;
-            margin: 12px 0;
-            font-size: 17px;
+            margin: 14px 0;
+            font-size: 16px;
             font-weight: 600;
+            transition: all 0.2s ease;
+            padding: 6px 8px;
+            border-radius: 10px;
         }
+        
+        .stars-legend-item:hover {
+            background: rgba(96,165,250,0.1);
+            transform: translateX(4px);
+        }
+        
         .legend-stars {
-            font-size: 32px;
-            letter-spacing: 5px;
+            font-size: 28px;
+            letter-spacing: 4px;
             text-shadow: 0 3px 12px rgba(0,0,0,0.7);
         }
 
         .criteria-legend {
             position: absolute;
-            bottom: 32px;
-            left: 32px;
-            background: rgba(15, 23, 42, 0.96);
-            border-radius: 24px;
-            padding: 24px;
-            border: 2px solid rgba(96,165,250,0.5);
-            box-shadow: 0 12px 48px rgba(0,0,0,0.8);
-            max-width: 380px;
-            max-height: 300px;
+            bottom: 28px;
+            left: 28px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 2px solid rgba(96,165,250,0.3);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+            max-width: 420px;
+            max-height: 340px;
             overflow-y: auto;
             z-index: 100;
             opacity: 0;
             visibility: hidden;
             transform: translateY(20px);
-            transition: all 0.4s ease;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .criteria-legend::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .criteria-legend::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+        }
+        
+        .criteria-legend::-webkit-scrollbar-thumb {
+            background: rgba(96, 165, 250, 0.5);
+            border-radius: 10px;
+        }
+        
+        .criteria-legend::-webkit-scrollbar-thumb:hover {
+            background: rgba(96, 165, 250, 0.7);
         }
 
         .map-container:hover .criteria-legend {
@@ -178,57 +292,83 @@
         }
 
         .criteria-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
             color: #60a5fa;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             text-transform: uppercase;
             letter-spacing: 2px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(96,165,250,0.2);
         }
+        
         .criteria-item {
             display: flex;
             align-items: center;
             gap: 14px;
-            margin: 12px 0;
-            font-size: 15px;
-            line-height: 1.5;
+            margin: 14px 0;
+            font-size: 14px;
+            line-height: 1.6;
+            padding: 6px 8px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
         }
+        
+        .criteria-item:hover {
+            background: rgba(96,165,250,0.1);
+            transform: translateX(4px);
+        }
+        
         .criteria-color {
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 8px;
-            border: 2px solid rgba(255,255,255,0.4);
+            border: 2px solid rgba(255,255,255,0.3);
             flex-shrink: 0;
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+        
+        .criteria-item:hover .criteria-color {
+            transform: scale(1.1);
+            border-color: rgba(255,255,255,0.6);
         }
 
         .map-controls {
             position: absolute;
-            bottom: 32px;
-            right: 32px;
+            bottom: 28px;
+            right: 28px;
             z-index: 100;
             display: flex;
-            gap: 14px;
+            gap: 12px;
         }
+        
         .control-btn {
-            width: 52px;
-            height: 52px;
-            background: rgba(15, 23, 42, 0.96);
-            border: 2px solid rgba(96,165,250,0.6);
-            border-radius: 16px;
+            width: 48px;
+            height: 48px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(96,165,250,0.4);
+            border-radius: 14px;
             color: #60a5fa;
-            font-size: 22px;
+            font-size: 20px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.7);
-            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        
         .control-btn:hover {
-            background: rgba(59, 130, 246, 0.5);
-            transform: scale(1.2);
-            box-shadow: 0 12px 40px rgba(59, 130, 246, 0.6);
+            background: rgba(59, 130, 246, 0.3);
+            transform: scale(1.15);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.4);
+            border-color: rgba(96,165,250,0.6);
+        }
+        
+        .control-btn:active {
+            transform: scale(1.05);
         }
 
         .loading {
@@ -237,41 +377,56 @@
             left: 50%;
             transform: translate(-50%, -50%);
             color: #60a5fa;
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 700;
-            background: rgba(15,23,42,0.8);
-            padding: 16px 32px;
+            background: rgba(15,23,42,0.9);
+            backdrop-filter: blur(10px);
+            padding: 20px 36px;
             border-radius: 16px;
+            border: 1px solid rgba(96,165,250,0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 1600px) {
+            .maps-container { 
+                grid-template-columns: repeat(auto-fit, minmax(600px, 1fr)); 
+            }
         }
 
         @media (max-width: 1400px) {
             .maps-container { grid-template-columns: 1fr; }
-            .map-card, .overview-card { height: 620px; }
-            .overview-card { height: 660px; }
+            .map-card, .overview-card { height: 650px; }
+            .overview-card { height: 700px; }
         }
+        
         @media (max-width: 768px) {
-            .header h1 { font-size: 28px; }
+            .header { padding: 32px 20px; }
+            .header h1 { font-size: 32px; }
             .header p { font-size: 16px; }
-            .maps-container { padding: 16px; gap: 20px; }
-            .map-card, .overview-card { height: 560px; }
-            .overview-card { height: 600px; }
-            .level-badge { font-size: 40px; padding: 16px 24px; letter-spacing: 8px; }
-            .overview-card .level-badge { font-size: 48px; }
+            .maps-container { padding: 20px; gap: 24px; }
+            .map-card, .overview-card { height: 580px; }
+            .overview-card { height: 620px; }
+            .level-badge { font-size: 44px; padding: 16px 28px; letter-spacing: 6px; }
+            .overview-card .level-badge { font-size: 52px; }
+            .stars-legend { min-width: 220px; padding: 20px; }
             .criteria-legend {
                 opacity: 1;
                 visibility: visible;
                 transform: translateY(0);
-                max-height: 220px;
-                font-size: 13px;
-                padding: 16px;
+                max-height: 260px;
+                padding: 20px;
             }
-            .criteria-item { font-size: 13px; }
+            .criteria-item, .stars-legend-item { font-size: 14px; }
         }
     </style>
 </head>
 <body>
-        <!-- Các card bản đồ sẽ được tạo bằng JavaScript -->
+    <div class="header">
+        <h1>Dashboard Bản đồ Thích nghi Biến đổi Khí hậu</h1>
+        <p>Thành phố Hồ Chí Minh</p>
     </div>
+
+    <div class="maps-container" id="maps-container"></div>
 
     <script>
         const levelStyles = {
@@ -290,7 +445,6 @@
             return 1;
         }
 
-        // ===== ĐÃ CHỈNH: MẶC ĐỊNH TẤT CẢ LÀ LEVEL 1 =====
         let parentData = {
             totalScore: 0,
             energyScore: 0,
@@ -298,11 +452,11 @@
             transportScore: 0,
             waterScore: 0,
             wastewaterScore: 0,
-            energyCriteriaLevels: Array(8).fill(1),        // 8 tiêu chí năng lượng
-            planningCriteriaLevels: Array(7).fill(1),      // 7 tiêu chí quy hoạch
-            transportCriteriaLevels: Array(10).fill(1),    // 10 tiêu chí giao thông
-            waterCriteriaLevels: Array(8).fill(1),         // 8 tiêu chí nước
-            wastewaterCriteriaLevels: Array(8).fill(1)     // 8 tiêu chí nước thải
+            energyCriteriaLevels: Array(8).fill(1),
+            planningCriteriaLevels: Array(7).fill(1),
+            transportCriteriaLevels: Array(10).fill(1),
+            waterCriteriaLevels: Array(8).fill(1),
+            wastewaterCriteriaLevels: Array(8).fill(1)
         };
 
         const sectors = [
