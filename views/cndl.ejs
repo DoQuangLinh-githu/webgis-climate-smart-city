@@ -3268,7 +3268,7 @@
     </div>
 </div>
 </main>
-<!-- Preview Modal -->
+<!-- Preview Modal (giữ nguyên) -->
 <div class="modal fade preview-modal" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -3289,7 +3289,7 @@
     </div>
 </div>
 
-<!-- CSS for error highlighting + cải thiện độ rõ chữ modal -->
+<!-- CSS for error highlighting + cải thiện độ rõ chữ modal (giữ nguyên) -->
 <style>
     .is-invalid {
         border-color: #dc3545 !important;
@@ -3325,10 +3325,11 @@
         border: 1px solid #dee2e6;
     }
 </style>
-<!-- JavaScript for validation, preview -->
+
+<!-- JavaScript for validation, preview, submit (đã sửa) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Điều khiển hiển thị/ẩn form theo checkbox
+    // Điều khiển hiển thị/ẩn form theo checkbox (giữ nguyên)
     document.querySelectorAll('.indicator-checkbox').forEach(checkbox => {
         checkbox.addEventListener('change', function () {
             const indicatorId = this.id.replace('check_', '');
@@ -3345,13 +3346,13 @@
         });
     });
 
-    // Khởi tạo trạng thái ban đầu
+    // Khởi tạo trạng thái ban đầu (giữ nguyên)
     document.querySelectorAll('.indicator-checkbox').forEach(cb => {
         cb.dispatchEvent(new Event('change'));
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Initialize tooltips
+        // Initialize tooltips (giữ nguyên)
         const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
         tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
 
@@ -3372,55 +3373,33 @@
 
         // === HÀM CHUẨN HÓA SỐ (giữ nguyên) ===
         function normalizeNumberInput(input) {
-
-            // Khi gõ: cho phép 0-9 . , -
             input.addEventListener('input', function () {
                 let value = this.value;
-
-                // Chỉ cho phép số, dấu chấm, dấu phẩy, dấu trừ
                 value = value.replace(/[^0-9.,-]/g, '');
-
-                // Chỉ cho phép 1 dấu trừ ở đầu
                 value = value.replace(/(?!^)-/g, '');
-
-                // Chỉ cho phép 1 dấu phẩy (thập phân)
                 const commaCount = (value.match(/,/g) || []).length;
                 if (commaCount > 1) {
                     value = value.replace(/,/g, (m, i) => i === value.indexOf(',') ? ',' : '');
                 }
-
                 this.value = value;
             });
 
-            // Khi rời ô → format chuẩn VN: . hàng nghìn, , thập phân
             input.addEventListener('blur', function () {
                 let raw = this.value;
-
                 if (!raw) return;
-
-                // Chuẩn hóa để parse
-                let normalized = raw
-                    .replace(/\./g, '')   // bỏ dấu ngàn
-                    .replace(',', '.');   // đổi thập phân về JS
-
+                let normalized = raw.replace(/\./g, '').replace(',', '.');
                 const num = parseFloat(normalized);
                 if (isNaN(num)) return;
-
                 this.value = num.toLocaleString('vi-VN', {
                     minimumFractionDigits: 0,
                     maximumFractionDigits: 10
                 });
             });
 
-            // Khi focus → giữ dấu phẩy là thập phân
             input.addEventListener('focus', function () {
                 let raw = this.value;
                 if (!raw) return;
-
-                let normalized = raw
-                    .replace(/\./g, '')
-                    .replace(',', '.');
-
+                let normalized = raw.replace(/\./g, '').replace(',', '.');
                 const num = parseFloat(normalized);
                 if (!isNaN(num)) {
                     this.value = num.toString().replace('.', ',');
@@ -3433,14 +3412,13 @@
             normalizeNumberInput(input);
         });
 
-        // Hàm kiểm tra số hợp lệ (giữ nguyên)
         function isValidNumber(str) {
             if (!str || str === '-' || str === '.' || str === ',') return false;
             const normalized = str.replace(/\./g, '').replace(/,/g, '.');
             return !isNaN(parseFloat(normalized)) && isFinite(normalized);
         }
 
-        // === PREVIEW: Giữ nguyên, cho phép trống → null ===
+        // === PREVIEW (giữ nguyên) ===
         async function calculatePreview(indicatorCode) {
             const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
             const fieldCard = button.closest('.field-card');
@@ -3546,44 +3524,51 @@
             }
         }
 
-        // Attach preview button events
         document.querySelectorAll('.preview-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const indicatorCode = btn.dataset.indicator;
                 if (indicatorCode) calculatePreview(indicatorCode);
             });
         });
-                    // === SUBMIT FORM: KHÔNG DISABLE INPUT ===
+
+        // === SUBMIT FORM – ĐÃ SỬA: XỬ LÝ SECTION ẨN BẰNG CÁCH XÓA INPUT ===
         document.querySelectorAll('form').forEach(form => {
-        form.addEventListener('submit', function () {
+            form.addEventListener('submit', function (e) {
+                // Lấy tất cả các section (visible + hidden)
+                const allSections = form.querySelectorAll('.indicator-section');
 
-            const visibleSections = form.querySelectorAll('.indicator-section[style*="block"]');
+                allSections.forEach(section => {
+                    const indicatorCode = section.id.replace('section_', '');
+                    const inputs = section.querySelectorAll(
+                        `input[name^="${indicatorCode}[params]"], select[name^="${indicatorCode}[params]"]`
+                    );
 
-            visibleSections.forEach(section => {
-            const indicatorCode = section.id.replace('section_', '');
-            const inputs = section.querySelectorAll(
-                `input[name^="${indicatorCode}"], select[name^="${indicatorCode}"]`
-            );
+                    // Nếu section đang ẩn → xóa hoàn toàn các input để KHÔNG submit gì cho indicator này
+                    if (section.style.display === 'none' || section.style.display === '') {
+                        inputs.forEach(input => input.remove());
+                        return;
+                    }
 
-            let hasFilledValue = false;
+                    // Nếu section visible (được tick)
+                    let hasFilledValue = false;
+                    inputs.forEach(input => {
+                        if (input.value.trim() !== '') {
+                            hasFilledValue = true;
+                        }
+                    });
 
-            inputs.forEach(input => {
-                if (input.value.trim() !== '') {
-                hasFilledValue = true;
-                }
-            });
-
-            // ❗ KHÔNG disable input
-            if (!hasFilledValue) {
-                inputs.forEach(input => {
-                input.value = '';   // Gửi rỗng → backend hiểu là NULL
+                    // Nếu tick nhưng không nhập gì → set rỗng (backend sẽ xử lý NULL)
+                    if (!hasFilledValue) {
+                        inputs.forEach(input => {
+                            input.value = '';
+                        });
+                    }
+                    // Nếu có dữ liệu → giữ nguyên, submit bình thường
                 });
-            }
+
+                // Tiếp tục submit form bình thường sau khi xử lý
             });
-
         });
-        });
-
     });
 </script>
 </body>
