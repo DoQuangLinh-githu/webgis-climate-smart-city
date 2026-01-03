@@ -924,24 +924,24 @@ app.get('/', async (req, res) => {
     // 6. XẾP HẠNG TỔNG THỂ THEO ĐIỂM (0-100)
     let overallLevel = 1;
     let overallStars = '★';
-    let overallDescription = 'Thành phố đang ở giai đoạn đầu và chưa tiến hành nghiên cứu để cung cấp thông tin về việc áp dụng các hành động khí hậu.';
+    let overallDescription = 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.';
 
     if (finalTotalScore >= 81) {
       overallLevel = 5;
       overallStars = '★★★★★';
-      overallDescription = 'Thành phố đã thực hiện các hành động vì khí hậu và đang theo dõi các tác động.';
+      overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.';
     } else if (finalTotalScore >= 61) {
       overallLevel = 4;
       overallStars = '★★★★';
-      overallDescription = 'Thành phố đã bắt đầu thực hiện các biện pháp khí hậu hoặc đã phân bổ ngân sách.';
+      overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.';
     } else if (finalTotalScore >= 41) {
       overallLevel = 3;
       overallStars = '★★★';
-      overallDescription = 'Thành phố đã bắt đầu lập kế hoạch hành động khí hậu hoặc đã thiết lập các cơ chế thể chế để hỗ trợ lập kế hoạch.';
+      overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.';
     } else if (finalTotalScore >= 21) {
       overallLevel = 2;
       overallStars = '★★';
-      overallDescription = 'Thành phố đã bắt đầu thu thập dữ liệu để tiến hành đánh giá hoặc đã thành lập các ủy ban để hướng dẫn phát triển các chiến lược khí hậu.';
+      overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.';
     }
 
     // 7. LẤY GEOJSON (nếu có)
@@ -1102,7 +1102,7 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     const domains = domainsRes.rows || [];
     const indicators = indicatorsRes.rows || [];
 
-    // 2. Lấy Assessments (không cần trọng số cũ nữa)
+    // 2. Lấy Assessments + trọng số chỉ số (an toàn với NULL)
     const assessmentsRes = await client.query(`
       SELECT 
         a.assessment_id,
@@ -1113,81 +1113,76 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
         a.level,
         COALESCE(a.date::text, '') AS date,
         d.name AS domain_name,
-        i.name AS indicator_name
+        i.name AS indicator_name,
+        COALESCE(iw.weight_within_domain, 0) AS weight_within_domain
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       JOIN Indicators i ON a.indicator_id = i.indicator_id
+      LEFT JOIN indicatorweights iw ON a.indicator_id = iw.indicator_id AND a.domain_id = iw.domain_id
       WHERE a.city = $1 AND a.year = $2
       ORDER BY a.domain_id, a.indicator_id
     `, [city, year]);
 
     const assessments = assessmentsRes.rows || [];
 
-    // 3. Trọng số lĩnh vực (giữ nguyên)
+    // 3. Trọng số lĩnh vực
     const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
     const domainWeights = {};
     domainWeightsRes.rows.forEach(row => {
       domainWeights[row.domain_id] = Number(row.weight) || 0;
     });
 
-    const domainScores = {};
+    // 4. TÍNH ĐIỂM TỪNG LĨNH VỰC (LOẠI CHỈ SỐ THIẾU DỮ LIỆU & CHUẨN HÓA TRỌNG SỐ)
+const domainScores = {};
 
-for (const domain of domains) {
-  const domainId = domain.domain_id;
+domains.forEach(domain => {
+  // Lấy các chỉ số thuộc lĩnh vực
+  const domainAssessments = assessments.filter(
+    a => a.domain_id === domain.domain_id
+  );
 
-  const domainAssessments = assessments.filter(a => a.domain_id === domainId);
-
+  // a. Lọc chỉ số có dữ liệu hợp lệ
   const validAssessments = domainAssessments.filter(a =>
     a.score_awarded !== null &&
     a.score_awarded !== undefined &&
-    !isNaN(Number(a.score_awarded))
+    a.score_awarded !== '-' &&
+    !isNaN(a.score_awarded)
   );
 
+  // b. Nếu không có chỉ số hợp lệ → điểm = 0
   if (validAssessments.length === 0) {
-    domainScores[domainId] = 0;
-    continue;
+    domainScores[domain.domain_id] = 0;
+    return;
   }
 
-  // Lấy indicatorweights
-  const weightsRes = await client.query(
-    `SELECT indicator_id, weight
-     FROM indicatorweights
-     WHERE domain_id = $1`,
-    [domainId]
+  // c. Tính tổng trọng số hợp lệ
+  const totalValidWeight = validAssessments.reduce(
+    (sum, a) => sum + (Number(a.weight_within_domain) || 0),
+    0
   );
 
-  const weightMap = {};
-  weightsRes.rows.forEach(r => {
-    weightMap[r.indicator_id] = Number(r.weight) || 0;
-  });
-
-  // Tổng trọng số hợp lệ
-  let totalValidWeight = 0;
-  validAssessments.forEach(a => {
-    totalValidWeight += weightMap[a.indicator_id] || 0;
-  });
-
-  // ✅ FALLBACK: nếu thiếu trọng số → chia đều
-  let domainScore = 0;
-
+  // d. Tránh chia cho 0
   if (totalValidWeight === 0) {
-    const equalWeight = 1 / validAssessments.length;
-    validAssessments.forEach(a => {
-      domainScore += Number(a.score_awarded) * equalWeight;
-    });
-  } else {
-    validAssessments.forEach(a => {
-      const normalizedWeight =
-        (weightMap[a.indicator_id] || 0) / totalValidWeight;
-      domainScore += Number(a.score_awarded) * normalizedWeight;
-    });
+    domainScores[domain.domain_id] = 0;
+    return;
   }
 
-  domainScores[domainId] = Number(domainScore.toFixed(3));
-}
+  // e. Tính điểm lĩnh vực với trọng số đã chuẩn hóa
+  const score = validAssessments.reduce((sum, a) => {
+    const Zi = Number(a.score_awarded);
+    const wi = Number(a.weight_within_domain) || 0;
+    const normalizedWeight = wi / totalValidWeight;
+
+    return sum + normalizedWeight * Zi;
+  }, 0);
+
+  // f. Làm tròn kết quả
+  domainScores[domain.domain_id] = Number(score.toFixed(3));
+});
 
     // 5. Tính tổng điểm
-    const totalScoreRaw = Object.entries(domainScores).reduce((sum, [domainId, score]) => {
+    const totalScoreRaw = Object.values(domainScores).reduce((sum, score) => {
+      const domainId = Object.keys(domainScores).find(key => domainScores[key] === score);
       const weight = domainWeights[domainId] || 0;
       return sum + (score * weight);
     }, 0);
@@ -1197,21 +1192,12 @@ for (const domain of domains) {
     let overallLevel = 1;
     let overallDescription = 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.';
 
-    if (totalScore >= 81) {
-      overallLevel = 5;
-      overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.';
-    } else if (totalScore >= 61) {
-      overallLevel = 4;
-      overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.';
-    } else if (totalScore >= 41) {
-      overallLevel = 3;
-      overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.';
-    } else if (totalScore >= 21) {
-      overallLevel = 2;
-      overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.';
-    }
+    if (totalScore >= 81) { overallLevel = 5; overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.'; }
+    else if (totalScore >= 61) { overallLevel = 4; overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.'; }
+    else if (totalScore >= 41) { overallLevel = 3; overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.'; }
+    else if (totalScore >= 21) { overallLevel = 2; overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.'; }
 
-    // 7. GeoJSON
+    // 7. GeoJSON (an toàn)
     let geojson = null;
     try {
       const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
@@ -1226,7 +1212,7 @@ for (const domain of domains) {
     const yearsRes = await client.query('SELECT DISTINCT year FROM Assessments_Template WHERE city = $1 ORDER BY year DESC', [city]);
     const years = yearsRes.rows.map(r => r.year);
 
-    // 9. Render dashboard
+    // 9. Render thành công
     res.render('dashboard', {
       user,
       domains,
@@ -1247,19 +1233,20 @@ for (const domain of domains) {
     console.error('LỖI DASHBOARD:', err.message);
     console.error(err.stack);
 
+    // Render trang với dữ liệu tối thiểu, không crash
     res.render('dashboard', {
       user: req.user || null,
       domains: [],
       indicators: [],
       assessments: [],
-      domainScores: {},
+      domainScores: {1:0,2:0,3:0,4:0,5:0},
       totalScore: 0,
       overallLevel: 1,
       overallDescription: 'Không có dữ liệu để hiển thị.',
       geojson: null,
       years: [],
       selectedYear: null,
-      error: 'Không thể tải dữ liệu. Vui lòng kiểm tra lại năm hoặc dữ liệu đánh giá.',
+      error: 'Không thể tải dữ liệu. Có thể chưa có dữ liệu cho năm ' + (req.query.year || new Date().getFullYear()) + '. Vui lòng cập nhật dữ liệu trước.',
       success: null
     });
   } finally {
