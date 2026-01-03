@@ -1378,14 +1378,14 @@ app.get('/dashboard', authenticateToken, async (req, res) => {
     if (client) client.release();
   }
 });
-// POST /cndl – ĐÃ SỬA LỖI: luôn lưu NULL cho chỉ số không tick hoặc rỗng 
+// POST /cndl – PHIÊN BẢN ĐÃ SỬA LỖI indicatorCodes is not defined
 app.post(
   '/cndl',
   authenticateToken,
   upload.any(),
   [
     body('year').isInt({ min: 2000, max: 2100 }).withMessage('Năm phải từ 2000 đến 2100'),
-    body('domain_id').isInt().withMessage('Thiếu lĩnh vực đánh giá'), // ✅ THÊM
+    body('domain_id').isInt().withMessage('Thiếu lĩnh vực đánh giá'),
     body().custom((_, { req }) => {
       for (const key in req.body) {
         if (!key.endsWith('[params][value]')) continue;
@@ -1410,19 +1410,17 @@ app.post(
       return res.redirect(`/cndl?error=${encodeURIComponent(errors.array()[0].msg)}`);
     }
 
-    let client;
+    const client = await pool.connect();
     try {
-      client = await pool.connect();
       await client.query('BEGIN');
 
       const year = parseInt(req.body.year) || new Date().getFullYear();
       const city = req.body.city || 'TP. Hồ Chí Minh';
-      const domainIdSelected = parseInt(req.body.domain_id); // ✅ THÊM
       const assessor = req.user.username;
       const ip = req.ip;
       const userAgent = req.get('User-Agent');
 
-      // DANH SÁCH TẤT CẢ CHỈ SỐ (GIỮ NGUYÊN – KHÔNG XÓA)
+      // KHỞI TẠO DANH SÁCH TẤT CẢ CHỈ SỐ – BẮT BUỘC PHẢI CÓ Ở ĐÂY
       const indicatorCodes = [
         'ENI_RWE', 'SENIRE', 'EI_Save', 'EI_LR', 'SLI', 'GBpromo', 'VNGBI', 'R_CO2e',
         'R_S-water', 'Rcover', 'Rland_p', 'UBI_PNRA', 'GISapp', 'DISaster', 'ClimateAct',
@@ -1431,14 +1429,7 @@ app.post(
         'WasteInit', 'R_USWA_waste', 'RRWI', 'ConsWaste', 'WWT_I', 'DigWaste', 'LandfillEff', 'GHGIs'
       ];
 
-      // ✅ THÊM: CHỈ SỐ THEO LĨNH VỰC ĐANG SỬA
-      const indicatorByDomainRes = await client.query(
-        `SELECT code FROM Indicators WHERE domain_id = $1`,
-        [domainIdSelected]
-      );
-      const indicatorCodesByDomain = indicatorByDomainRes.rows.map(r => r.code);
-
-      // Hàm chuẩn hóa số (giữ nguyên)
+      // === HÀM CHUẨN HÓA SỐ ===
       const toNumber = (value) => {
         if (value === '' || value == null || value === undefined) return null;
         const cleaned = String(value).trim().replace(/\./g, '').replace(/,/g, '.');
@@ -1448,50 +1439,199 @@ app.post(
 
       const uploadedFiles = [];
 
-      // === XỬ LÝ DỮ LIỆU NESTED TỪ FORM ===
-      const submittedParams = {};
+      // === XỬ LÝ DỮ LIỆU NESTED ===
+      const params = {};
       for (const key of Object.keys(req.body)) {
         const match = key.match(/^(.+?)\[params\]\[(.+?)\]$/);
         if (match) {
           const [_, indicator, param] = match;
-          if (!submittedParams[indicator]) submittedParams[indicator] = {};
-          submittedParams[indicator][param] = req.body[key];
+          if (!params[indicator]) params[indicator] = { params: {}, reference: {} };
+          params[indicator].params[param] = req.body[key];
+        } else if (indicatorCodes.includes(key)) {
+          try {
+            const parsed = typeof req.body[key] === 'string' ? JSON.parse(req.body[key]) : req.body[key];
+            if (!params[key]) params[key] = { params: {}, reference: {} };
+            Object.assign(params[key].params, parsed.params || {});
+          } catch (e) { /* bỏ qua */ }
         }
       }
 
-      // === 1. XỬ LÝ CÁC CHỈ SỐ ĐƯỢC GỬI LÊN (CHỈ TRONG DOMAIN) ===
-      for (const indicator_code of Object.keys(submittedParams)) {
-        if (!indicatorCodesByDomain.includes(indicator_code)) continue; // ✅ SỬA
+      // === CHỈ XỬ LÝ NHỮNG CHỈ SỐ ĐƯỢC GỬI LÊN (TỨC LÀ ĐƯỢC TICK TRONG LĨNH VỰC ĐƯỢC NHẤN LƯU) ===
+      for (const indicator_code of Object.keys(params)) {
+        const indicatorData = params[indicator_code];
+        const rawParams = indicatorData.params || {};
 
-        const rawParams = submittedParams[indicator_code] || {};
+        // Chuẩn hóa params
         const paramsNum = Object.fromEntries(
           Object.entries(rawParams).map(([k, v]) => [k, toNumber(v)])
         );
 
+        // Nếu không có dữ liệu hợp lệ (tick nhưng rỗng hết) → skip, giữ nguyên cũ
         const hasValidData = Object.values(paramsNum).some(v => v !== null);
         if (!hasValidData) continue;
 
-        await processAndSaveIndicator(
-          client,
-          city, year, indicator_code, paramsNum, assessor, ip, userAgent,
-          uploadedFiles, req.files || []
+        const indicatorRes = await client.query(
+          'SELECT indicator_id, domain_id, unit_code FROM Indicators WHERE code = $1',
+          [indicator_code]
         );
-      }
+        if (indicatorRes.rows.length === 0) continue;
 
-      // === 2. LƯU NULL – CHỈ CHO CHỈ SỐ THUỘC DOMAIN ĐANG SỬA ===
-      for (const indicator_code of indicatorCodesByDomain) {
-        const submitted = submittedParams[indicator_code];
+        const { indicator_id, domain_id, unit_code } = indicatorRes.rows[0];
 
-        const hasData =
-          submitted &&
-          Object.values(submitted).some(v => toNumber(v) !== null);
+        let finalValue = null;
+        let levelToSave = null;
+        let scoreToSave = null;
+        let descriptionToSave = 'Chưa có dữ liệu';
 
-        if (hasData) continue;
+        let calculated = null;
+        if (formulas[indicator_code]) {
+          try {
+            calculated = formulas[indicator_code](paramsNum);
+            if (isNaN(calculated) || !isFinite(calculated)) calculated = null;
+          } catch (err) {
+            console.error(`Lỗi công thức ${indicator_code}:`, err.message);
+            calculated = null;
+          }
+        }
 
-        await processAndSaveIndicator(
-          client,
-          city, year, indicator_code, {}, assessor, ip, userAgent,
-          uploadedFiles, []
+        finalValue = calculated !== null ? parseFloat(calculated.toFixed(2)) : null;
+
+        if (unit_code === 'percent' && finalValue !== null) {
+          finalValue = Math.max(0, Math.min(100, finalValue));
+        }
+
+        if (finalValue !== null) {
+          const levelsRes = await client.query(
+            `SELECT level, score_value, description, min_value, max_value 
+             FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level ASC`,
+            [indicator_id]
+          );
+
+          let matched = false;
+          for (const row of levelsRes.rows) {
+            const min = row.min_value;
+            const max = row.max_value;
+            if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
+              levelToSave = row.level;
+              scoreToSave = row.score_value ?? null;
+              descriptionToSave = row.description || '';
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            descriptionToSave = 'Giá trị ngoài thang đánh giá';
+          }
+        }
+
+        const valueStr = finalValue !== null ? finalValue.toFixed(6) : null;
+        const paramsJson = JSON.stringify(paramsNum);
+
+        // Lấy giá trị cũ để ghi lịch sử
+        const oldRes = await client.query(
+          'SELECT value, score_awarded, level, description, params FROM Assessments_Template WHERE city = $1 AND year = $2 AND indicator_code = $3',
+          [city, year, indicator_code]
+        );
+        const oldValues = oldRes.rows[0] || null;
+
+        // === UPSERT ===
+        const upsertRes = await client.query(
+          `INSERT INTO Assessments_Template 
+           (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_DATE, $10, $11, $12)
+           ON CONFLICT (city, year, indicator_code) DO UPDATE SET
+             value = EXCLUDED.value,
+             unit_code = EXCLUDED.unit_code,
+             score_awarded = EXCLUDED.score_awarded,
+             assessor = EXCLUDED.assessor,
+             date = CURRENT_DATE,
+             level = EXCLUDED.level,
+             description = EXCLUDED.description,
+             params = EXCLUDED.params
+           RETURNING assessment_id`,
+          [
+            city, year, domain_id, indicator_id, indicator_code,
+            valueStr, unit_code, scoreToSave, assessor,
+            levelToSave, descriptionToSave, paramsJson
+          ]
+        );
+
+        const assessmentId = upsertRes.rows[0].assessment_id;
+
+        // === XỬ LÝ FILE ===
+        const files = req.files?.filter(f => 
+          f.fieldname.startsWith(`${indicator_code}[reference]`) && 
+          f.fieldname.endsWith('[]')
+        ) || [];
+
+        for (const file of files) {
+          const match = file.fieldname.match(/\[reference\]\[(.+?)\]\[\]$/);
+          if (!match) continue;
+          const paramName = match[1];
+
+          const safeFileName = `${year}_${city.replace(/[^a-zA-Z0-9]/g, '_')}_${indicator_code}_${paramName}_${file.originalname}`;
+
+          let driveLink = null;
+          try {
+            driveLink = await uploadToNextDrive(file.buffer, safeFileName, file.mimetype);
+            await client.query(
+              `INSERT INTO assessment_files
+               (assessment_id, param_name, file_name, file_type, drive_link, uploaded_at)
+               VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+               ON CONFLICT (assessment_id, param_name, file_name) DO UPDATE SET
+                 drive_link = EXCLUDED.drive_link,
+                 file_type = EXCLUDED.file_type,
+                 uploaded_at = CURRENT_TIMESTAMP`,
+              [assessmentId, paramName, file.originalname, file.mimetype, driveLink]
+            );
+            await client.query(
+              `UPDATE assessment_files SET file_data = NULL
+               WHERE assessment_id = $1 AND param_name = $2 AND file_name = $3`,
+              [assessmentId, paramName, file.originalname]
+            );
+
+            console.log(`[UPLOAD SUCCESS] ${indicator_code} | ${paramName} | ${file.originalname} → ${driveLink}`);
+            uploadedFiles.push({
+              indicator: indicator_code,
+              param: paramName,
+              name: file.originalname,
+              link: driveLink
+            });
+          } catch (driveErr) {
+            console.error(`[UPLOAD FAILED] ${file.originalname}:`, driveErr.message);
+            await client.query(
+              `INSERT INTO assessment_files (assessment_id, param_name, file_data, file_name, file_type)
+               VALUES ($1, $2, $3, $4, $5)
+               ON CONFLICT (assessment_id, param_name, file_name) DO UPDATE SET
+                 file_data = EXCLUDED.file_data, file_type = EXCLUDED.file_type`,
+              [assessmentId, paramName, file.buffer, file.originalname, file.mimetype]
+            );
+          }
+        }
+
+        await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
+
+        // Ghi lịch sử thay đổi
+        await client.query(
+          `INSERT INTO edit_history 
+           (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            'Assessments_Template',
+            `${city}_${year}_${indicator_code}`,
+            oldValues ? JSON.stringify(oldValues) : null,
+            JSON.stringify({
+              value: valueStr,
+              score_awarded: scoreToSave,
+              level: levelToSave,
+              description: descriptionToSave,
+              params: paramsJson
+            }),
+            assessor,
+            oldValues ? 'update' : 'insert',
+            ip,
+            userAgent
+          ]
         );
       }
 
@@ -1504,186 +1644,14 @@ app.post(
       res.redirect(`/dashboard?year=${year}&success=${encodeURIComponent(successMsg)}&files=${encodeURIComponent(JSON.stringify(uploadedFiles))}`);
 
     } catch (err) {
-      if (client) await client.query('ROLLBACK');
+      await client.query('ROLLBACK');
       console.error('Lỗi POST /cndl:', err);
       res.redirect(`/cndl?error=${encodeURIComponent('Lỗi hệ thống: ' + err.message)}`);
     } finally {
-      if (client) client.release();
+      client.release();
     }
   }
 );
-
-// === HÀM TÁCH RIÊNG: XỬ LÝ VÀ LƯU MỘT CHỈ SỐ (có data hoặc NULL) ===
-async function processAndSaveIndicator(
-  client, city, year, indicator_code, paramsNum, assessor, ip, userAgent, uploadedFiles, allFiles
-) {
-  const indicatorRes = await client.query(
-    'SELECT indicator_id, domain_id, unit_code FROM Indicators WHERE code = $1',
-    [indicator_code]
-  );
-  if (indicatorRes.rows.length === 0) return;
-
-  const { indicator_id, domain_id, unit_code } = indicatorRes.rows[0];
-
-  let finalValue = null;
-  let levelToSave = null;
-  let scoreToSave = null;
-  let descriptionToSave = 'Chưa có dữ liệu';
-
-  // Nếu có params → tính toán
-  if (Object.keys(paramsNum).length > 0 && Object.values(paramsNum).some(v => v !== null)) {
-    let calculated = null;
-    if (formulas[indicator_code]) {
-      try {
-        calculated = formulas[indicator_code](paramsNum);
-        if (isNaN(calculated) || !isFinite(calculated)) calculated = null;
-      } catch (err) {
-        console.error(`Lỗi công thức ${indicator_code}:`, err.message);
-        calculated = null;
-      }
-    }
-
-    finalValue = calculated !== null ? parseFloat(calculated.toFixed(2)) : null;
-
-    if (unit_code === 'percent' && finalValue !== null) {
-      finalValue = Math.max(0, Math.min(100, finalValue));
-    }
-
-    if (finalValue !== null) {
-      const levelsRes = await client.query(
-        `SELECT level, score_value, description, min_value, max_value 
-         FROM ScoringLevels WHERE indicator_id = $1 ORDER BY level ASC`,
-        [indicator_id]
-      );
-
-      let matched = false;
-      for (const row of levelsRes.rows) {
-        const min = row.min_value;
-        const max = row.max_value;
-        if ((min === null || finalValue >= min) && (max === null || finalValue < max)) {
-          levelToSave = row.level;
-          scoreToSave = row.score_value ?? null;
-          descriptionToSave = row.description || '';
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) {
-        descriptionToSave = 'Giá trị ngoài thang đánh giá';
-      }
-    }
-  }
-
-  const valueStr = finalValue !== null ? finalValue.toFixed(6) : null;
-  const paramsJson = JSON.stringify(paramsNum);
-
-  // Lấy giá trị cũ để ghi lịch sử
-  const oldRes = await client.query(
-    'SELECT value, score_awarded, level, description, params FROM Assessments_Template WHERE city = $1 AND year = $2 AND indicator_code = $3',
-    [city, year, indicator_code]
-  );
-  const oldValues = oldRes.rows[0] || null;
-
-  // === UPSERT ===
-  const upsertRes = await client.query(
-    `INSERT INTO Assessments_Template 
-     (city, year, domain_id, indicator_id, indicator_code, value, unit_code, score_awarded, assessor, date, level, description, params)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_DATE, $10, $11, $12)
-     ON CONFLICT (city, year, indicator_code) DO UPDATE SET
-       value = EXCLUDED.value,
-       unit_code = EXCLUDED.unit_code,
-       score_awarded = EXCLUDED.score_awarded,
-       assessor = EXCLUDED.assessor,
-       date = CURRENT_DATE,
-       level = EXCLUDED.level,
-       description = EXCLUDED.description,
-       params = EXCLUDED.params
-     RETURNING assessment_id`,
-    [
-      city, year, domain_id, indicator_id, indicator_code,
-      valueStr, unit_code, scoreToSave, assessor,
-      levelToSave, descriptionToSave, paramsJson
-    ]
-  );
-
-  const assessmentId = upsertRes.rows[0].assessment_id;
-
-  // === XỬ LÝ FILE (chỉ khi có file) ===
-  const files = allFiles.filter(f => 
-    f.fieldname.startsWith(`${indicator_code}[reference]`) && 
-    f.fieldname.endsWith('[]')
-  ) || [];
-
-  for (const file of files) {
-    const match = file.fieldname.match(/\[reference\]\[(.+?)\]\[\]$/);
-    if (!match) continue;
-    const paramName = match[1];
-
-    const safeFileName = `${year}_${city.replace(/[^a-zA-Z0-9]/g, '_')}_${indicator_code}_${paramName}_${file.originalname}`;
-
-    let driveLink = null;
-    try {
-      driveLink = await uploadToNextDrive(file.buffer, safeFileName, file.mimetype);
-      await client.query(
-        `INSERT INTO assessment_files
-         (assessment_id, param_name, file_name, file_type, drive_link, uploaded_at)
-         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
-         ON CONFLICT (assessment_id, param_name, file_name) DO UPDATE SET
-           drive_link = EXCLUDED.drive_link,
-           file_type = EXCLUDED.file_type,
-           uploaded_at = CURRENT_TIMESTAMP`,
-        [assessmentId, paramName, file.originalname, file.mimetype, driveLink]
-      );
-      await client.query(
-        `UPDATE assessment_files SET file_data = NULL
-         WHERE assessment_id = $1 AND param_name = $2 AND file_name = $3`,
-        [assessmentId, paramName, file.originalname]
-      );
-
-      console.log(`[UPLOAD SUCCESS] ${indicator_code} | ${paramName} | ${file.originalname} → ${driveLink}`);
-      uploadedFiles.push({
-        indicator: indicator_code,
-        param: paramName,
-        name: file.originalname,
-        link: driveLink
-      });
-    } catch (driveErr) {
-      console.error(`[UPLOAD FAILED] ${file.originalname}:`, driveErr.message);
-      await client.query(
-        `INSERT INTO assessment_files (assessment_id, param_name, file_data, file_name, file_type)
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (assessment_id, param_name, file_name) DO UPDATE SET
-           file_data = EXCLUDED.file_data, file_type = EXCLUDED.file_type`,
-        [assessmentId, paramName, file.buffer, file.originalname, file.mimetype]
-      );
-    }
-  }
-
-  await client.query(`UPDATE Assessments_Template SET reference_file = NULL WHERE assessment_id = $1`, [assessmentId]);
-
-  // Ghi lịch sử thay đổi
-  await client.query(
-    `INSERT INTO edit_history 
-     (table_name, record_id, old_values, new_values, changed_by, change_type, ip_address, user_agent)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [
-      'Assessments_Template',
-      `${city}_${year}_${indicator_code}`,
-      oldValues ? JSON.stringify(oldValues) : null,
-      JSON.stringify({
-        value: valueStr,
-        score_awarded: scoreToSave,
-        level: levelToSave,
-        description: descriptionToSave,
-        params: paramsJson
-      }),
-      assessor,
-      oldValues ? 'update' : 'insert',
-      ip,
-      userAgent
-    ]
-  );
-}
 // GET /cndl - Trang nhập liệu (giữ nguyên hoàn toàn)
 app.get('/cndl', authenticateToken, async (req, res) => {
   try {
