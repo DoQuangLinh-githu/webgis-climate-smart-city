@@ -2669,21 +2669,23 @@ app.post('/refresh-token', (req, res) => {
     res.status(401).json({ error: 'Token không hợp lệ' });
   }
 });
-// Route cho trang Mô tả Dữ liệu
-app.get('/motadulieu', async (req, res) => {
+// Tuyến đường GET /motadulieu - Đồng bộ với phong cách /hsnd
+app.get('/motadulieu', authenticateToken, async (req, res) => {
   try {
-    // Kiểm tra đăng nhập (nếu bạn dùng middleware auth)
-    if (!req.user) {
-      return res.redirect('/login');
-    }
-
     res.render('motadulieu', {
       title: 'Mô Tả Dữ Liệu - Climate Smart City',
-      user: req.user // truyền user để sidebar hiển thị đúng
+      user: req.user,
+      error: req.query.error || null,
+      success: req.query.success || null
     });
   } catch (err) {
-    console.error('Lỗi render motadulieu:', err);
-    res.status(500).send('Lỗi server');
+    console.error('❌ Lỗi GET /motadulieu:', err.message);
+    res.render('motadulieu', {
+      title: 'Mô Tả Dữ Liệu - Climate Smart City',
+      user: req.user || null,
+      error: 'Lỗi khi tải trang mô tả dữ liệu',
+      success: null
+    });
   }
 });
 // Tuyến đường GET /logout
