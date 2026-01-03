@@ -3536,45 +3536,37 @@
             });
         });
 
-        // === SUBMIT FORM – ĐÃ SỬA: XỬ LÝ SECTION ẨN BẰNG CÁCH XÓA INPUT ===
-        document.querySelectorAll('form').forEach(form => {
-            form.addEventListener('submit', function (e) {
-                // Lấy tất cả các section (visible + hidden)
-                const allSections = form.querySelectorAll('.indicator-section');
+        // === SUBMIT FORM – FIX LỖI NULL ===
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', function () {
+        const allSections = form.querySelectorAll('.indicator-section');
 
-                allSections.forEach(section => {
-                    const indicatorCode = section.id.replace('section_', '');
-                    const inputs = section.querySelectorAll(
-                        `input[name^="${indicatorCode}[params]"], select[name^="${indicatorCode}[params]"]`
-                    );
+        allSections.forEach(section => {
+            const indicatorCode = section.id.replace('section_', '');
+            const checkbox = document.getElementById('check_' + indicatorCode);
 
-                    // Nếu section đang ẩn → xóa hoàn toàn các input để KHÔNG submit gì cho indicator này
-                    if (section.style.display === 'none' || section.style.display === '') {
-                        inputs.forEach(input => input.remove());
-                        return;
-                    }
+            const inputs = section.querySelectorAll(
+                `input[name^="${indicatorCode}[params]"], select[name^="${indicatorCode}[params]"]`
+            );
 
-                    // Nếu section visible (được tick)
-                    let hasFilledValue = false;
-                    inputs.forEach(input => {
-                        if (input.value.trim() !== '') {
-                            hasFilledValue = true;
-                        }
-                    });
+            // ❗ CHỈ DỰA VÀO CHECKBOX
+            if (!checkbox || !checkbox.checked) {
+                inputs.forEach(input => input.remove());
+                return;
+            }
 
-                    // Nếu tick nhưng không nhập gì → set rỗng (backend sẽ xử lý NULL)
-                    if (!hasFilledValue) {
-                        inputs.forEach(input => {
-                            input.value = '';
-                        });
-                    }
-                    // Nếu có dữ liệu → giữ nguyên, submit bình thường
-                });
-
-                // Tiếp tục submit form bình thường sau khi xử lý
+            // Nếu được tick nhưng không nhập gì → để rỗng
+            let hasFilledValue = false;
+            inputs.forEach(input => {
+                if (input.value.trim() !== '') hasFilledValue = true;
             });
+
+            if (!hasFilledValue) {
+                inputs.forEach(input => input.value = '');
+            }
         });
     });
+});
 </script>
 </body>
 </html>
