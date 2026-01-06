@@ -19,6 +19,7 @@ const { uploadToNextDrive } = require('./drive-multi.js')
 const router = express.Router();
 const pdfMake = require('pdfmake');
 const pdf = require('html-pdf');
+const { Converter } = require('pdf2docx');
 
 console.log('🚀 Khởi động hệ thống Climate Smart City...');
 
@@ -2303,14 +2304,358 @@ app.post(
 );
 
 // Tuyến đường GET /xbtk
-app.get('/xbtk', authenticateToken, async (req, res) => {
-  res.render('xbtk', {
-    user: req.user,
-    error: req.query.error,
-    success: req.query.success,
-  });
+app.get('/xbtk', verifyToken, async (req, res) => {
+  try {
+    res.render('xbtk', { user: req.user, error: req.query.error, success: req.query.success });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+});
+app.get('/api/metadata/list', verifyToken, async (req, res) => {
+  try {
+    const { donvi, linhvuc } = req.query;
+    let query = 'SELECT * FROM public.metadata_chi_so';
+    const params = [];
+    let conditions = [];
+
+    if (donvi) {
+      conditions.push('don_vi_cung_cap ILIKE $' + (params.length + 1));
+      params.push(`%${donvi}%`);
+    }
+    if (linhvuc) {
+      conditions.push('linh_vuc = $' + (params.length + 1));
+      params.push(linhvuc);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+    query += ' ORDER BY stt ASC';
+
+    const result = await pool.query(query, params);
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Lỗi tải dữ liệu' });
+  }
+});
+// Helper export Excel (dùng chung cho metadata và kết quả)
+async function exportToExcel(res, data, filename, columns) {
+  try {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Data');
+
+    // Thêm header
+    sheet.addRow(columns.map(col => col.header));
+
+    // Thêm dữ liệu
+    data.forEach(row => {
+      sheet.addRow(columns.map(col => row[col.key] ?? '-'));
+    });
+
+    // Định dạng header
+    const headerRow = sheet.getRow(1);
+    headerRow.font = { bold: true };
+    headerRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFD9E1FA' }
+    };
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    // Tự động điều chỉnh độ rộng cột
+    sheet.columns = columns.map(col => ({ width: Math.max(col.header.length + 5, 15) }));
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=${encodeURIComponent(filename)}.xlsx`);
+
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Excel export error:', err);
+    if (!res.headersSent) res.status(500).json({ error: 'Lỗi khi xuất file Excel' });
+  }
+}
+
+// Helper export PDF (dùng chung)
+async function exportToPDF(res, data, filename, columns, title = 'Báo Cáo') {
+  try {
+    const doc = new PDFDocument({ margin: 40, size: 'A4', layout: 'landscape' });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename=${encodeURIComponent(filename)}.pdf`);
+    doc.pipe(res);
+
+    // Tiêu đề
+    doc.font('Helvetica-Bold').fontSize(20).text(title, { align: 'center' });
+    doc.moveDown(1.5);
+
+    // Thông tin thời gian
+    doc.font('Helvetica').fontSize(10).text(`Ngày xuất: ${new Date().toLocaleString('vi-VN')}`, { align: 'right' });
+    doc.moveDown(1);
+
+    const tableTop = doc.y;
+    const colWidth = 700 / columns.length;
+    let y = tableTop;
+
+    // Vẽ header
+    doc.font('Helvetica-Bold').fontSize(11);
+    columns.forEach((col, i) => {
+      doc.text(col.header, 50 + i * colWidth, y, { width: colWidth, align: 'center' });
+    });
+
+    // Đường kẻ dưới header
+    y += 20;
+    doc.moveTo(50, y).lineTo(750, y).stroke();
+    y += 10;
+
+    // Vẽ dữ liệu
+    doc.font('Helvetica').fontSize(10);
+    data.forEach(row => {
+      columns.forEach((col, i) => {
+        const value = row[col.key] ?? '-';
+        doc.text(String(value), 50 + i * colWidth, y, { width: colWidth, align: 'center' });
+      });
+      y += 18;
+
+      // Nếu gần hết trang thì thêm trang mới
+      if (y > 520) {
+        doc.addPage();
+        y = 60;
+        // Vẽ lại header trên trang mới
+        doc.font('Helvetica-Bold').fontSize(11);
+        columns.forEach((col, i) => {
+          doc.text(col.header, 50 + i * colWidth, 40, { width: colWidth, align: 'center' });
+        });
+        doc.moveTo(50, 60).lineTo(750, 60).stroke();
+        y += 30;
+      }
+    });
+
+    // Footer
+    doc.fontSize(9).text('WebGIS Climate Smart City - TP. Hồ Chí Minh', 50, 570, { align: 'center' });
+
+    doc.end();
+  } catch (err) {
+    console.error('PDF export error:', err);
+    if (!res.headersSent) res.status(500).json({ error: 'Lỗi khi xuất file PDF' });
+  }
+}
+
+// Helper export CSV
+async function exportToCSV(res, data, filename, columns) {
+  try {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Data');
+
+    sheet.addRow(columns.map(col => col.header));
+    data.forEach(row => {
+      sheet.addRow(columns.map(col => row[col.key] ?? '-'));
+    });
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename=${encodeURIComponent(filename)}.csv`);
+
+    await workbook.csv.write(res);
+    res.end();
+  } catch (err) {
+    console.error('CSV export error:', err);
+    if (!res.headersSent) res.status(500).json({ error: 'Lỗi khi xuất file CSV' });
+  }
+}
+
+// ==================== EXPORT ROUTES ====================
+
+// 1. Export Metadata - Excel
+app.get('/export/metadata/excel', verifyToken, async (req, res) => {
+  try {
+    const { year, selected, donvi, linhvuc } = req.query;
+    if (!year) return res.status(400).json({ error: 'Thiếu tham số year' });
+
+    let query = 'SELECT * FROM public.metadata_chi_so';
+    const params = [];
+    const conditions = [];
+
+    if (selected) {
+      const ids = selected.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+      if (ids.length > 0) {
+        conditions.push(`id = ANY($${params.length + 1})`);
+        params.push(ids);
+      }
+    } else {
+      if (donvi) {
+        conditions.push(`don_vi_cung_cap ILIKE $${params.length + 1}`);
+        params.push(`%${donvi}%`);
+      }
+      if (linhvuc) {
+        conditions.push(`linh_vuc = $${params.length + 1}`);
+        params.push(linhvuc);
+      }
+    }
+
+    if (conditions.length > 0) query += ' WHERE ' + conditions.join(' AND ');
+    query += ' ORDER BY stt ASC';
+
+    const result = await pool.query(query, params);
+
+    const columns = [
+      { header: 'STT', key: 'stt' },
+      { header: 'Loại số liệu', key: 'loai_so_lieu' },
+      { header: 'Mô tả', key: 'mo_ta' },
+      { header: 'Đơn vị', key: 'don_vi' },
+      { header: 'Lĩnh vực', key: 'linh_vuc' },
+      { header: 'Chỉ số', key: 'chi_so' },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap' },
+      { header: 'Lưu ý', key: 'luu_y' }
+    ];
+
+    await exportToExcel(res, result.rows, `Metadata_Chi_So_${year}`, columns);
+  } catch (err) {
+    console.error('Export metadata Excel error:', err);
+    res.status(500).json({ error: 'Lỗi xuất dữ liệu metadata' });
+  }
 });
 
+// 2. Export Metadata - PDF
+app.get('/export/metadata/pdf', verifyToken, async (req, res) => {
+  try {
+    const { year, selected, donvi, linhvuc } = req.query;
+    if (!year) return res.status(400).json({ error: 'Thiếu tham số year' });
+
+    // Logic truy vấn giống hệt route Excel
+    let query = 'SELECT * FROM public.metadata_chi_so';
+    const params = [];
+    const conditions = [];
+
+    if (selected) {
+      const ids = selected.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+      if (ids.length > 0) {
+        conditions.push(`id = ANY($${params.length + 1})`);
+        params.push(ids);
+      }
+    } else {
+      if (donvi) {
+        conditions.push(`don_vi_cung_cap ILIKE $${params.length + 1}`);
+        params.push(`%${donvi}%`);
+      }
+      if (linhvuc) {
+        conditions.push(`linh_vuc = $${params.length + 1}`);
+        params.push(linhvuc);
+      }
+    }
+
+    if (conditions.length > 0) query += ' WHERE ' + conditions.join(' AND ');
+    query += ' ORDER BY stt ASC';
+
+    const result = await pool.query(query, params);
+
+    const columns = [
+      { header: 'STT', key: 'stt' },
+      { header: 'Loại số liệu', key: 'loai_so_lieu' },
+      { header: 'Mô tả', key: 'mo_ta' },
+      { header: 'Đơn vị', key: 'don_vi' },
+      { header: 'Lĩnh vực', key: 'linh_vuc' },
+      { header: 'Chỉ số', key: 'chi_so' },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap' },
+      { header: 'Lưu ý', key: 'luu_y' }
+    ];
+
+    await exportToPDF(res, result.rows, `Metadata_Chi_So_${year}`, columns, 'Báo Cáo Metadata Chỉ Số');
+  } catch (err) {
+    console.error('Export metadata PDF error:', err);
+    if (!res.headersSent) res.status(500).json({ error: 'Lỗi xuất PDF metadata' });
+  }
+});
+
+// 3. Export Kết Quả Đánh Giá - Excel
+app.get('/export/result/excel', verifyToken, async (req, res) => {
+  try {
+    const { year } = req.query;
+    if (!year) return res.status(400).json({ error: 'Thiếu tham số year' });
+
+    const query = `
+      SELECT chi_so, gia_tri, diem_so, cap_do, mo_ta, don_vi 
+      FROM public.ket_qua_danh_gia 
+      WHERE year = $1 
+      ORDER BY chi_so ASC
+    `;
+    const result = await pool.query(query, [year]);
+
+    const columns = [
+      { header: 'Chỉ số', key: 'chi_so' },
+      { header: 'Giá trị', key: 'gia_tri' },
+      { header: 'Điểm số', key: 'diem_so' },
+      { header: 'Cấp độ', key: 'cap_do' },
+      { header: 'Mô tả', key: 'mo_ta' },
+      { header: 'Đơn vị', key: 'don_vi' }
+    ];
+
+    await exportToExcel(res, result.rows, `Ket_Qua_Danh_Gia_${year}`, columns);
+  } catch (err) {
+    console.error('Export result Excel error:', err);
+    res.status(500).json({ error: 'Lỗi xuất kết quả đánh giá' });
+  }
+});
+
+// 4. Export Kết Quả Đánh Giá - PDF
+app.get('/export/result/pdf', verifyToken, async (req, res) => {
+  try {
+    const { year } = req.query;
+    if (!year) return res.status(400).json({ error: 'Thiếu tham số year' });
+
+    const query = `
+      SELECT chi_so, gia_tri, diem_so, cap_do, mo_ta, don_vi 
+      FROM public.ket_qua_danh_gia 
+      WHERE year = $1 
+      ORDER BY chi_so ASC
+    `;
+    const result = await pool.query(query, [year]);
+
+    const columns = [
+      { header: 'Chỉ số', key: 'chi_so' },
+      { header: 'Giá trị', key: 'gia_tri' },
+      { header: 'Điểm số', key: 'diem_so' },
+      { header: 'Cấp độ', key: 'cap_do' },
+      { header: 'Mô tả', key: 'mo_ta' },
+      { header: 'Đơn vị', key: 'don_vi' }
+    ];
+
+    await exportToPDF(res, result.rows, `Ket_Qua_Danh_Gia_${year}`, columns, `Báo Cáo Kết Quả Đánh Giá Năm ${year}`);
+  } catch (err) {
+    console.error('Export result PDF error:', err);
+    if (!res.headersSent) res.status(500).json({ error: 'Lỗi xuất PDF kết quả' });
+  }
+});
+
+// 5. Export Kết Quả Đánh Giá - CSV
+app.get('/export/result/csv', verifyToken, async (req, res) => {
+  try {
+    const { year } = req.query;
+    if (!year) return res.status(400).json({ error: 'Thiếu tham số year' });
+
+    const query = `
+      SELECT chi_so, gia_tri, diem_so, cap_do, mo_ta, don_vi 
+      FROM public.ket_qua_danh_gia 
+      WHERE year = $1 
+      ORDER BY chi_so ASC
+    `;
+    const result = await pool.query(query, [year]);
+
+    const columns = [
+      { header: 'Chỉ số', key: 'chi_so' },
+      { header: 'Giá trị', key: 'gia_tri' },
+      { header: 'Điểm số', key: 'diem_so' },
+      { header: 'Cấp độ', key: 'cap_do' },
+      { header: 'Mô tả', key: 'mo_ta' },
+      { header: 'Đơn vị', key: 'don_vi' }
+    ];
+
+    await exportToCSV(res, result.rows, `Ket_Qua_Danh_Gia_${year}`, columns);
+  } catch (err) {
+    console.error('Export result CSV error:', err);
+    res.status(500).json({ error: 'Lỗi xuất CSV kết quả' });
+  }
+});
 // Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
 app.post('/upload/pdf-to-word', authenticateToken, checkRole('admin'), upload.single('pdfFile'), async (req, res) => {
   try {
