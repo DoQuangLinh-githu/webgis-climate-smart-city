@@ -295,75 +295,80 @@
                 </div>
             </nav>
 
-            <!-- Main Content -->
-            <main class="col-md-9 col-lg-10 main-content">
-                <div class="page-header">
-                    <h1 class="page-title"><i class="fas fa-file-export"></i> Xuất Báo Cáo</h1>
-                    <p style="color: #cbd5e1;">Xuất báo cáo mô tả dữ liệu hoặc kết quả đánh giá thực tế theo năm</p>
-                </div>
+            <!-- ==================== MAIN CONTENT ==================== -->
+<main class="col-md-9 col-lg-10 main-content">
 
-                <% if (error) { %>
-                    <div class="alert alert-danger mb-4"><%= error %></div>
-                <% } %>
-                <% if (success) { %>
-                    <div class="alert alert-success mb-4"><%= success %></div>
-                <% } %>
+    <!-- PAGE HEADER (CHỈ 1 LẦN – ĐÚNG CHUẨN) -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-file-export"></i> Xuất Báo Cáo
+        </h1>
+        <p style="color: #cbd5e1;">
+            Xuất báo cáo mô tả dữ liệu hoặc kết quả đánh giá thực tế theo năm
+        </p>
+    </div>
 
-                <!-- Card Bộ Lọc Cơ Bản -->
-                <div class="field-card">
-                    <div class="field-header">
-                        <h5><i class="fas fa-filter"></i> Bộ Lọc Cơ Bản</h5>
-                    </div>
-                    <div class="p-4">
-                        <p class="mb-4 text-muted">Chọn bộ lọc để thu hẹp phạm vi dữ liệu:</p>
+    <!-- THÔNG BÁO -->
+    <% if (error) { %>
+        <div class="alert alert-danger mb-4">
+            <%= error %>
+        </div>
+    <% } %>
 
-                        <form id="filterForm">
-                            <div class="row g-4 mb-4">
-                                <!-- Năm -->
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold"><i class="fas fa-calendar-alt text-primary me-2"></i>Chọn năm</label>
-                                    <select class="form-select" id="year">
-                                        <% for(let y = new Date().getFullYear(); y >= new Date().getFullYear() - 4; y--) { %>
-                                            <option value="<%= y %>" <%= y === new Date().getFullYear() ? 'selected' : '' %>><%= y %></option>
-                                        <% } %>
-                                    </select>
-                                </div>
+    <% if (success) { %>
+        <div class="alert alert-success mb-4">
+            <%= success %>
+        </div>
+    <% } %>
 
-                                <!-- Đơn vị cung cấp (chỉ dùng cho báo cáo mô tả) -->
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold"><i class="fas fa-building text-primary me-2"></i>Đơn vị cung cấp</label>
-                                    <select class="form-select" id="donvi">
-                                        <option value="">Tất cả đơn vị</option>
-                                        <option>EVN HCM</option>
-                                        <option>Sở Công thương Tp.HCM</option>
-                                        <option>Sở Nông nghiệp và Môi trường TP.HCM</option>
-                                        <option>Sở Xây Dựng Tp.HCM</option>
-                                        <option>Sở Quy hoạch – Kiến trúc TP.HCM</option>
-                                        <option>Cục thống kê TP. Hồ Chí Minh</option>
-                                        <option>SAWACO</option>
-                                        <option>Sở Xây dựng, Sở Quy hoạch – Kiến trúc</option>
-                                    </select>
-                                </div>
+    <!-- ==================== BỘ LỌC DỮ LIỆU ==================== -->
+    <div class="field-card">
+        <div class="field-header">
+            <h5>
+                <i class="fas fa-filter"></i> Bộ lọc dữ liệu
+            </h5>
+        </div>
 
-                                <!-- Lĩnh vực (chỉ dùng cho báo cáo mô tả) -->
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold"><i class="fas fa-layer-group text-primary me-2"></i>Lĩnh vực</label>
-                                    <select class="form-select" id="linhvuc">
-                                        <option value="">Tất cả lĩnh vực</option>
-                                        <option value="LV1">LV1 - Năng lượng</option>
-                                        <option value="LV2">LV2 - Quy hoạch đô thị & Môi trường</option>
-                                        <option value="LV3">LV3 - Giao thông vận tải</option>
-                                        <option value="LV4">LV4 - Quản lý nước</option>
-                                        <option value="LV5">LV5 - Quản lý chất thải</option>
-                                    </select>
-                                </div>
-                            </div>
+        <div class="row g-3 p-3">
 
-                            <!-- Bộ lọc đang áp dụng -->
-                            <div id="activeFilters" class="mb-4"></div>
-                        </form>
-                    </div>
-                </div>
+            <!-- NĂM -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Năm</label>
+                <select id="year" class="form-select">
+                    <option value="2023">2023</option>
+                    <option value="2024" selected>2024</option>
+                    <option value="2025">2025</option>
+                </select>
+            </div>
+
+            <!-- ĐƠN VỊ CUNG CẤP -->
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Đơn vị cung cấp</label>
+                <input
+                    id="donvi"
+                    class="form-control"
+                    placeholder="VD: Sở TNMT, EVN"
+                >
+            </div>
+
+            <!-- LĨNH VỰC -->
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Lĩnh vực</label>
+                <select id="linhvuc" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="LV1">LV1</option>
+                    <option value="LV2">LV2</option>
+                    <option value="LV3">LV3</option>
+                    <option value="LV4">LV4</option>
+                    <option value="LV5">LV5</option>
+                </select>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HIỂN THỊ FILTER ĐANG ÁP DỤNG -->
+    <div id="activeFilters" class="mb-4"></div>
 
                 <!-- Card Chọn Chỉ Số -->
                 <div class="field-card">
