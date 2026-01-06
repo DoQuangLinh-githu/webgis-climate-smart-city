@@ -693,7 +693,13 @@ app.get('/api/file', async (req, res) => {
     res.status(500).send('Lỗi server');
   }
 });
-
+// Middleware kiểm tra admin (nếu chưa có)
+function isAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+  next();
+}
 // Middleware xác thực token
 function authenticateToken(req, res, next) {
   const token = req.cookies.token;
