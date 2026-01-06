@@ -19,17 +19,14 @@
             --dark: #0f172a;
             --light: #f8fafc;
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
             font-family: 'Inter', 'Segoe UI', sans-serif;
             color: #f8fafc;
             min-height: 100vh;
         }
-
-        /* Sidebar - THAY ĐỔI từ light sang dark mode */
+        /* Sidebar */
         .sidebar {
             position: fixed;
             left: 0;
@@ -44,21 +41,18 @@
             z-index: 1000;
             transition: transform 0.3s ease;
         }
-
         .sidebar-header {
             text-align: center;
             padding: 20px 0;
             border-bottom: 1px solid rgba(59, 130, 246, 0.3);
             margin-bottom: 20px;
         }
-
         .sidebar-header h5 {
             color: var(--primary);
             font-weight: 800;
             font-size: 1.4rem;
             margin-bottom: 5px;
         }
-
         .nav-link {
             color: #cbd5e1;
             padding: 14px 18px;
@@ -72,7 +66,6 @@
             position: relative;
             overflow: hidden;
         }
-
         .nav-link::before {
             content: '';
             position: absolute;
@@ -84,18 +77,15 @@
             transition: width 0.3s ease;
             z-index: -1;
         }
-
         .nav-link:hover::before,
         .nav-link.active::before {
             width: 100%;
         }
-
         .nav-link:hover,
         .nav-link.active {
             color: white;
             transform: translateX(5px);
         }
-
         .user-info {
             margin-top: 20px;
             padding: 18px;
@@ -104,14 +94,12 @@
             border-radius: 12px;
             text-align: center;
         }
-
-        /* Main Content - THAY ĐỔI layout */
+        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
         }
-
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(59, 130, 246, 0.4);
@@ -122,7 +110,6 @@
             position: relative;
             overflow: hidden;
         }
-
         .page-header::before {
             content: '';
             position: absolute;
@@ -132,7 +119,6 @@
             height: 4px;
             background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
-
         .page-title {
             font-size: 2.5rem;
             font-weight: 900;
@@ -140,8 +126,6 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-
-        /* GIỮ NGUYÊN field-card nhưng đổi màu dark */
         .field-card {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(59, 130, 246, 0.3);
@@ -151,13 +135,11 @@
             backdrop-filter: blur(10px);
             transition: all 0.3s ease;
         }
-
         .field-card:hover {
             transform: translateY(-8px);
             box-shadow: 0 15px 35px rgba(59, 130, 246, 0.3);
             border-color: var(--primary);
         }
-
         .field-header {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white;
@@ -167,31 +149,18 @@
             font-weight: 600;
             margin: -30px -30px 25px -30px;
         }
-
-        .form-control {
+        .form-control, .form-select {
             background: rgba(30, 41, 59, 0.8);
             border: 1px solid rgba(59, 130, 246, 0.4);
             color: #f8fafc;
             border-radius: 12px;
             padding: 14px 18px;
         }
-
-        .form-control:focus {
+        .form-control:focus, .form-select:focus {
             background: rgba(30, 41, 59, 0.95);
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
-
-        .form-control::file-selector-button {
-            background: var(--primary);
-            border: none;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 10px;
-            margin-right: 15px;
-            cursor: pointer;
-        }
-
         .btn-primary {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             border: none;
@@ -201,68 +170,54 @@
             transition: all 0.3s ease;
             color: #fff;
         }
-
         .btn-primary:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
         }
-
-        .filter-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
+        .btn-export-pdf {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+        }
+        .btn-export-excel {
+            background: linear-gradient(90deg, #16a34a, #15803d);
+        }
+        .filter-tag {
+            display: inline-flex;
             align-items: center;
-        }
-
-        .alert {
+            gap: 8px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
             border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+        .filter-tag button {
+            background: none;
             border: none;
-            padding: 1rem 1.5rem;
-            backdrop-filter: blur(10px);
+            color: #f87171;
+            cursor: pointer;
         }
-
         @media (max-width: 768px) {
-            .sidebar { 
-                transform: translateX(-100%); 
-                border-radius: 0;
+            .sidebar {
+                transform: translateX(-100%);
             }
-            .sidebar.active { 
-                transform: translateX(0); 
+            .sidebar.active {
+                transform: translateX(0);
             }
-            .main-content { 
-                margin-left: 0; 
-                padding: 20px; 
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
             }
-            .field-header {
-                margin: -20px -20px 20px -20px;
-                border-radius: 10px 10px 0 0;
-            }
-            .filter-group {
-                justify-content: center;
-                gap: 0.75rem;
-            }
-        }
-
-        @keyframes slideInLeft {
-            from { transform: translateX(-20px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
-    <!-- THÊM mobile toggle button -->
     <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg z-index-2000" onclick="toggleSidebar()">
         <i class="fas fa-bars"></i>
     </button>
 
     <div class="main-container">
         <div class="row">
-            <!-- Sidebar - GIỮ NGUYÊN cấu trúc nhưng đổi style -->
+            <!-- Sidebar -->
             <nav class="col-md-3 col-lg-2 d-md-block sidebar" id="sidebar">
                 <div class="sidebar-header">
                     <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
@@ -291,44 +246,125 @@
                 </div>
             </nav>
 
-            <!-- Main content - GIỮ NGUYÊN nhưng đổi layout -->
+            <!-- Main content -->
             <main class="col-md-9 col-lg-10 main-content">
-                <!-- THÊM page-header mới -->
                 <div class="page-header">
                     <h1 class="page-title"><i class="fas fa-file-export"></i> Xuất Báo Cáo</h1>
                     <p style="color: #cbd5e1;">Xuất dữ liệu báo cáo hoặc chuyển đổi file PDF sang Word</p>
                 </div>
 
                 <% if (error) { %>
-                    <div class="alert alert-danger animate__animated animate__shakeX mb-4"><%= error %></div>
+                    <div class="alert alert-danger mb-4"><%= error %></div>
                 <% } %>
                 <% if (success) { %>
-                    <div class="alert alert-success animate__animated animate__bounceIn mb-4"><%= success %></div>
+                    <div class="alert alert-success mb-4"><%= success %></div>
                 <% } %>
 
-                <!-- GIỮ NGUYÊN field-card 1 -->
-                <div class="field-card animate__animated animate__fadeIn">
+                <!-- Card Xuất Báo Cáo - ĐÃ THÊM LỌC NÂNG CAO -->
+                <div class="field-card">
                     <div class="field-header">
                         <h5><i class="fas fa-download"></i> Xuất Báo Cáo</h5>
                     </div>
-                    <div class="card-body p-4">
-                        <p class="mb-3 text-muted">Chọn định dạng báo cáo để xuất dữ liệu:</p>
-                        <div class="filter-group mb-3">
-                            <a href="/export/pdf?year=<%= new Date().getFullYear() %>" 
-                                class="btn btn-primary">
-                                <i class="fas fa-file-pdf me-2"></i>Xuất Báo Cáo PDF
-                            </a>
-                            <a href="/export/excel?year=<%= new Date().getFullYear() %>" 
-                                class="btn btn-primary">
-                                <i class="fas fa-file-excel me-2"></i>Xuất Báo Cáo Excel
-                            </a>
-                        </div>
+                    <div class="p-4">
+                        <p class="mb-4 text-muted">Tùy chọn lọc dữ liệu báo cáo theo nhu cầu:</p>
+
+                        <form id="exportForm">
+                            <div class="row g-4 mb-4">
+                                <!-- Năm -->
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold"><i class="fas fa-calendar-alt me-2 text-primary"></i>Chọn năm</label>
+                                    <select class="form-select" id="year">
+                                        <% for(let y = new Date().getFullYear(); y >= new Date().getFullYear() - 4; y--) { %>
+                                            <option value="<%= y %>" <%= y === new Date().getFullYear() ? 'selected' : '' %>><%= y %></option>
+                                        <% } %>
+                                    </select>
+                                </div>
+
+                                <!-- Đơn vị cung cấp -->
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold"><i class="fas fa-building me-2 text-primary"></i>Đơn vị cung cấp</label>
+                                    <select class="form-select" id="donvi">
+                                        <option value="">Tất cả đơn vị</option>
+                                        <option>EVN HCM</option>
+                                        <option>Sở Công thương Tp.HCM</option>
+                                        <option>Sở Nông nghiệp và Môi trường TP.HCM</option>
+                                        <option>Sở Xây Dựng Tp.HCM</option>
+                                        <option>Sở Quy hoạch – Kiến trúc TP.HCM</option>
+                                        <option>Cục thống kê TP. Hồ Chí Minh</option>
+                                        <option>SAWACO</option>
+                                        <option>Sở Xây dựng, Sở Quy hoạch – Kiến trúc</option>
+                                    </select>
+                                </div>
+
+                                <!-- Lĩnh vực -->
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold"><i class="fas fa-layer-group me-2 text-primary"></i>Lĩnh vực</label>
+                                    <select class="form-select" id="linhvuc">
+                                        <option value="">Tất cả lĩnh vực</option>
+                                        <option value="LV1">LV1 - Năng lượng</option>
+                                        <option value="LV2">LV2 - Quy hoạch đô thị & Môi trường</option>
+                                        <option value="LV3">LV3 - Giao thông vận tải</option>
+                                        <option value="LV4">LV4 - Quản lý nước</option>
+                                        <option value="LV5">LV5 - Quản lý chất thải</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Hiển thị bộ lọc đang áp dụng -->
+                            <div id="activeFilters" class="mb-4"></div>
+
+                            <!-- Nút xuất -->
+                            <div class="d-flex flex-wrap gap-3">
+                                <button type="button" id="exportPdf" class="btn btn-danger btn-export-pdf">
+                                    <i class="fas fa-file-pdf me-2"></i>Xuất Báo Cáo PDF
+                                </button>
+                                <button type="button" id="exportExcel" class="btn btn-success btn-export-excel">
+                                    <i class="fas fa-file-excel me-2"></i>Xuất Báo Cáo Excel
+                                </button>
+                                <button type="button" id="clearFilters" class="btn btn-outline-secondary ms-auto">
+                                    <i class="fas fa-times me-2"></i>Xóa tất cả bộ lọc
+                                </button>
+                            </div>
+
+                            <!-- Hướng dẫn -->
+                            <div class="mt-4 p-4 bg-warning bg-opacity-10 border border-warning border-opacity-30 rounded">
+                                <p class="text-warning mb-2"><strong>Hướng dẫn sử dụng bộ lọc:</strong></p>
+                                <ul class="text-warning text-opacity-75 small mb-0">
+                                    <li>• <strong>Năm:</strong> Chọn năm cần xuất báo cáo</li>
+                                    <li>• <strong>Đơn vị cung cấp:</strong> Lọc theo đơn vị cung cấp số liệu</li>
+                                    <li>• <strong>Lĩnh vực:</strong> Lọc theo lĩnh vực (Năng lượng, Giao thông, Nước...)</li>
+                                    <li>• Có thể kết hợp nhiều bộ lọc cùng lúc</li>
+                                </ul>
+                            </div>
+
+                            <!-- Thống kê nhỏ -->
+                            <div class="row mt-4 text-center">
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-primary bg-opacity-10 rounded">
+                                        <h4 class="text-primary">81</h4>
+                                        <small>Tổng số chỉ số</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-success bg-opacity-10 rounded">
+                                        <h4 class="text-success">5</h4>
+                                        <small>Lĩnh vực</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-info bg-opacity-10 rounded">
+                                        <h4 class="text-info">8</h4>
+                                        <small>Đơn vị cung cấp</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
-                <!-- GIỮ NGUYÊN field-card 2 -->
+                <!-- Card Chuyển đổi PDF sang Word (giữ nguyên) -->
                 <% if (user && user.role === 'admin') { %>
-                    <div class="field-card animate__animated animate__fadeIn" style="animation-delay: 0.2s;">
+                    <div class="field-card">
                         <div class="field-header">
                             <h5><i class="fas fa-file-contract"></i> Chuyển Đổi PDF Sang Word</h5>
                         </div>
@@ -352,6 +388,69 @@
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');
         }
+
+        // Xử lý xuất báo cáo với các bộ lọc
+        document.getElementById('exportPdf').addEventListener('click', exportReport.bind(null, 'pdf'));
+        document.getElementById('exportExcel').addEventListener('click', exportReport.bind(null, 'excel'));
+
+        function exportReport(format) {
+            const year = document.getElementById('year').value;
+            const donvi = document.getElementById('donvi').value;
+            const linhvuc = document.getElementById('linhvuc').value;
+
+            let url = `/export/${format}?year=${year}`;
+            if (donvi) url += `&donvi=${encodeURIComponent(donvi)}`;
+            if (linhvuc) url += `&linhvuc=${encodeURIComponent(linhvuc)}`;
+
+            window.location.href = url;
+        }
+
+        // Hiển thị và xóa bộ lọc đang áp dụng
+        function updateActiveFilters() {
+            const year = document.getElementById('year').value;
+            const donvi = document.getElementById('donvi').value;
+            const linhvuc = document.getElementById('linhvuc').value;
+            const currentYear = new Date().getFullYear();
+
+            const container = document.getElementById('activeFilters');
+            container.innerHTML = '';
+
+            if (year != currentYear || donvi || linhvuc) {
+                container.innerHTML = `
+                    <div class="p-3 bg-primary bg-opacity-10 border border-primary border-opacity-30 rounded mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold text-primary"><i class="fas fa-filter me-2"></i>Bộ lọc đang áp dụng:</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            ${year != currentYear ? `<span class="filter-tag">Năm: ${year} <button onclick="clearFilter('year')">&times;</button></span>` : ''}
+                            ${donvi ? `<span class="filter-tag">Đơn vị: ${donvi} <button onclick="clearFilter('donvi')">&times;</button></span>` : ''}
+                            ${linhvuc ? `<span class="filter-tag">Lĩnh vực: ${document.getElementById('linhvuc').selectedOptions[0].text} <button onclick="clearFilter('linhvuc')">&times;</button></span>` : ''}
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function clearFilter(type) {
+            if (type === 'year') document.getElementById('year').value = new Date().getFullYear();
+            if (type === 'donvi') document.getElementById('donvi').value = '';
+            if (type === 'linhvuc') document.getElementById('linhvuc').value = '';
+            updateActiveFilters();
+        }
+
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.getElementById('year').value = new Date().getFullYear();
+            document.getElementById('donvi').value = '';
+            document.getElementById('linhvuc').value = '';
+            updateActiveFilters();
+        });
+
+        // Cập nhật khi thay đổi filter
+        document.getElementById('year').addEventListener('change', updateActiveFilters);
+        document.getElementById('donvi').addEventListener('change', updateActiveFilters);
+        document.getElementById('linhvuc').addEventListener('change', updateActiveFilters);
+
+        // Khởi tạo lần đầu
+        updateActiveFilters();
     </script>
 </body>
 </html>
