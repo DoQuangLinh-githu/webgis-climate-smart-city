@@ -2543,7 +2543,7 @@ const metadata = [
   {"stt":79,"loaiSoLieu":"Lượng giảm phát thải khí nhà kính từ xử lý chất thải bằng đốt phát điện","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý chất thải bằng đốt phát điện của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
   {"stt":80,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ tái chế","moTa":"Được tính bằng giá trị khí nhà kính từ tái chế của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
   {"stt":81,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ xử lý sinh học","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý sinh học của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""}
-];
+// Export Excel - Kết quả đánh giá thực tế
 router.get('/export/result/excel', authenticateToken, async (req, res) => {
   try {
     const year = parseInt(req.query.year) || new Date().getFullYear();
@@ -2576,7 +2576,6 @@ router.get('/export/result/excel', authenticateToken, async (req, res) => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(`Kết quả đánh giá ${year}`);
 
-    // Header đẹp hơn
     worksheet.columns = [
       { header: 'Năm', key: 'year', width: 10 },
       { header: 'Lĩnh vực', key: 'domain_name', width: 35 },
@@ -2586,14 +2585,9 @@ router.get('/export/result/excel', authenticateToken, async (req, res) => {
       { header: 'Ngày cập nhật', key: 'date_formatted', width: 18 }
     ];
 
-    // Style header
     const headerRow = worksheet.getRow(1);
     headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    headerRow.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FF3B82F6' }
-    };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
     worksheet.addRows(data);
@@ -2608,6 +2602,111 @@ router.get('/export/result/excel', authenticateToken, async (req, res) => {
   } catch (err) {
     console.error('Lỗi xuất Excel kết quả đánh giá:', err);
     res.redirect('/xbtk?error=Lỗi khi xuất báo cáo kết quả đánh giá');
+  }
+});
+
+// Export PDF - Kết quả đánh giá thực tế (ĐÃ CHUYỂN VÀO ROUTER ĐỂ THỐNG NHẤT)
+router.get('/export/result/pdf', authenticateToken, async (req, res) => {
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+
+    const result = await pool.query(
+      `
+      SELECT 
+        a.year,
+        d.name AS domain_name,
+        i.name AS indicator_name,
+        a.value,
+        a.score_awarded,
+        a.date
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = $2
+      ORDER BY d.domain_id, i.indicator_id
+      `,
+      [city, year]
+    );
+
+    const data = result.rows;
+
+    if (data.length === 0) {
+      return res.redirect('/xbtk?error=Không có dữ liệu cho năm đã chọn');
+    }
+
+    const doc = new PDFDocument({ margin: 50 });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="baocao_csc_${year}.pdf"`);
+    doc.pipe(res);
+
+    doc.fontSize(18).text('BÁO CÁO CLIMATE SMART CITY', { align: 'center' });
+    doc.moveDown();
+    doc.fontSize(12).text(`Thành phố: ${city}`);
+    doc.text(`Năm đánh giá: ${year}`);
+    doc.text(`Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`);
+    doc.moveDown(2);
+
+    data.forEach((row, index) => {
+      doc.fontSize(13).text(`${index + 1}. ${row.indicator_name}`, { underline: true });
+      doc.fontSize(11).text(`Lĩnh vực: ${row.domain_name}`);
+      doc.text(`Giá trị: ${row.value ?? 'N/A'}`);
+      doc.text(`Điểm: ${row.score_awarded ?? 'N/A'}`);
+      doc.text(`Ngày cập nhật: ${row.date ? new Date(row.date).toLocaleDateString('vi-VN') : 'N/A'}`);
+      doc.moveDown();
+    });
+
+    doc.end();
+  } catch (err) {
+    console.error('Lỗi export PDF kết quả:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
+  }
+});
+
+// Export CSV - Kết quả đánh giá thực tế (ĐÃ CHUYỂN VÀO ROUTER ĐỂ THỐNG NHẤT)
+router.get('/export/result/csv', authenticateToken, async (req, res) => {
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const city = 'TP. Hồ Chí Minh';
+
+    const result = await pool.query(
+      `SELECT 
+         a.year,
+         d.name AS domain_name,
+         i.name AS indicator_name,
+         a.value,
+         a.score_awarded,
+         a.level,
+         a.description,
+         TO_CHAR(a.date, 'DD/MM/YYYY') AS date_formatted
+       FROM Assessments_Template a
+       JOIN Domains d ON a.domain_id = d.domain_id
+       JOIN Indicators i ON a.indicator_id = i.indicator_id
+       WHERE a.city = $1 AND a.year = $2
+       ORDER BY d.domain_id, i.indicator_id`,
+      [city, year]
+    );
+
+    const data = result.rows;
+
+    if (data.length === 0) {
+      return res.redirect('/xbtk?error=Không có dữ liệu để xuất CSV');
+    }
+
+    let csv = '\uFEFF'; // BOM để Excel đọc tiếng Việt đúng
+    csv += 'Năm,Lĩnh vực,Chỉ số,Giá trị,Điểm,Cấp độ,Mô tả,Ngày cập nhật\n';
+
+    data.forEach(row => {
+      const desc = (row.description || '').replace(/"/g, '""');
+      csv += `${row.year},"${row.domain_name}","${row.indicator_name}",${row.value ?? ''},${row.score_awarded ?? ''},${row.level ?? ''},"${desc}","${row.date_formatted ?? ''}"\n`;
+    });
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="Chi_so_Climate_Smart_City_${year}.csv"`);
+    res.send(csv);
+  } catch (err) {
+    console.error('Lỗi export CSV:', err);
+    res.redirect('/xbtk?error=Lỗi xuất file CSV');
   }
 });
 // Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
@@ -2700,52 +2799,6 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
     res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
   }
 });
-// ==================== EXPORT CSV ====================
-router.get('/export/csv', authenticateToken, async (req, res) => {
-  try {
-    const year = parseInt(req.query.year) || new Date().getFullYear();
-    const city = 'TP. Hồ Chí Minh';
-
-    const result = await pool.query(
-      `SELECT 
-         a.year,
-         d.name AS domain_name,
-         i.name AS indicator_name,
-         a.value,
-         a.score_awarded,
-         a.level,
-         a.description,
-         TO_CHAR(a.date, 'DD/MM/YYYY') AS date_formatted
-       FROM Assessments_Template a
-       JOIN Domains d ON a.domain_id = d.domain_id
-       JOIN Indicators i ON a.indicator_id = i.indicator_id
-       WHERE a.city = $1 AND a.year = $2
-       ORDER BY d.domain_id, i.indicator_id`,
-      [city, year]
-    );
-
-    const data = result.rows;
-
-    if (data.length === 0) {
-      return res.status(404).send('Không có dữ liệu để xuất CSV');
-    }
-
-    let csv = '\uFEFF'; // BOM cho Excel đọc tiếng Việt
-    csv += 'Năm,Lĩnh vực,Chỉ số,Giá trị,Điểm,Cấp độ,Mô tả,Ngày cập nhật\n';
-
-    data.forEach(row => {
-      const desc = (row.description || '').replace(/"/g, '""');
-      csv += `${row.year},"${row.domain_name}","${row.indicator_name}",${row.value ?? ''},${row.score_awarded ?? ''},${row.level ?? ''},"${desc}","${row.date_formatted ?? ''}"\n`;
-    });
-
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="Chi_so_Climate_Smart_City_${year}.csv"`);
-    res.send(csv);
-  } catch (err) {
-    console.error('Lỗi export CSV:', err);
-    res.redirect('/xbtk?error=Lỗi xuất file CSV');
-  }
-});
 // Tuyến đường GET /lichsu
 app.get('/lichsu', authenticateToken, async (req, res) => {
   try {
@@ -2774,7 +2827,6 @@ app.get('/lichsu', authenticateToken, async (req, res) => {
     });
   }
 });
-
 // Tuyến đường GET /hsnd
 app.get('/hsnd', authenticateToken, checkRole('admin'), async (req, res) => {
   try {

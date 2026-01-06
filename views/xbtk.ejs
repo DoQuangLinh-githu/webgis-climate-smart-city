@@ -407,7 +407,7 @@
         document.getElementById('sidebar').classList.toggle('active');
     }
 
-    // === XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (KHÔNG THAY ĐỔI - ĐÃ HOẠT ĐỘNG TỐT) ===
+    // === XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (giữ nguyên - đang hoạt động tốt) ===
     function exportMetadata(format) {
         const year = document.getElementById('year').value;
         const donvi = document.getElementById('donvi').value;
@@ -420,31 +420,37 @@
         window.location.href = url;
     }
 
-    // === XUẤT KẾT QUẢ ĐÁNH GIÁ (ĐÃ SỬA ĐÚNG ĐƯỜNG DẪN ROUTE) ===
+    // === XUẤT KẾT QUẢ ĐÁNH GIÁ - SỬA ĐÚNG ĐƯỜNG DẪN ===
     function exportResult(format) {
         const year = document.getElementById('year').value;
         if (!year) {
-            alert('Vui lòng chọn năm để xuất kết quả đánh giá!');
+            alert('Vui lòng chọn năm để xuất báo cáo kết quả đánh giá!');
             return;
         }
 
         let url = '';
         if (format === 'excel') {
-            url = `/export/result/excel?year=${year}`;
+            url = `/export/result/excel?year=${year}`;  // Đúng route
         } else if (format === 'pdf') {
-            url = `/export/pdf?year=${year}`;
+            url = `/export/pdf?year=${year}`;           // SỬA TẠI ĐÂY: không phải /result/pdf
         } else if (format === 'csv') {
             url = `/export/csv?year=${year}`;
         }
 
         if (url) {
+            // Thêm hiệu ứng loading nhỏ để người dùng biết đang xử lý
+            const button = event ? event.target : null;
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang tải...';
+            }
             window.location.href = url;
         } else {
-            alert('Định dạng xuất không hỗ trợ!');
+            alert('Định dạng không được hỗ trợ!');
         }
     }
 
-    // === HIỂN THỊ BỘ LỌC ĐANG ÁP DỤNG ===
+    // === HIỂN THỊ VÀ XỬ LÝ BỘ LỌC ===
     function updateActiveFilters() {
         const year = document.getElementById('year').value;
         const donvi = document.getElementById('donvi').value;
@@ -457,12 +463,8 @@
         const hasFilter = year != currentYear || donvi || linhvuc;
         if (hasFilter) {
             let tags = '';
-            if (year != currentYear) {
-                tags += `<span class="filter-tag">Năm: ${year} <button type="button" onclick="clearFilter('year')">&times;</button></span>`;
-            }
-            if (donvi) {
-                tags += `<span class="filter-tag">Đơn vị: ${donvi} <button type="button" onclick="clearFilter('donvi')">&times;</button></span>`;
-            }
+            if (year != currentYear) tags += `<span class="filter-tag">Năm: ${year} <button type="button" onclick="clearFilter('year')">&times;</button></span>`;
+            if (donvi) tags += `<span class="filter-tag">Đơn vị: ${donvi} <button type="button" onclick="clearFilter('donvi')">&times;</button></span>`;
             if (linhvuc) {
                 const text = document.getElementById('linhvuc').selectedOptions[0].text;
                 tags += `<span class="filter-tag">Lĩnh vực: ${text} <button type="button" onclick="clearFilter('linhvuc')">&times;</button></span>`;
@@ -492,12 +494,12 @@
         updateActiveFilters();
     });
 
-    // Cập nhật bộ lọc khi thay đổi
+    // Cập nhật khi thay đổi filter
     ['year', 'donvi', 'linhvuc'].forEach(id => {
         document.getElementById(id).addEventListener('change', updateActiveFilters);
     });
 
-    // Khởi tạo hiển thị bộ lọc
+    // Khởi tạo
     updateActiveFilters();
 </script>
 </body>
