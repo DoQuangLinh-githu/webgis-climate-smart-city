@@ -19,7 +19,6 @@ const { uploadToNextDrive } = require('./drive-multi.js')
 const router = express.Router();
 const pdfMake = require('pdfmake');
 const pdf = require('html-pdf');
-const { Converter } = require('pdf2docx');
 
 console.log('🚀 Khởi động hệ thống Climate Smart City...');
 
