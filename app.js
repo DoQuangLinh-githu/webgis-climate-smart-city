@@ -2309,10 +2309,11 @@ app.get('/xbtk', authenticateToken, async (req, res) => {
     success: req.query.success,
   });
 });
+
 // ==================== XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (PDF & EXCEL) ====================
 
 // Xuất Excel - Mô tả dữ liệu
-router.get('/export/metadata/excel', authenticateToken, async (req, res) => {
+app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
   try {
     const { year, donvi, linhvuc } = req.query;
 
@@ -2364,7 +2365,7 @@ router.get('/export/metadata/excel', authenticateToken, async (req, res) => {
 });
 
 // Xuất PDF - Mô tả dữ liệu
-router.get('/export/metadata/pdf', authenticateToken, (req, res) => {
+app.get('/export/metadata/pdf', authenticateToken, (req, res) => {
   try {
     const { year, donvi, linhvuc } = req.query;
 
@@ -2460,6 +2461,7 @@ router.get('/export/metadata/pdf', authenticateToken, (req, res) => {
 });
 
 // ==================== XUẤT BÁO CÁO KẾT QUẢ ĐÁNH GIÁ (THỰC TẾ TỪ DB) ====================
+
 // === NHÚNG TRỰC TIẾP METADATA (81 CHỈ SỐ) ===
 const metadata = [
   {"stt":1,"loaiSoLieu":"Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo trong thành phố","moTa":"Sản lượng điện tiêu thụ của Tp.HCM từ nguồn năng lượng tái tạo: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
@@ -2543,8 +2545,10 @@ const metadata = [
   {"stt":79,"loaiSoLieu":"Lượng giảm phát thải khí nhà kính từ xử lý chất thải bằng đốt phát điện","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý chất thải bằng đốt phát điện của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
   {"stt":80,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ tái chế","moTa":"Được tính bằng giá trị khí nhà kính từ tái chế của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
   {"stt":81,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ xử lý sinh học","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý sinh học của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""}
+];
+
 // Export Excel - Kết quả đánh giá thực tế
-router.get('/export/result/excel', authenticateToken, async (req, res) => {
+app.get('/export/result/excel', authenticateToken, async (req, res) => {
   try {
     const year = parseInt(req.query.year) || new Date().getFullYear();
     const city = 'TP. Hồ Chí Minh';
@@ -2605,8 +2609,8 @@ router.get('/export/result/excel', authenticateToken, async (req, res) => {
   }
 });
 
-// Export PDF - Kết quả đánh giá thực tế (ĐÃ CHUYỂN VÀO ROUTER ĐỂ THỐNG NHẤT)
-router.get('/export/result/pdf', authenticateToken, async (req, res) => {
+// Export PDF - Kết quả đánh giá thực tế
+app.get('/export/result/pdf', authenticateToken, async (req, res) => {
   try {
     const year = parseInt(req.query.year) || new Date().getFullYear();
     const city = 'TP. Hồ Chí Minh';
@@ -2663,8 +2667,8 @@ router.get('/export/result/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// Export CSV - Kết quả đánh giá thực tế (ĐÃ CHUYỂN VÀO ROUTER ĐỂ THỐNG NHẤT)
-router.get('/export/result/csv', authenticateToken, async (req, res) => {
+// Export CSV - Kết quả đánh giá thực tế
+app.get('/export/result/csv', authenticateToken, async (req, res) => {
   try {
     const year = parseInt(req.query.year) || new Date().getFullYear();
     const city = 'TP. Hồ Chí Minh';
