@@ -16,6 +16,9 @@ const nodemailer = require('nodemailer');
 const math = require('mathjs');
 const { Pool } = require('pg');
 const { uploadToNextDrive } = require('./drive-multi.js')
+const router = express.Router();
+const metadata = require('../data/metadata.json');
+const pdfMake = require('pdfmake');
 
 console.log('🚀 Khởi động hệ thống Climate Smart City...');
 
@@ -2307,11 +2310,161 @@ app.get('/xbtk', authenticateToken, async (req, res) => {
     success: req.query.success,
   });
 });
+// ==================== XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (PDF & EXCEL) ====================
 
-// ==================== EXPORT EXCEL ====================
-app.get('/export/excel', authenticateToken, async (req, res) => {
+// Xuất Excel - Mô tả dữ liệu
+router.get('/export/metadata/excel', authenticateToken, async (req, res) => {
   try {
-    const year = req.query.year || new Date().getFullYear();
+    const { year, donvi, linhvuc } = req.query;
+
+    let data = metadata;
+
+    // Lọc theo đơn vị cung cấp (contains để xử lý trường hợp nhiều đơn vị)
+    if (donvi) {
+      data = data.filter(item => item.donViCap.includes(donvi));
+    }
+
+    // Lọc theo lĩnh vực
+    if (linhvuc) {
+      data = data.filter(item => item.linhVuc === linhvuc);
+    }
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Mô tả dữ liệu');
+
+    sheet.columns = [
+      { header: 'STT', key: 'stt', width: 8 },
+      { header: 'Loại số liệu', key: 'loaiSoLieu', width: 45 },
+      { header: 'Mô tả', key: 'moTa', width: 60 },
+      { header: 'Đơn vị', key: 'donVi', width: 12 },
+      { header: 'Lĩnh vực', key: 'linhVuc', width: 12 },
+      { header: 'Phục vụ chỉ số', key: 'phucVuChiSo', width: 16 },
+      { header: 'Đơn vị cấp số liệu', key: 'donViCap', width: 32 },
+      { header: 'Lưu ý', key: 'luuY', width: 40 },
+    ];
+
+    sheet.addRows(data);
+
+    // Tạo tên file có ý nghĩa
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const filters = [];
+    if (donvi) filters.push(donvi.replace(/[^a-zA-Z0-9]/g, ''));
+    if (linhvuc) filters.push(linhvuc);
+    const filterSuffix = filters.length > 0 ? `_${filters.join('_')}` : '';
+    const filename = `mo-ta-du-lieu${filterSuffix}_${dateStr}.xlsx`;
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Lỗi xuất Excel mô tả dữ liệu:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo mô tả dữ liệu');
+  }
+});
+
+// Xuất PDF - Mô tả dữ liệu
+router.get('/export/metadata/pdf', authenticateToken, (req, res) => {
+  try {
+    const { year, donvi, linhvuc } = req.query;
+
+    let data = metadata;
+    if (donvi) data = data.filter(item => item.donViCap.includes(donvi));
+    if (linhvuc) data = data.filter(item => item.linhVuc === linhvuc);
+
+    const fonts = {
+      Roboto: {
+        normal: 'node_modules/pdfmake/build/vfs_fonts.js',
+        bold: 'node_modules/pdfmake/build/vfs_fonts.js',
+        italics: 'node_modules/pdfmake/build/vfs_fonts.js',
+        bolditalics: 'node_modules/pdfmake/build/vfs_fonts.js'
+      }
+    };
+
+    const printer = new pdfMake(fonts);
+
+    const tableBody = [
+      [
+        { text: 'STT', style: 'header' },
+        { text: 'Loại số liệu', style: 'header' },
+        { text: 'Mô tả', style: 'header' },
+        { text: 'Đơn vị', style: 'header' },
+        { text: 'Lĩnh vực', style: 'header' },
+        { text: 'Phục vụ chỉ số', style: 'header' },
+        { text: 'Đơn vị cấp số liệu', style: 'header' },
+        { text: 'Lưu ý', style: 'header' }
+      ]
+    ];
+
+    data.forEach(row => {
+      tableBody.push([
+        row.stt.toString(),
+        { text: row.loaiSoLieu, style: 'cell' },
+        { text: row.moTa || '-', style: 'cell' },
+        row.donVi || '-',
+        row.linhVuc,
+        row.phucVuChiSo,
+        row.donViCap,
+        { text: row.luuY || '-', style: 'cell' }
+      ]);
+    });
+
+    const dateStr = new Date().toLocaleDateString('vi-VN');
+
+    const docDefinition = {
+      pageSize: 'A4',
+      pageOrientation: 'landscape',
+      content: [
+        { text: 'BÁO CÁO MÔ TẢ DỮ LIỆU', style: 'title' },
+        { text: 'HỆ THỐNG CLIMATE SMART CITY - TP. HỒ CHÍ MINH', style: 'subtitle' },
+        { text: `Ngày xuất: ${dateStr}`, style: 'date' },
+        { text: `Số lượng chỉ số: ${data.length}`, margin: [0, 5, 0, 20] },
+        {
+          table: {
+            headerRows: 1,
+            widths: ['5%', '18%', '28%', '7%', '7%', '8%', '15%', '12%'],
+            body: tableBody
+          },
+          layout: {
+            fillColor: (rowIndex) => (rowIndex === 0 ? '#3b82f6' : null),
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5,
+            hLineColor: () => '#aaa',
+            vLineColor: () => '#aaa',
+          }
+        }
+      ],
+      styles: {
+        title: { fontSize: 20, bold: true, alignment: 'center', margin: [0, 0, 0, 10] },
+        subtitle: { fontSize: 14, alignment: 'center', margin: [0, 0, 0, 15], color: '#555' },
+        date: { fontSize: 12, alignment: 'center', margin: [0, 0, 0, 10], italics: true },
+        header: { bold: true, color: 'white', fontSize: 10 },
+        cell: { fontSize: 9 }
+      },
+      defaultStyle: { font: 'Roboto', fontSize: 10 }
+    };
+
+    const pdfDoc = printer.createPdfKitDocument(docDefinition);
+
+    const dateFile = new Date().toISOString().slice(0, 10);
+    const filename = `mo-ta-du-lieu_${dateFile}.pdf`;
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    pdfDoc.pipe(res);
+    pdfDoc.end();
+  } catch (err) {
+    console.error('Lỗi xuất PDF mô tả dữ liệu:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
+  }
+});
+
+// ==================== XUẤT BÁO CÁO KẾT QUẢ ĐÁNH GIÁ (THỰC TẾ TỪ DB) ====================
+
+router.get('/export/result/excel', authenticateToken, async (req, res) => {
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
     const city = 'TP. Hồ Chí Minh';
 
     const result = await pool.query(
@@ -2322,7 +2475,7 @@ app.get('/export/excel', authenticateToken, async (req, res) => {
         i.name AS indicator_name,
         a.value,
         a.score_awarded,
-        a.date
+        TO_CHAR(a.date, 'DD/MM/YYYY') AS date_formatted
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       JOIN Indicators i ON a.indicator_id = i.indicator_id
@@ -2334,35 +2487,45 @@ app.get('/export/excel', authenticateToken, async (req, res) => {
 
     const data = result.rows;
 
-    const ExcelJS = require('exceljs');
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet(`CSC_${year}`);
+    if (data.length === 0) {
+      return res.redirect('/xbtk?error=Không có dữ liệu cho năm đã chọn');
+    }
 
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet(`Kết quả đánh giá ${year}`);
+
+    // Header đẹp hơn
     worksheet.columns = [
       { header: 'Năm', key: 'year', width: 10 },
-      { header: 'Lĩnh vực', key: 'domain_name', width: 30 },
-      { header: 'Chỉ số', key: 'indicator_name', width: 35 },
-      { header: 'Giá trị', key: 'value', width: 15 },
-      { header: 'Điểm', key: 'score_awarded', width: 10 },
-      { header: 'Ngày cập nhật', key: 'date', width: 15 }
+      { header: 'Lĩnh vực', key: 'domain_name', width: 35 },
+      { header: 'Chỉ số', key: 'indicator_name', width: 50 },
+      { header: 'Giá trị thực tế', key: 'value', width: 20 },
+      { header: 'Điểm đạt được', key: 'score_awarded', width: 15 },
+      { header: 'Ngày cập nhật', key: 'date_formatted', width: 18 }
     ];
+
+    // Style header
+    const headerRow = worksheet.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF3B82F6' }
+    };
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
     worksheet.addRows(data);
 
-    res.setHeader(
-      'Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    );
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="baocao_csc_${year}.xlsx"`
-    );
+    const filename = `ket-qua-danh-gia-csc_${year}_${new Date().toISOString().slice(0,10)}.xlsx`;
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
     await workbook.xlsx.write(res);
     res.end();
   } catch (err) {
-    console.error('Lỗi export Excel:', err);
-    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo Excel');
+    console.error('Lỗi xuất Excel kết quả đánh giá:', err);
+    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo kết quả đánh giá');
   }
 });
 // Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
