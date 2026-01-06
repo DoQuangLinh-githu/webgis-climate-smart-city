@@ -336,6 +336,9 @@
                                         <button type="button" onclick="exportResult('pdf')" class="btn btn-warning text-dark">
                                             <i class="fas fa-file-pdf me-2"></i>PDF
                                         </button>
+                                        <button type="button" onclick="exportResult('csv')" class="btn btn-secondary">
+                                            <i class="fas fa-file-csv me-2"></i>CSV
+                                        </button>
                                     </div>
                                 </div>
 
@@ -400,129 +403,14 @@
             </main>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
+<script>
     function toggleSidebar() {
         document.getElementById('sidebar').classList.toggle('active');
     }
 
-    // === NHÚNG TRỰC TIẾP METADATA (81 CHỈ SỐ) ===
-    const metadata = [
-      {"stt":1,"loaiSoLieu":"Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo trong thành phố","moTa":"Sản lượng điện tiêu thụ của Tp.HCM từ nguồn năng lượng tái tạo: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-      {"stt":2,"loaiSoLieu":"Sản lượng điện tiêu thụ trong thành phố","moTa":"Tổng lượng điện tiêu thụ trong Tp.HCM","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-      {"stt":3,"loaiSoLieu":"Tổng tổn thất kỹ thuật và thương mại trong thành phố","moTa":"Tổng tổn thất kỹ thuật và thương mại trong tiêu thụ điện của TP.HCM","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-      {"stt":4,"loaiSoLieu":"Tổng công suất hệ thống từ nguồn năng lượng tái tạo","moTa":"Tổng công suất hệ thống điện từ nguồn NLTT: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWp","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-      {"stt":5,"loaiSoLieu":"Tổng công suất điện kết nối trong thành phố","moTa":"Tổng công suất điện kết nối trong Tp.HCM","donVi":"kWp","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-      {"stt":6,"loaiSoLieu":"Tổng lượng điện từ nguồn năng lượng tái tạo cung cấp cho thành phố","moTa":"Tổng lượng điện từ nguồn năng lượng tái tạo cung cấp cho thành phố: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS2","donViCap":"EVN HCM","luuY":""},
-      {"stt":7,"loaiSoLieu":"Tổng lượng điện cung cấp trong thành phố","moTa":"Tổng lượng điện cung cấp cho Tp.HCM","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS2","donViCap":"EVN HCM","luuY":""},
-      {"stt":8,"loaiSoLieu":"Lượng Xăng và dầu Diesel tiêu thụ thực tế trong năm tính toán","moTa":"Lượng dầu Diesel tiêu thụ thực tế","donVi":"kg/năm","linhVuc":"LV1","phucVuChiSo":"CS3","donViCap":"Sở Công thương Tp.HCM","luuY":""},
-      {"stt":9,"loaiSoLieu":"Lượng khí LPG tiêu thụ thực tế trong năm tính toán","moTa":"Lượng khí LPG tiêu thụ thực tế","donVi":"kg/năm","linhVuc":"LV1","phucVuChiSo":"CS3","donViCap":"Sở Công thương Tp.HCM","luuY":""},
-      {"stt":10,"loaiSoLieu":"Năm dự báo cho kịch bản BAU","moTa":"Nhập số năm muốn tính toán","donVi":"năm","linhVuc":"LV1","phucVuChiSo":"CS3","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":11,"loaiSoLieu":"Lượng điện tiết kiệm được","moTa":"Lượng điện Tp.HCM tiết kiệm được trong một khoảng thời gian từ các chương trình tiết kiệm, công nghệ tiết kiệm điện","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS4","donViCap":"EVN HCM","luuY":""},
-      {"stt":12,"loaiSoLieu":"Sản lượng điện tiêu thụ trong thành phố","moTa":"Tổng lượng điện tiêu thụ trong Tp.HCM","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS4","donViCap":"EVN HCM","luuY":""},
-      {"stt":13,"loaiSoLieu":"Tổng sản lượng điện đưa vào hệ thống","moTa":"Tổng sản lượng điện cung cấp cho hệ thống điện của Tp.HCM","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS5","donViCap":"EVN HCM","luuY":""},
-      {"stt":14,"loaiSoLieu":"Tổng điện năng thực tế giao đến người tiêu dùng cuối","moTa":"Tổng điện năng thực tế giao đến người tiêu dùng của Tp.HCM (thông qua đồng hồ đo điện)","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS5","donViCap":"EVN HCM","luuY":""},
-      {"stt":15,"loaiSoLieu":"Số đèn đường tiết kiệm năng lượng trong thành phố","moTa":"Tổng số đèn đường tiết kiệm năng lượng (LED) trong Tp.HCM","donVi":"Cái","linhVuc":"LV1","phucVuChiSo":"CS6","donViCap":"EVN HCM","luuY":""},
-      {"stt":16,"loaiSoLieu":"Số đèn đường vận hành theo hệ thống tự động hóa đèn đường thông minh","moTa":"Tổng số đèn đường vận hành theo hệ thống tự động hóa đèn đường thông minh (tự động điều chỉnh mức độ phát sáng theo thời gian thực)","donVi":"Cái","linhVuc":"LV1","phucVuChiSo":"CS6","donViCap":"EVN HCM","luuY":""},
-      {"stt":17,"loaiSoLieu":"Số đèn đường trong thành phố","moTa":"Tổng số đèn đường của Tp.HCM","donVi":"Cái","linhVuc":"LV1","phucVuChiSo":"CS6","donViCap":"EVN HCM","luuY":""},
-      {"stt":18,"loaiSoLieu":"Mức độ thúc đẩy các công trình xanh (CTX)","moTa":"Các cấp độ từ 1 đến 5 dựa trên quy trình, văn bản pháp luật, chứng nhận, đào tạo về công trình xanh","donVi":"","linhVuc":"LV1","phucVuChiSo":"CS7","donViCap":"Sở Xây Dựng Tp.HCM","luuY":"Xem xét 'Mức độ thúc đẩy các công trình xanh' để xác định cấp từ 1 đến 5"},
-      {"stt":19,"loaiSoLieu":"Số toà nhà được chứng nhận CTX trước kỳ đánh giá","moTa":"Tổng số toà nhà nhận được chứng nhận CTX trước kỳ đánh giá","donVi":"Toà nhà","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-      {"stt":20,"loaiSoLieu":"Số toà nhà được phê duyệt xây dựng trong kỳ đánh giá","moTa":"Tổng số toà nhà được phê duyệt xây dựng trong kỳ đánh giá","donVi":"Toà nhà","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-      {"stt":21,"loaiSoLieu":"Diện tích xây dựng của các CTX được chứng nhận trong kỳ đánh giá","moTa":"Tổng diện tích xây dựng của các CTX được chứng nhận trong kỳ đánh giá","donVi":"km2","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-      {"stt":22,"loaiSoLieu":"Diện tích xây dựng của tất cả các tòa nhà đã hoàn thành trong kỳ đánh giá","moTa":"Tổng diện tích xây dựng của tất cả các tòa nhà đã hoàn thành xây dựng trong kỳ đánh giá","donVi":"km2","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-      {"stt":23,"loaiSoLieu":"Diện tích mặt nước hiện tại (S_water_present, ha)","moTa":"Được tính bằng tổng diện tích: Kênh, hồ, ao và Đất sông rạch","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-      {"stt":24,"loaiSoLieu":"Diện tích mặt nước quy hoạch (S_water_plan, ha)","moTa":"Được tính bằng tổng diện tích: Kênh, hồ, ao và Đất sông rạch","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-      {"stt":25,"loaiSoLieu":"Diện tích không gian mở hiện tại (S_Op-Present, ha)","moTa":"Được tính bằng tổng diện tích: Đất công viên cây xanh, Đất cây xanh cách ly và Mặt nước","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":""},
-      {"stt":26,"loaiSoLieu":"Diện tích không gian mở quy hoạch (S_Op_Plan, ha)","moTa":"Được tính bằng tổng diện tích: Đất công viên cây xanh, Đất cây xanh cách ly và Mặt nước","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":""},
-      {"stt":27,"loaiSoLieu":"Diện tích cây xanh công cộng (S_pp, m²)","moTa":"Tổng diện tích đất cây xanh công cộng của Tp.HCM","donVi":"m²","linhVuc":"LV2","phucVuChiSo":"CS10","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":28,"loaiSoLieu":"Tổng dân số (P, người)","moTa":"Tổng dân số Tp.HCM","donVi":"người","linhVuc":"LV2","phucVuChiSo":"CS10","donViCap":"Cục thống kê TP. Hồ Chí Minh","luuY":""},
-      {"stt":29,"loaiSoLieu":"Diện tích đất cây xanh đô thị (S_Land_P, ha)","moTa":"Được tính bằng tổng: Đất công viên cây xanh và Đất cây xanh cách ly","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS11","donViCap":"Sở Xây dựng, Sở Quy hoạch – Kiến trúc","luuY":""},
-      {"stt":30,"loaiSoLieu":"Tổng diện tích đất xây dựng đô thị (S_total_land, ha)","moTa":"","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS11","donViCap":"Sở Xây dựng, Sở Quy hoạch – Kiến trúc","luuY":""},
-      {"stt":31,"loaiSoLieu":"Diện tích khu vực tự nhiên (A_Natural, ha)","moTa":"Được tính bằng tổng: diện tích rừng tự nhiên, rừng ngập mặn Cần Giờ, đất ngập nước tự nhiên, sông - kênh - rạch - ao hồ tự nhiên và các khu bảo tồn thiên nhiên trên địa bàn TP.HCM","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS12","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-      {"stt":32,"loaiSoLieu":"Diện tích khu vực phục hồi sinh thái (A_Restored, ha)","moTa":"Được tính bằng tổng diện tích các khu vực đang được phục hồi sinh thái theo các chương trình, dự án môi trường của TP.HCM.","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS12","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-      {"stt":33,"loaiSoLieu":"Tổng diện tích thành phố (A_City, ha)","moTa":"","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS12","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":""},
-      {"stt":34,"loaiSoLieu":"Mức độ Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị","moTa":"Các cấp độ từ 1 đến 5 dựa trên mức độ số hóa, phân tích không gian và GIS thời gian thực","donVi":"","linhVuc":"LV2","phucVuChiSo":"CS13","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":"Xem xét 'Mức độ Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị' để xác định cấp từ 1 đến 5"},
-      {"stt":35,"loaiSoLieu":"Mức độ áp dụng Hệ thống cảnh báo & quản lý thiên tai thông minh","moTa":"Các cấp độ từ 1 đến 5 dựa trên mật độ trạm quan trắc, tích hợp AI/IoT, cảnh báo tự động","donVi":"","linhVuc":"LV2","phucVuChiSo":"CS14","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":"Xem xét 'Mức độ áp dụng Hệ thống cảnh báo & quản lý thiên tai thông minh' để xác định cấp từ 1 đến 5"},
-      {"stt":36,"loaiSoLieu":"Mức độ hành động về khí hậu","moTa":"Các cấp độ từ 1 đến 5 dựa trên kế hoạch hành động khí hậu, mục tiêu Net Zero, giám sát MRV","donVi":"","linhVuc":"LV2","phucVuChiSo":"CS15","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":"Xem xét 'Mức độ hành động về khí hậu' để xác định cấp từ 1 đến 5"},
-      {"stt":37,"loaiSoLieu":"Chiều dài của mạng lưới giao thông phi cơ giới","moTa":"Được tính bằng tổng: Chiều dài mạng lưới giao thông dành cho người đi bộ và chiều dài mạng lưới giao thông dành cho người đi xe đạp","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS16","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":38,"loaiSoLieu":"Chiều dài mạng lưới giao thông của thành phố","moTa":"","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS16","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":39,"loaiSoLieu":"Phương tiện công cộng sử dụng nhiên liệu sạch hơn","moTa":"(1 tàu điện ngầm /1 xe lửa/1 phà = 3 xe buýt)","donVi":"phương tiện","linhVuc":"LV3","phucVuChiSo":"CS17","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":40,"loaiSoLieu":"Phương tiện công cộng trong thành phố","moTa":"(1 tàu điện ngầm /1 xe lửa/1 phà = 3 xe buýt)","donVi":"phương tiện","linhVuc":"LV3","phucVuChiSo":"CS17","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":41,"loaiSoLieu":"Số lượng phương tiện công cộng trong thành phố","moTa":"(1 tàu điện ngầm /1 xe lửa/1 phà = 3 xe buýt)","donVi":"phương tiện","linhVuc":"LV3","phucVuChiSo":"CS18","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":42,"loaiSoLieu":"Số lượng đèn giao thông trong đô thị là đèn giao thông thông minh","moTa":"","donVi":"chốt đèn","linhVuc":"LV3","phucVuChiSo":"CS19","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":43,"loaiSoLieu":"Tổng số đèn giao thông trong đô thị","moTa":"","donVi":"chốt đèn","linhVuc":"LV3","phucVuChiSo":"CS19","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":44,"loaiSoLieu":"Số km của phố và đường phố trong đô thị được phủ bởi các cảnh báo và thông tin giao thông trực tuyến theo thời gian thực","moTa":"Được tính bằng số lượng đèn giao thông trong đô thị là đèn giao thông thông minh nhân với 2 (khoảng cách giám sát của camera)","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS20","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":45,"loaiSoLieu":"Tổng số km của phố và đường phố trong phạm vi đô thị","moTa":"","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS20","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":46,"loaiSoLieu":"Số lượng tuyến đường Khu Vực Trung tâm có mức độ phục vụ mức A và mức B","moTa":"Được tính trên tổng số 12 tuyến đường khu vực trung tâm có mức độ phục vụ được công bố","donVi":"Tuyến đường","linhVuc":"LV3","phucVuChiSo":"CS21","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":47,"loaiSoLieu":"Tổng số lượng tuyến đường Khu Vực Trung tâm có mức độ phục vụ được công bố","moTa":"Theo công bố của Sở Giao thông công chánh trước sáp nhập tổng số lượng tuyến đường khu vực trung tâm có mức độ phục vụ được công bố là 12...","donVi":"Tuyến đường","linhVuc":"LV3","phucVuChiSo":"CS21","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-      {"stt":48,"loaiSoLieu":"Số lượng Trạm quan trắc không khí tự động, liên tục của Thành phố","moTa":"Do cơ quan quản lý nhà nước đầu tư và được công bố trên cổng thông tin của cơ quan quản lý nhà nước","donVi":"Trạm","linhVuc":"LV3","phucVuChiSo":"CS22","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":49,"loaiSoLieu":"Khả năng cung cấp dữ liệu và tích hợp cảnh báo về chất lượng không khí theo thời gian thực","moTa":"Các cấp độ từ 1 đến 5 dựa trên công bố thông số, tích hợp nền tảng và cảnh báo cộng đồng","donVi":"","linhVuc":"LV3","phucVuChiSo":"CS23","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Khả năng cung cấp dữ liệu và tích hợp cảnh báo về chất lượng không khí theo thời gian thực' để xác định cấp từ 1 đến 5"},
-      {"stt":50,"loaiSoLieu":"Kế hoạch hành động vì không khí sạch","moTa":"Các cấp độ từ 1 đến 5 dựa trên giám sát, mục tiêu quốc gia, cải thiện chất lượng không khí","donVi":"","linhVuc":"LV3","phucVuChiSo":"CS24","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Kế hoạch hành động vì không khí sạch' để xác định cấp từ 1 đến 5"},
-      {"stt":51,"loaiSoLieu":"Số ngày có chỉ số AQI > 100 tại trạm quan trắc Lý Chính Thắng","moTa":"","donVi":"Ngày","linhVuc":"LV3","phucVuChiSo":"CS25","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":52,"loaiSoLieu":"Số ngày có chỉ số AQI > 100 tại trạm quan trắc môi trường Vùng Đông nam Bộ","moTa":"","donVi":"Ngày","linhVuc":"LV3","phucVuChiSo":"CS25","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":53,"loaiSoLieu":"Số ngày công bố chỉ số chất lượng không khí","moTa":"Được tính bằng tổng số ngày có công bố chất lượng không khí AQI","donVi":"Ngày","linhVuc":"LV3","phucVuChiSo":"CS25","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":54,"loaiSoLieu":"Đánh giá mức độ quản lý tài nguyên nước","moTa":"Các cấp độ từ 1 đến 5 dựa trên kiểm kê nguồn nước, kế hoạch quản lý, cân bằng nước và kịch bản biến đổi khí hậu","donVi":"Văn bản","linhVuc":"LV4","phucVuChiSo":"CS26","donViCap":"Sở Nông nghiệp và Môi trường Tp.HCM","luuY":"Xem xét 'Mức độ quản lý tài nguyên nước' để xác định cấp từ 1 đến 5"},
-      {"stt":55,"loaiSoLieu":"Tổng lượng nước sản xuất","moTa":"Tổng lượng nước các nhà máy cấp nước sản xuất được (ghi nhận qua đồng hồ bơm nước)","donVi":"m3/tháng","linhVuc":"LV4","phucVuChiSo":"CS27","donViCap":"SAWACO","luuY":""},
-      {"stt":56,"loaiSoLieu":"Tổng lượng nước được bán ra","moTa":"Tổng lượng nước được bán ra cho người dân Tp.HCM (ghi nhận qua đồng hồ đo nước)","donVi":"m3/tháng","linhVuc":"LV4","phucVuChiSo":"CS27","donViCap":"SAWACO","luuY":""},
-      {"stt":57,"loaiSoLieu":"Tổng lượng nước thải tái sử dụng","moTa":"Tổng lượng nước thải đã được tái sử dụng của TP.HCM (cho tưới cây, rửa đường, làm mát công nghiệp, …)","donVi":"m3/năm","linhVuc":"LV4","phucVuChiSo":"CS28","donViCap":"SAWACO","luuY":""},
-      {"stt":58,"loaiSoLieu":"Tổng lượng nước thải","moTa":"Tổng lượng nước thải của TP.HCM","donVi":"m3/năm","linhVuc":"LV4","phucVuChiSo":"CS28","donViCap":"SAWACO","luuY":""},
-      {"stt":59,"loaiSoLieu":"Quản lý rủi ro ngập lụt đô thị","moTa":"Các cấp độ từ 1 đến 5 dựa trên cảm biến, GIS, AI, cảnh báo tự động và tích hợp chiến lược đô thị","donVi":"","linhVuc":"LV4","phucVuChiSo":"CS29","donViCap":"Sở Xây Dựng Tp.HCM","luuY":"Xem xét 'Quản lý rủi ro ngập lụt đô thị' để xác định cấp từ 1 đến 5"},
-      {"stt":60,"loaiSoLieu":"Hệ thống cấp nước sạch tiết kiệm năng lượng","moTa":"Các cấp độ từ 1 đến 5 dựa trên mức giảm tiêu thụ năng lượng so với giai đoạn 5 năm trước","donVi":"%","linhVuc":"LV4","phucVuChiSo":"CS30","donViCap":"SAWACO","luuY":"Xem xét mức độ tiết kiệm năng lượng để xác định cấp từ 1 đến 5"},
-      {"stt":61,"loaiSoLieu":"Hệ thống quản lý nước thải tiết kiệm năng lượng","moTa":"Các cấp độ từ 1 đến 5 dựa trên mức giảm tiêu thụ năng lượng so với giai đoạn 5 năm trước","donVi":"%","linhVuc":"LV4","phucVuChiSo":"CS31","donViCap":"Sở Xây Dựng Tp.HCM","luuY":"Xem xét mức độ tiết kiệm năng lượng để xác định cấp từ 1 đến 5"},
-      {"stt":62,"loaiSoLieu":"Ứng dụng công nghệ số trong quản lý nước","moTa":"Các cấp độ từ 1 đến 5 dựa trên giám sát SCADA, GIS, dashboard công khai","donVi":"","linhVuc":"LV4","phucVuChiSo":"CS32","donViCap":"SAWACO","luuY":"Xem xét 'Ứng dụng công nghệ số trong quản lý nước' để xác định cấp từ 1 đến 5"},
-      {"stt":63,"loaiSoLieu":"Tỷ lệ tiếp cận nước sạch đô thị","moTa":"Tỷ lệ số hộ dân tiếp cận nước sạch","donVi":"%","linhVuc":"LV4","phucVuChiSo":"CS33","donViCap":"SAWACO","luuY":""},
-      {"stt":64,"loaiSoLieu":"Các sáng kiến giảm thiểu chất thải do thành phố thực hiện","moTa":"Các cấp độ từ 1 đến 5: không có → đăng ký → áp dụng → đánh giá → nhân rộng","donVi":"Sáng kiến","linhVuc":"LV5","phucVuChiSo":"CS34","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Các sáng kiến giảm thiểu chất thải do thành phố thực hiện' để xác định cấp từ 1 đến 5"},
-      {"stt":65,"loaiSoLieu":"Tổng lượng chất thải rắn sinh hoạt được chôn lấp","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS35","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":66,"loaiSoLieu":"Tổng lượng chất thải rắn sinh hoạt phát sinh","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS35","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":67,"loaiSoLieu":"Chất thải rắn tái chế","moTa":"Lượng chất thải rắn được tái chế","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS36","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":68,"loaiSoLieu":"Chất thải rắn tái sử dụng","moTa":"Lượng chất thải rắn được tái sử dụng","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS36","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":69,"loaiSoLieu":"Tổng lượng chất thải rắn phát sinh","moTa":"Tổng lượng chất thải rắn phát sinh trong thành phố","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS36","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":70,"loaiSoLieu":"Tổng lượng chất thải xây dựng được chuyển đến điểm tập kết","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":71,"loaiSoLieu":"Tổng lượng chất thải xây dựng phát sinh","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":72,"loaiSoLieu":"Tổng lượng chất thải xây dựng được tái chế và tái sử dụng","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":73,"loaiSoLieu":"Tổng lượng chất thải xây dựng được chuyển đến cơ sở xử lý","moTa":"Tổng lượng chất thải xây dựng được thu gom và vận chuyển đến cơ sở xử lý","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":74,"loaiSoLieu":"Khối lượng chất thải ướt đã được xử lý","moTa":"Lượng chất thải hữu cơ đã được xử lý","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS38","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":75,"loaiSoLieu":"Tổng lượng chất thải ướt phát sinh","moTa":"Tổng lượng chất thải hữu cơ phát sinh","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS38","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":76,"loaiSoLieu":"Chỉ số chuyển đổi số trong quản lý chất thải","moTa":"Các cấp độ từ 1 đến 5 dựa trên xử lý bãi chôn lấp và vận hành theo quy định","donVi":"Dữ liệu","linhVuc":"LV5","phucVuChiSo":"CS39","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Chỉ số chuyển đổi số trong quản lý chất thải' để xác định cấp từ 1 đến 5"},
-      {"stt":77,"loaiSoLieu":"Hiệu quả vận hành bãi chôn lấp","moTa":"Các cấp độ từ 1 đến 5 dựa trên xử lý ô nhiễm, cải tạo và không đầu tư mới bãi chôn lấp","donVi":"Dữ liệu","linhVuc":"LV5","phucVuChiSo":"CS40","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Hiệu quả vận hành bãi chôn lấp' để xác định cấp từ 1 đến 5"},
-      {"stt":78,"loaiSoLieu":"Lượng giảm phát thải khí nhà kính từ xử lý chất thải chôn lấp","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý chất thải chôn lấp của năm trước năm đánh giá trừ cho năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":79,"loaiSoLieu":"Lượng giảm phát thải khí nhà kính từ xử lý chất thải bằng đốt phát điện","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý chất thải bằng đốt phát điện của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":80,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ tái chế","moTa":"Được tính bằng giá trị khí nhà kính từ tái chế của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-      {"stt":81,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ xử lý sinh học","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý sinh học của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""}
-    ];
-
-    // === TỰ ĐỘNG TẠO DANH SÁCH ĐƠN VỊ & LĨNH VỰC TỪ METADATA ===
-    const donViSet = new Set(metadata.map(item => item.donViCap));
-    const linhVucSet = new Set(metadata.map(item => item.linhVuc));
-
-    const donViSelect = document.getElementById('donvi');
-    const linhVucSelect = document.getElementById('linhvuc');
-
-    // Xóa các option cũ (trừ "Tất cả")
-    while (donViSelect.options.length > 1) donViSelect.remove(1);
-    while (linhvucSelect.options.length > 1) linhvucSelect.remove(1);
-
-    // Thêm các đơn vị
-    [...donViSet].sort().forEach(dv => {
-        const opt = document.createElement('option');
-        opt.value = dv;
-        opt.textContent = dv;
-        donViSelect.appendChild(opt);
-    });
-
-    // Thêm các lĩnh vực
-    [...linhVucSet].sort().forEach(lv => {
-        const opt = document.createElement('option');
-        opt.value = lv;
-        opt.textContent = lv === 'LV1' ? 'LV1 - Năng lượng' :
-                         lv === 'LV2' ? 'LV2 - Quy hoạch đô thị & Môi trường' :
-                         lv === 'LV3' ? 'LV3 - Giao thông vận tải' :
-                         lv === 'LV4' ? 'LV4 - Quản lý nước' :
-                         lv === 'LV5' ? 'LV5 - Quản lý chất thải' : lv;
-        linhvucSelect.appendChild(opt);
-    });
-
-    // === XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (lọc theo đơn vị + lĩnh vực) ===
+    // === XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (giữ nguyên - đang hoạt động tốt) ===
     function exportMetadata(format) {
         const year = document.getElementById('year').value;
         const donvi = document.getElementById('donvi').value;
@@ -539,13 +427,14 @@
 
         window.location.href = url;
 
+        // Reset button sau 2 giây (thời gian ước tính tải file)
         setTimeout(() => {
             button.disabled = false;
             button.innerHTML = originalHTML;
         }, 2000);
     }
 
-    // === XUẤT KẾT QUẢ ĐÁNH GIÁ THỰC TẾ ===
+    // === XUẤT KẾT QUẢ ĐÁNH GIÁ - SỬA ĐÚNG ĐƯỜNG DẪN ===
     function exportResult(format) {
         const year = document.getElementById('year').value;
         if (!year) {
@@ -555,29 +444,35 @@
 
         let url = '';
         if (format === 'excel') {
-            url = `/export/result/excel?year=${year}`;
+            url = `/export/result/excel?year=${year}`;  // Đúng route
         } else if (format === 'pdf') {
-            url = `/export/result/pdf?year=${year}`;
+            url = `/export/result/pdf?year=${year}`;   // SỬA TẠI ĐÂY: dùng /export/result/pdf để khớp với app.js
         } else if (format === 'csv') {
-            url = `/export/result/csv?year=${year}`;
+            url = `/export/result/csv?year=${year}`;   // Thêm route CSV từ app.js
         }
 
         if (url) {
-            const button = event.target;
-            button.disabled = true;
-            const originalHTML = button.innerHTML;
-            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang tải...';
+            // Thêm hiệu ứng loading nhỏ để người dùng biết đang xử lý
+            const button = event ? event.target : null;
+            if (button) {
+                button.disabled = true;
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang tải...';
 
-            window.location.href = url;
+                window.location.href = url;
 
-            setTimeout(() => {
-                button.disabled = false;
-                button.innerHTML = originalHTML;
-            }, 2000);
+                // Reset button sau 2 giây (thời gian ước tính tải file)
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.innerHTML = originalHTML;
+                }, 2000);
+            }
+        } else {
+            alert('Định dạng không được hỗ trợ!');
         }
     }
 
-    // === HIỂN THỊ BỘ LỌC ĐANG ÁP DỤNG ===
+    // === HIỂN THỊ VÀ XỬ LÝ BỘ LỌC ===
     function updateActiveFilters() {
         const year = document.getElementById('year').value;
         const donvi = document.getElementById('donvi').value;
@@ -593,7 +488,7 @@
             if (year != currentYear) tags += `<span class="filter-tag">Năm: ${year} <button type="button" onclick="clearFilter('year')">&times;</button></span>`;
             if (donvi) tags += `<span class="filter-tag">Đơn vị: ${donvi} <button type="button" onclick="clearFilter('donvi')">&times;</button></span>`;
             if (linhvuc) {
-                const text = linhvucSelect.selectedOptions[0].text;
+                const text = document.getElementById('linhvuc').selectedOptions[0].text;
                 tags += `<span class="filter-tag">Lĩnh vực: ${text} <button type="button" onclick="clearFilter('linhvuc')">&times;</button></span>`;
             }
 
@@ -621,11 +516,12 @@
         updateActiveFilters();
     });
 
+    // Cập nhật khi thay đổi filter
     ['year', 'donvi', 'linhvuc'].forEach(id => {
         document.getElementById(id).addEventListener('change', updateActiveFilters);
     });
 
-    // Khởi tạo lần đầu
+    // Khởi tạo
     updateActiveFilters();
 </script>
 </body>
