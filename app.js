@@ -17,7 +17,7 @@ const math = require('mathjs');
 const { Pool } = require('pg');
 const { uploadToNextDrive } = require('./drive-multi.js')
 const router = express.Router();
-const metadata = require('../data/metadata.json');
+const metadata = require('../lib/metadata');
 const pdfMake = require('pdfmake');
 
 console.log('🚀 Khởi động hệ thống Climate Smart City...');
