@@ -2310,408 +2310,278 @@ app.get('/xbtk', authenticateToken, async (req, res) => {
   });
 });
 
-// ==================== XUẤT BÁO CÁO MÔ TẢ DỮ LIỆU (PDF & EXCEL) ====================
-
-// Xuất Excel - Mô tả dữ liệu
-app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
-  try {
-    const { year, donvi, linhvuc } = req.query;
-
-    let data = metadata;
-
-    // Lọc theo đơn vị cung cấp (contains để xử lý trường hợp nhiều đơn vị)
-    if (donvi) {
-      data = data.filter(item => item.donViCap.includes(donvi));
-    }
-
-    // Lọc theo lĩnh vực
-    if (linhvuc) {
-      data = data.filter(item => item.linhVuc === linhvuc);
-    }
-
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Mô tả dữ liệu');
-
-    sheet.columns = [
-      { header: 'STT', key: 'stt', width: 8 },
-      { header: 'Loại số liệu', key: 'loaiSoLieu', width: 45 },
-      { header: 'Mô tả', key: 'moTa', width: 60 },
-      { header: 'Đơn vị', key: 'donVi', width: 12 },
-      { header: 'Lĩnh vực', key: 'linhVuc', width: 12 },
-      { header: 'Phục vụ chỉ số', key: 'phucVuChiSo', width: 16 },
-      { header: 'Đơn vị cấp số liệu', key: 'donViCap', width: 32 },
-      { header: 'Lưu ý', key: 'luuY', width: 40 },
-    ];
-
-    sheet.addRows(data);
-
-    // Tạo tên file có ý nghĩa
-    const dateStr = new Date().toISOString().slice(0, 10);
-    const filters = [];
-    if (donvi) filters.push(donvi.replace(/[^a-zA-Z0-9]/g, ''));
-    if (linhvuc) filters.push(linhvuc);
-    const filterSuffix = filters.length > 0 ? `_${filters.join('_')}` : '';
-    const filename = `mo-ta-du-lieu${filterSuffix}_${dateStr}.xlsx`;
-
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-
-    await workbook.xlsx.write(res);
-    res.end();
-  } catch (err) {
-    console.error('Lỗi xuất Excel mô tả dữ liệu:', err);
-    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo mô tả dữ liệu');
-  }
-});
-
-// Xuất PDF - Mô tả dữ liệu
-app.get('/export/metadata/pdf', authenticateToken, (req, res) => {
-  try {
-    const { year, donvi, linhvuc } = req.query;
-
-    let data = metadata;
-    if (donvi) data = data.filter(item => item.donViCap.includes(donvi));
-    if (linhvuc) data = data.filter(item => item.linhVuc === linhvuc);
-
-    const fonts = {
-      Roboto: {
-        normal: 'node_modules/pdfmake/build/vfs_fonts.js',
-        bold: 'node_modules/pdfmake/build/vfs_fonts.js',
-        italics: 'node_modules/pdfmake/build/vfs_fonts.js',
-        bolditalics: 'node_modules/pdfmake/build/vfs_fonts.js'
-      }
-    };
-
-    const printer = new pdfMake(fonts);
-
-    const tableBody = [
-      [
-        { text: 'STT', style: 'header' },
-        { text: 'Loại số liệu', style: 'header' },
-        { text: 'Mô tả', style: 'header' },
-        { text: 'Đơn vị', style: 'header' },
-        { text: 'Lĩnh vực', style: 'header' },
-        { text: 'Phục vụ chỉ số', style: 'header' },
-        { text: 'Đơn vị cấp số liệu', style: 'header' },
-        { text: 'Lưu ý', style: 'header' }
-      ]
-    ];
-
-    data.forEach(row => {
-      tableBody.push([
-        row.stt.toString(),
-        { text: row.loaiSoLieu, style: 'cell' },
-        { text: row.moTa || '-', style: 'cell' },
-        row.donVi || '-',
-        row.linhVuc,
-        row.phucVuChiSo,
-        row.donViCap,
-        { text: row.luuY || '-', style: 'cell' }
-      ]);
-    });
-
-    const dateStr = new Date().toLocaleDateString('vi-VN');
-
-    const docDefinition = {
-      pageSize: 'A4',
-      pageOrientation: 'landscape',
-      content: [
-        { text: 'BÁO CÁO MÔ TẢ DỮ LIỆU', style: 'title' },
-        { text: 'HỆ THỐNG CLIMATE SMART CITY - TP. HỒ CHÍ MINH', style: 'subtitle' },
-        { text: `Ngày xuất: ${dateStr}`, style: 'date' },
-        { text: `Số lượng chỉ số: ${data.length}`, margin: [0, 5, 0, 20] },
-        {
-          table: {
-            headerRows: 1,
-            widths: ['5%', '18%', '28%', '7%', '7%', '8%', '15%', '12%'],
-            body: tableBody
-          },
-          layout: {
-            fillColor: (rowIndex) => (rowIndex === 0 ? '#3b82f6' : null),
-            hLineWidth: () => 0.5,
-            vLineWidth: () => 0.5,
-            hLineColor: () => '#aaa',
-            vLineColor: () => '#aaa',
-          }
+// ==================== API LẤY DANH SÁCH METADATA (CHO BẢNG CHỌN CHỈ SỐ) ====================
+app.get('/api/metadata/list', authenticateToken, async (req, res) => {
+    try {
+        let query = `
+            SELECT id, stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap
+            FROM metadata_chi_so
+            WHERE true
+        `;
+        const params = [];
+        
+        if (req.query.donvi) {
+            params.push(`%${req.query.donvi}%`);
+            query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
         }
-      ],
-      styles: {
-        title: { fontSize: 20, bold: true, alignment: 'center', margin: [0, 0, 0, 10] },
-        subtitle: { fontSize: 14, alignment: 'center', margin: [0, 0, 0, 15], color: '#555' },
-        date: { fontSize: 12, alignment: 'center', margin: [0, 0, 0, 10], italics: true },
-        header: { bold: true, color: 'white', fontSize: 10 },
-        cell: { fontSize: 9 }
-      },
-      defaultStyle: { font: 'Roboto', fontSize: 10 }
-    };
+        
+        if (req.query.linhvuc) {
+            params.push(req.query.linhvuc);
+            query += ` AND linh_vuc = $${params.length}`;
+        }
+        
+        query += ' ORDER BY stt ASC';
 
-    const pdfDoc = printer.createPdfKitDocument(docDefinition);
-
-    const dateFile = new Date().toISOString().slice(0, 10);
-    const filename = `mo-ta-du-lieu_${dateFile}.pdf`;
-
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    pdfDoc.pipe(res);
-    pdfDoc.end();
-  } catch (err) {
-    console.error('Lỗi xuất PDF mô tả dữ liệu:', err);
-    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
-  }
+        const result = await pool.query(query, params);
+        res.json(result.rows);
+    } catch (err) {
+        console.error('Error fetching metadata list:', err);
+        res.status(500).json({ error: 'Lỗi tải danh sách chỉ số' });
+    }
 });
 
-// ==================== XUẤT BÁO CÁO KẾT QUẢ ĐÁNH GIÁ (THỰC TẾ TỪ DB) ====================
+// ==================== XUẤT METADATA (MÔ TẢ DỮ LIỆU) ====================
 
-// === NHÚNG TRỰC TIẾP METADATA (81 CHỈ SỐ) ===
-const metadata = [
-  {"stt":1,"loaiSoLieu":"Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo trong thành phố","moTa":"Sản lượng điện tiêu thụ của Tp.HCM từ nguồn năng lượng tái tạo: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-  {"stt":2,"loaiSoLieu":"Sản lượng điện tiêu thụ trong thành phố","moTa":"Tổng lượng điện tiêu thụ trong Tp.HCM","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-  {"stt":3,"loaiSoLieu":"Tổng tổn thất kỹ thuật và thương mại trong thành phố","moTa":"Tổng tổn thất kỹ thuật và thương mại trong tiêu thụ điện của TP.HCM","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-  {"stt":4,"loaiSoLieu":"Tổng công suất hệ thống từ nguồn năng lượng tái tạo","moTa":"Tổng công suất hệ thống điện từ nguồn NLTT: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWp","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-  {"stt":5,"loaiSoLieu":"Tổng công suất điện kết nối trong thành phố","moTa":"Tổng công suất điện kết nối trong Tp.HCM","donVi":"kWp","linhVuc":"LV1","phucVuChiSo":"CS1","donViCap":"EVN HCM","luuY":""},
-  {"stt":6,"loaiSoLieu":"Tổng lượng điện từ nguồn năng lượng tái tạo cung cấp cho thành phố","moTa":"Tổng lượng điện từ nguồn năng lượng tái tạo cung cấp cho thành phố: điện mặt trời, điện gió, điện rác, điện sinh khối","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS2","donViCap":"EVN HCM","luuY":""},
-  {"stt":7,"loaiSoLieu":"Tổng lượng điện cung cấp trong thành phố","moTa":"Tổng lượng điện cung cấp cho Tp.HCM","donVi":"kWh","linhVuc":"LV1","phucVuChiSo":"CS2","donViCap":"EVN HCM","luuY":""},
-  {"stt":8,"loaiSoLieu":"Lượng Xăng và dầu Diesel tiêu thụ thực tế trong năm tính toán","moTa":"Lượng dầu Diesel tiêu thụ thực tế","donVi":"kg/năm","linhVuc":"LV1","phucVuChiSo":"CS3","donViCap":"Sở Công thương Tp.HCM","luuY":""},
-  {"stt":9,"loaiSoLieu":"Lượng khí LPG tiêu thụ thực tế trong năm tính toán","moTa":"Lượng khí LPG tiêu thụ thực tế","donVi":"kg/năm","linhVuc":"LV1","phucVuChiSo":"CS3","donViCap":"Sở Công thương Tp.HCM","luuY":""},
-  {"stt":10,"loaiSoLieu":"Năm dự báo cho kịch bản BAU","moTa":"Nhập số năm muốn tính toán","donVi":"năm","linhVuc":"LV1","phucVuChiSo":"CS3","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":11,"loaiSoLieu":"Lượng điện tiết kiệm được","moTa":"Lượng điện Tp.HCM tiết kiệm được trong một khoảng thời gian từ các chương trình tiết kiệm, công nghệ tiết kiệm điện","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS4","donViCap":"EVN HCM","luuY":""},
-  {"stt":12,"loaiSoLieu":"Sản lượng điện tiêu thụ trong thành phố","moTa":"Tổng lượng điện tiêu thụ trong Tp.HCM","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS4","donViCap":"EVN HCM","luuY":""},
-  {"stt":13,"loaiSoLieu":"Tổng sản lượng điện đưa vào hệ thống","moTa":"Tổng sản lượng điện cung cấp cho hệ thống điện của Tp.HCM","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS5","donViCap":"EVN HCM","luuY":""},
-  {"stt":14,"loaiSoLieu":"Tổng điện năng thực tế giao đến người tiêu dùng cuối","moTa":"Tổng điện năng thực tế giao đến người tiêu dùng của Tp.HCM (thông qua đồng hồ đo điện)","donVi":"KWh","linhVuc":"LV1","phucVuChiSo":"CS5","donViCap":"EVN HCM","luuY":""},
-  {"stt":15,"loaiSoLieu":"Số đèn đường tiết kiệm năng lượng trong thành phố","moTa":"Tổng số đèn đường tiết kiệm năng lượng (LED) trong Tp.HCM","donVi":"Cái","linhVuc":"LV1","phucVuChiSo":"CS6","donViCap":"EVN HCM","luuY":""},
-  {"stt":16,"loaiSoLieu":"Số đèn đường vận hành theo hệ thống tự động hóa đèn đường thông minh","moTa":"Tổng số đèn đường vận hành theo hệ thống tự động hóa đèn đường thông minh (tự động điều chỉnh mức độ phát sáng theo thời gian thực)","donVi":"Cái","linhVuc":"LV1","phucVuChiSo":"CS6","donViCap":"EVN HCM","luuY":""},
-  {"stt":17,"loaiSoLieu":"Số đèn đường trong thành phố","moTa":"Tổng số đèn đường của Tp.HCM","donVi":"Cái","linhVuc":"LV1","phucVuChiSo":"CS6","donViCap":"EVN HCM","luuY":""},
-  {"stt":18,"loaiSoLieu":"Mức độ thúc đẩy các công trình xanh (CTX)","moTa":"Các cấp độ từ 1 đến 5 dựa trên quy trình, văn bản pháp luật, chứng nhận, đào tạo về công trình xanh","donVi":"","linhVuc":"LV1","phucVuChiSo":"CS7","donViCap":"Sở Xây Dựng Tp.HCM","luuY":"Xem xét 'Mức độ thúc đẩy các công trình xanh' để xác định cấp từ 1 đến 5"},
-  {"stt":19,"loaiSoLieu":"Số toà nhà được chứng nhận CTX trước kỳ đánh giá","moTa":"Tổng số toà nhà nhận được chứng nhận CTX trước kỳ đánh giá","donVi":"Toà nhà","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-  {"stt":20,"loaiSoLieu":"Số toà nhà được phê duyệt xây dựng trong kỳ đánh giá","moTa":"Tổng số toà nhà được phê duyệt xây dựng trong kỳ đánh giá","donVi":"Toà nhà","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-  {"stt":21,"loaiSoLieu":"Diện tích xây dựng của các CTX được chứng nhận trong kỳ đánh giá","moTa":"Tổng diện tích xây dựng của các CTX được chứng nhận trong kỳ đánh giá","donVi":"km2","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-  {"stt":22,"loaiSoLieu":"Diện tích xây dựng của tất cả các tòa nhà đã hoàn thành trong kỳ đánh giá","moTa":"Tổng diện tích xây dựng của tất cả các tòa nhà đã hoàn thành xây dựng trong kỳ đánh giá","donVi":"km2","linhVuc":"LV1","phucVuChiSo":"CS8","donViCap":"Sở Xây Dựng Tp.HCM","luuY":""},
-  {"stt":23,"loaiSoLieu":"Diện tích mặt nước hiện tại (S_water_present, ha)","moTa":"Được tính bằng tổng diện tích: Kênh, hồ, ao và Đất sông rạch","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-  {"stt":24,"loaiSoLieu":"Diện tích mặt nước quy hoạch (S_water_plan, ha)","moTa":"Được tính bằng tổng diện tích: Kênh, hồ, ao và Đất sông rạch","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-  {"stt":25,"loaiSoLieu":"Diện tích không gian mở hiện tại (S_Op-Present, ha)","moTa":"Được tính bằng tổng diện tích: Đất công viên cây xanh, Đất cây xanh cách ly và Mặt nước","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":""},
-  {"stt":26,"loaiSoLieu":"Diện tích không gian mở quy hoạch (S_Op_Plan, ha)","moTa":"Được tính bằng tổng diện tích: Đất công viên cây xanh, Đất cây xanh cách ly và Mặt nước","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS9","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":""},
-  {"stt":27,"loaiSoLieu":"Diện tích cây xanh công cộng (S_pp, m²)","moTa":"Tổng diện tích đất cây xanh công cộng của Tp.HCM","donVi":"m²","linhVuc":"LV2","phucVuChiSo":"CS10","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":28,"loaiSoLieu":"Tổng dân số (P, người)","moTa":"Tổng dân số Tp.HCM","donVi":"người","linhVuc":"LV2","phucVuChiSo":"CS10","donViCap":"Cục thống kê TP. Hồ Chí Minh","luuY":""},
-  {"stt":29,"loaiSoLieu":"Diện tích đất cây xanh đô thị (S_Land_P, ha)","moTa":"Được tính bằng tổng: Đất công viên cây xanh và Đất cây xanh cách ly","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS11","donViCap":"Sở Xây dựng, Sở Quy hoạch – Kiến trúc","luuY":""},
-  {"stt":30,"loaiSoLieu":"Tổng diện tích đất xây dựng đô thị (S_total_land, ha)","moTa":"","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS11","donViCap":"Sở Xây dựng, Sở Quy hoạch – Kiến trúc","luuY":""},
-  {"stt":31,"loaiSoLieu":"Diện tích khu vực tự nhiên (A_Natural, ha)","moTa":"Được tính bằng tổng: diện tích rừng tự nhiên, rừng ngập mặn Cần Giờ, đất ngập nước tự nhiên, sông - kênh - rạch - ao hồ tự nhiên và các khu bảo tồn thiên nhiên trên địa bàn TP.HCM","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS12","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-  {"stt":32,"loaiSoLieu":"Diện tích khu vực phục hồi sinh thái (A_Restored, ha)","moTa":"Được tính bằng tổng diện tích các khu vực đang được phục hồi sinh thái theo các chương trình, dự án môi trường của TP.HCM.","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS12","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":""},
-  {"stt":33,"loaiSoLieu":"Tổng diện tích thành phố (A_City, ha)","moTa":"","donVi":"ha","linhVuc":"LV2","phucVuChiSo":"CS12","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":""},
-  {"stt":34,"loaiSoLieu":"Mức độ Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị","moTa":"Các cấp độ từ 1 đến 5 dựa trên mức độ số hóa, phân tích không gian và GIS thời gian thực","donVi":"","linhVuc":"LV2","phucVuChiSo":"CS13","donViCap":"Sở Quy hoạch – Kiến trúc TP.HCM","luuY":"Xem xét 'Mức độ Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị' để xác định cấp từ 1 đến 5"},
-  {"stt":35,"loaiSoLieu":"Mức độ áp dụng Hệ thống cảnh báo & quản lý thiên tai thông minh","moTa":"Các cấp độ từ 1 đến 5 dựa trên mật độ trạm quan trắc, tích hợp AI/IoT, cảnh báo tự động","donVi":"","linhVuc":"LV2","phucVuChiSo":"CS14","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":"Xem xét 'Mức độ áp dụng Hệ thống cảnh báo & quản lý thiên tai thông minh' để xác định cấp từ 1 đến 5"},
-  {"stt":36,"loaiSoLieu":"Mức độ hành động về khí hậu","moTa":"Các cấp độ từ 1 đến 5 dựa trên kế hoạch hành động khí hậu, mục tiêu Net Zero, giám sát MRV","donVi":"","linhVuc":"LV2","phucVuChiSo":"CS15","donViCap":"Sở Nông nghiệp và Môi trường TPHCM","luuY":"Xem xét 'Mức độ hành động về khí hậu' để xác định cấp từ 1 đến 5"},
-  {"stt":37,"loaiSoLieu":"Chiều dài của mạng lưới giao thông phi cơ giới","moTa":"Được tính bằng tổng: Chiều dài mạng lưới giao thông dành cho người đi bộ và chiều dài mạng lưới giao thông dành cho người đi xe đạp","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS16","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":38,"loaiSoLieu":"Chiều dài mạng lưới giao thông của thành phố","moTa":"","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS16","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":39,"loaiSoLieu":"Phương tiện công cộng sử dụng nhiên liệu sạch hơn","moTa":"(1 tàu điện ngầm /1 xe lửa/1 phà = 3 xe buýt)","donVi":"phương tiện","linhVuc":"LV3","phucVuChiSo":"CS17","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":40,"loaiSoLieu":"Phương tiện công cộng trong thành phố","moTa":"(1 tàu điện ngầm /1 xe lửa/1 phà = 3 xe buýt)","donVi":"phương tiện","linhVuc":"LV3","phucVuChiSo":"CS17","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":41,"loaiSoLieu":"Số lượng phương tiện công cộng trong thành phố","moTa":"(1 tàu điện ngầm /1 xe lửa/1 phà = 3 xe buýt)","donVi":"phương tiện","linhVuc":"LV3","phucVuChiSo":"CS18","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":42,"loaiSoLieu":"Số lượng đèn giao thông trong đô thị là đèn giao thông thông minh","moTa":"","donVi":"chốt đèn","linhVuc":"LV3","phucVuChiSo":"CS19","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":43,"loaiSoLieu":"Tổng số đèn giao thông trong đô thị","moTa":"","donVi":"chốt đèn","linhVuc":"LV3","phucVuChiSo":"CS19","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":44,"loaiSoLieu":"Số km của phố và đường phố trong đô thị được phủ bởi các cảnh báo và thông tin giao thông trực tuyến theo thời gian thực","moTa":"Được tính bằng số lượng đèn giao thông trong đô thị là đèn giao thông thông minh nhân với 2 (khoảng cách giám sát của camera)","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS20","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":45,"loaiSoLieu":"Tổng số km của phố và đường phố trong phạm vi đô thị","moTa":"","donVi":"Km","linhVuc":"LV3","phucVuChiSo":"CS20","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":46,"loaiSoLieu":"Số lượng tuyến đường Khu Vực Trung tâm có mức độ phục vụ mức A và mức B","moTa":"Được tính trên tổng số 12 tuyến đường khu vực trung tâm có mức độ phục vụ được công bố","donVi":"Tuyến đường","linhVuc":"LV3","phucVuChiSo":"CS21","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":47,"loaiSoLieu":"Tổng số lượng tuyến đường Khu Vực Trung tâm có mức độ phục vụ được công bố","moTa":"Theo công bố của Sở Giao thông công chánh trước sáp nhập tổng số lượng tuyến đường khu vực trung tâm có mức độ phục vụ được công bố là 12...","donVi":"Tuyến đường","linhVuc":"LV3","phucVuChiSo":"CS21","donViCap":"Sở Xây dựng TP.HCM","luuY":""},
-  {"stt":48,"loaiSoLieu":"Số lượng Trạm quan trắc không khí tự động, liên tục của Thành phố","moTa":"Do cơ quan quản lý nhà nước đầu tư và được công bố trên cổng thông tin của cơ quan quản lý nhà nước","donVi":"Trạm","linhVuc":"LV3","phucVuChiSo":"CS22","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":49,"loaiSoLieu":"Khả năng cung cấp dữ liệu và tích hợp cảnh báo về chất lượng không khí theo thời gian thực","moTa":"Các cấp độ từ 1 đến 5 dựa trên công bố thông số, tích hợp nền tảng và cảnh báo cộng đồng","donVi":"","linhVuc":"LV3","phucVuChiSo":"CS23","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Khả năng cung cấp dữ liệu và tích hợp cảnh báo về chất lượng không khí theo thời gian thực' để xác định cấp từ 1 đến 5"},
-  {"stt":50,"loaiSoLieu":"Kế hoạch hành động vì không khí sạch","moTa":"Các cấp độ từ 1 đến 5 dựa trên giám sát, mục tiêu quốc gia, cải thiện chất lượng không khí","donVi":"","linhVuc":"LV3","phucVuChiSo":"CS24","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Kế hoạch hành động vì không khí sạch' để xác định cấp từ 1 đến 5"},
-  {"stt":51,"loaiSoLieu":"Số ngày có chỉ số AQI > 100 tại trạm quan trắc Lý Chính Thắng","moTa":"","donVi":"Ngày","linhVuc":"LV3","phucVuChiSo":"CS25","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":52,"loaiSoLieu":"Số ngày có chỉ số AQI > 100 tại trạm quan trắc môi trường Vùng Đông nam Bộ","moTa":"","donVi":"Ngày","linhVuc":"LV3","phucVuChiSo":"CS25","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":53,"loaiSoLieu":"Số ngày công bố chỉ số chất lượng không khí","moTa":"Được tính bằng tổng số ngày có công bố chất lượng không khí AQI","donVi":"Ngày","linhVuc":"LV3","phucVuChiSo":"CS25","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":54,"loaiSoLieu":"Đánh giá mức độ quản lý tài nguyên nước","moTa":"Các cấp độ từ 1 đến 5 dựa trên kiểm kê nguồn nước, kế hoạch quản lý, cân bằng nước và kịch bản biến đổi khí hậu","donVi":"Văn bản","linhVuc":"LV4","phucVuChiSo":"CS26","donViCap":"Sở Nông nghiệp và Môi trường Tp.HCM","luuY":"Xem xét 'Mức độ quản lý tài nguyên nước' để xác định cấp từ 1 đến 5"},
-  {"stt":55,"loaiSoLieu":"Tổng lượng nước sản xuất","moTa":"Tổng lượng nước các nhà máy cấp nước sản xuất được (ghi nhận qua đồng hồ bơm nước)","donVi":"m3/tháng","linhVuc":"LV4","phucVuChiSo":"CS27","donViCap":"SAWACO","luuY":""},
-  {"stt":56,"loaiSoLieu":"Tổng lượng nước được bán ra","moTa":"Tổng lượng nước được bán ra cho người dân Tp.HCM (ghi nhận qua đồng hồ đo nước)","donVi":"m3/tháng","linhVuc":"LV4","phucVuChiSo":"CS27","donViCap":"SAWACO","luuY":""},
-  {"stt":57,"loaiSoLieu":"Tổng lượng nước thải tái sử dụng","moTa":"Tổng lượng nước thải đã được tái sử dụng của TP.HCM (cho tưới cây, rửa đường, làm mát công nghiệp, …)","donVi":"m3/năm","linhVuc":"LV4","phucVuChiSo":"CS28","donViCap":"SAWACO","luuY":""},
-  {"stt":58,"loaiSoLieu":"Tổng lượng nước thải","moTa":"Tổng lượng nước thải của TP.HCM","donVi":"m3/năm","linhVuc":"LV4","phucVuChiSo":"CS28","donViCap":"SAWACO","luuY":""},
-  {"stt":59,"loaiSoLieu":"Quản lý rủi ro ngập lụt đô thị","moTa":"Các cấp độ từ 1 đến 5 dựa trên cảm biến, GIS, AI, cảnh báo tự động và tích hợp chiến lược đô thị","donVi":"","linhVuc":"LV4","phucVuChiSo":"CS29","donViCap":"Sở Xây Dựng Tp.HCM","luuY":"Xem xét 'Quản lý rủi ro ngập lụt đô thị' để xác định cấp từ 1 đến 5"},
-  {"stt":60,"loaiSoLieu":"Hệ thống cấp nước sạch tiết kiệm năng lượng","moTa":"Các cấp độ từ 1 đến 5 dựa trên mức giảm tiêu thụ năng lượng so với giai đoạn 5 năm trước","donVi":"%","linhVuc":"LV4","phucVuChiSo":"CS30","donViCap":"SAWACO","luuY":"Xem xét mức độ tiết kiệm năng lượng để xác định cấp từ 1 đến 5"},
-  {"stt":61,"loaiSoLieu":"Hệ thống quản lý nước thải tiết kiệm năng lượng","moTa":"Các cấp độ từ 1 đến 5 dựa trên mức giảm tiêu thụ năng lượng so với giai đoạn 5 năm trước","donVi":"%","linhVuc":"LV4","phucVuChiSo":"CS31","donViCap":"Sở Xây Dựng Tp.HCM","luuY":"Xem xét mức độ tiết kiệm năng lượng để xác định cấp từ 1 đến 5"},
-  {"stt":62,"loaiSoLieu":"Ứng dụng công nghệ số trong quản lý nước","moTa":"Các cấp độ từ 1 đến 5 dựa trên giám sát SCADA, GIS, dashboard công khai","donVi":"","linhVuc":"LV4","phucVuChiSo":"CS32","donViCap":"SAWACO","luuY":"Xem xét 'Ứng dụng công nghệ số trong quản lý nước' để xác định cấp từ 1 đến 5"},
-  {"stt":63,"loaiSoLieu":"Tỷ lệ tiếp cận nước sạch đô thị","moTa":"Tỷ lệ số hộ dân tiếp cận nước sạch","donVi":"%","linhVuc":"LV4","phucVuChiSo":"CS33","donViCap":"SAWACO","luuY":""},
-  {"stt":64,"loaiSoLieu":"Các sáng kiến giảm thiểu chất thải do thành phố thực hiện","moTa":"Các cấp độ từ 1 đến 5: không có → đăng ký → áp dụng → đánh giá → nhân rộng","donVi":"Sáng kiến","linhVuc":"LV5","phucVuChiSo":"CS34","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Các sáng kiến giảm thiểu chất thải do thành phố thực hiện' để xác định cấp từ 1 đến 5"},
-  {"stt":65,"loaiSoLieu":"Tổng lượng chất thải rắn sinh hoạt được chôn lấp","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS35","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":66,"loaiSoLieu":"Tổng lượng chất thải rắn sinh hoạt phát sinh","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS35","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":67,"loaiSoLieu":"Chất thải rắn tái chế","moTa":"Lượng chất thải rắn được tái chế","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS36","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":68,"loaiSoLieu":"Chất thải rắn tái sử dụng","moTa":"Lượng chất thải rắn được tái sử dụng","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS36","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":69,"loaiSoLieu":"Tổng lượng chất thải rắn phát sinh","moTa":"Tổng lượng chất thải rắn phát sinh trong thành phố","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS36","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":70,"loaiSoLieu":"Tổng lượng chất thải xây dựng được chuyển đến điểm tập kết","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":71,"loaiSoLieu":"Tổng lượng chất thải xây dựng phát sinh","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":72,"loaiSoLieu":"Tổng lượng chất thải xây dựng được tái chế và tái sử dụng","moTa":"","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":73,"loaiSoLieu":"Tổng lượng chất thải xây dựng được chuyển đến cơ sở xử lý","moTa":"Tổng lượng chất thải xây dựng được thu gom và vận chuyển đến cơ sở xử lý","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS37","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":74,"loaiSoLieu":"Khối lượng chất thải ướt đã được xử lý","moTa":"Lượng chất thải hữu cơ đã được xử lý","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS38","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":75,"loaiSoLieu":"Tổng lượng chất thải ướt phát sinh","moTa":"Tổng lượng chất thải hữu cơ phát sinh","donVi":"Tấn/năm","linhVuc":"LV5","phucVuChiSo":"CS38","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":76,"loaiSoLieu":"Chỉ số chuyển đổi số trong quản lý chất thải","moTa":"Các cấp độ từ 1 đến 5 dựa trên xử lý bãi chôn lấp và vận hành theo quy định","donVi":"Dữ liệu","linhVuc":"LV5","phucVuChiSo":"CS39","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Chỉ số chuyển đổi số trong quản lý chất thải' để xác định cấp từ 1 đến 5"},
-  {"stt":77,"loaiSoLieu":"Hiệu quả vận hành bãi chôn lấp","moTa":"Các cấp độ từ 1 đến 5 dựa trên xử lý ô nhiễm, cải tạo và không đầu tư mới bãi chôn lấp","donVi":"Dữ liệu","linhVuc":"LV5","phucVuChiSo":"CS40","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":"Xem xét 'Hiệu quả vận hành bãi chôn lấp' để xác định cấp từ 1 đến 5"},
-  {"stt":78,"loaiSoLieu":"Lượng giảm phát thải khí nhà kính từ xử lý chất thải chôn lấp","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý chất thải chôn lấp của năm trước năm đánh giá trừ cho năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":79,"loaiSoLieu":"Lượng giảm phát thải khí nhà kính từ xử lý chất thải bằng đốt phát điện","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý chất thải bằng đốt phát điện của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":80,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ tái chế","moTa":"Được tính bằng giá trị khí nhà kính từ tái chế của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""},
-  {"stt":81,"loaiSoLieu":"Mức giảm phát thải khí nhà kính từ xử lý sinh học","moTa":"Được tính bằng giá trị khí nhà kính từ xử lý sinh học của năm trước trừ năm đánh giá...","donVi":"% tCO₂e/năm","linhVuc":"LV5","phucVuChiSo":"CS41","donViCap":"Sở Nông nghiệp và Môi trường TP.HCM","luuY":""}
-];
+// Excel
+app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
+    try {
+        const year = req.query.year;
+        const selected = req.query.selected ? req.query.selected.split(',').map(Number) : null;
+        const donvi = req.query.donvi;
+        const linhvuc = req.query.linhvuc;
 
-// Export Excel - Kết quả đánh giá thực tế
+        let query = `SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
+                     FROM metadata_chi_so WHERE true`;
+        const params = [];
+
+        if (selected && selected.length > 0) {
+            params.push(selected);
+            query += ` AND id = ANY($${params.length})`;
+        } else {
+            if (donvi) {
+                params.push(`%${donvi}%`);
+                query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
+            }
+            if (linhvuc) {
+                params.push(linhvuc);
+                query += ` AND linh_vuc = $${params.length}`;
+            }
+        }
+
+        query += ' ORDER BY stt ASC';
+
+        const { rows: data } = await pool.query(query, params);
+
+        if (data.length === 0) return res.status(404).send('Không có dữ liệu');
+
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('Mô tả Chỉ Số');
+
+        sheet.columns = [
+            { header: 'STT', key: 'stt', width: 8 },
+            { header: 'Loại số liệu', key: 'loai_so_lieu', width: 20 },
+            { header: 'Mô tả', key: 'mo_ta', width: 50 },
+            { header: 'Đơn vị', key: 'don_vi', width: 12 },
+            { header: 'Lĩnh vực', key: 'linh_vuc', width: 15 },
+            { header: 'Chỉ số', key: 'chi_so', width: 20 },
+            { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 35 },
+            { header: 'Lưu ý', key: 'luu_y', width: 30 }
+        ];
+
+        data.forEach(row => sheet.addRow(row));
+
+        const headerRow = sheet.getRow(1);
+        headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
+
+        sheet.addRow(['', '', `Tổng: ${data.length} chỉ số`, '', `Năm: ${year || 'Tất cả'}`, '', '', '']);
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.xlsx`);
+
+        await workbook.xlsx.write(res);
+        res.end();
+    } catch (err) {
+        console.error('Excel metadata export error:', err);
+        res.status(500).send('Lỗi xuất Excel');
+    }
+});
+
+// PDF
+app.get('/export/metadata/pdf', authenticateToken, async (req, res) => {
+    try {
+        const year = req.query.year;
+        const selected = req.query.selected ? req.query.selected.split(',').map(Number) : null;
+        const donvi = req.query.donvi;
+        const linhvuc = req.query.linhvuc;
+
+        let query = `SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
+                     FROM metadata_chi_so WHERE true`;
+        const params = [];
+
+        if (selected && selected.length > 0) {
+            params.push(selected);
+            query += ` AND id = ANY($${params.length})`;
+        } else {
+            if (donvi) {
+                params.push(`%${donvi}%`);
+                query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
+            }
+            if (linhvuc) {
+                params.push(linhvuc);
+                query += ` AND linh_vuc = $${params.length}`;
+            }
+        }
+
+        query += ' ORDER BY stt ASC';
+
+        const { rows: data } = await pool.query(query, params);
+
+        if (data.length === 0) return res.status(404).send('Không có dữ liệu');
+
+        const tableRows = data.map(row => `
+            <tr>
+                <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.stt || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;">${row.loai_so_lieu || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;">${row.mo_ta || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.don_vi || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;">${row.linh_vuc || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.chi_so || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;">${row.don_vi_cung_cap || '-'}</td>
+                <td style="border:1px solid #ddd;padding:8px;">${row.luu_y || '-'}</td>
+            </tr>
+        `).join('');
+
+        const html = `
+        <!DOCTYPE html>
+        <html><head><meta charset="UTF-8"><title>Mô tả Chỉ Số ${year || ''}</title>
+        <style>
+            body{font-family:DejaVu Sans,sans-serif;margin:40px;color:#333;}
+            h1{color:#3B82F6;text-align:center;}
+            table{width:100%;border-collapse:collapse;margin-top:20px;}
+            th{background:#3B82F6;color:white;padding:12px;}
+            td{border:1px solid #ddd;padding:8px;}
+            .info{background:#f0f8ff;padding:15px;margin:20px 0;border-radius:8px;}
+        </style></head>
+        <body>
+            <h1>BÁO CÁO MÔ TẢ CHỈ SỐ</h1>
+            <p style="text-align:center;">Climate Smart City - TP. Hồ Chí Minh</p>
+            <div class="info">
+                <strong>Ngày xuất:</strong> ${new Date().toLocaleDateString('vi-VN')}<br>
+                <strong>Số lượng chỉ số:</strong> ${data.length}
+            </div>
+            <table>
+                <thead><tr>
+                    <th>STT</th><th>Loại số liệu</th><th>Mô tả</th><th>Đơn vị</th>
+                    <th>Lĩnh vực</th><th>Chỉ số</th><th>Đơn vị cung cấp</th><th>Lưu ý</th>
+                </tr></thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+        </body></html>`;
+
+        const options = { format: 'A4', orientation: 'landscape', border: '10mm' };
+
+        pdf.create(html, options).toBuffer((err, buffer) => {
+            if (err) return res.status(500).send('Lỗi tạo PDF');
+            res.setHeader('Content-Type', 'application/pdf');
+            res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.pdf`);
+            res.send(buffer);
+        });
+    } catch (err) {
+        console.error('PDF metadata export error:', err);
+        res.status(500).send('Lỗi xuất PDF');
+    }
+});
+
+// ==================== XUẤT KẾT QUẢ ĐÁNH GIÁ ====================
+
+// Excel
 app.get('/export/result/excel', authenticateToken, async (req, res) => {
-  try {
-    const year = parseInt(req.query.year) || new Date().getFullYear();
-    const city = 'TP. Hồ Chí Minh';
+    try {
+        const year = parseInt(req.query.year) || new Date().getFullYear();
 
-    const result = await pool.query(
-      `
-      SELECT 
-        a.year,
-        d.name AS domain_name,
-        i.name AS indicator_name,
-        a.value,
-        a.score_awarded,
-        TO_CHAR(a.date, 'DD/MM/YYYY') AS date_formatted
-      FROM Assessments_Template a
-      JOIN Domains d ON a.domain_id = d.domain_id
-      JOIN Indicators i ON a.indicator_id = i.indicator_id
-      WHERE a.city = $1 AND a.year = $2
-      ORDER BY d.domain_id, i.indicator_id
-      `,
-      [city, year]
-    );
+        const { rows: data } = await pool.query(`
+            SELECT m.stt, m.chi_so, m.mo_ta, m.don_vi, m.linh_vuc,
+                   r.gia_tri_thuc_te, r.diem_so, r.xep_loai
+            FROM metadata_chi_so m
+            LEFT JOIN ket_qua_danh_gia r ON m.id = r.metadata_id AND r.nam = $1
+            ORDER BY m.stt ASC
+        `, [year]);
 
-    const data = result.rows;
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet(`Kết quả ${year}`);
 
-    if (data.length === 0) {
-      return res.redirect('/xbtk?error=Không có dữ liệu cho năm đã chọn');
+        sheet.columns = [
+            { header: 'STT', key: 'stt', width: 8 },
+            { header: 'Chỉ số', key: 'chi_so', width: 20 },
+            { header: 'Mô tả', key: 'mo_ta', width: 50 },
+            { header: 'Đơn vị', key: 'don_vi', width: 12 },
+            { header: 'Lĩnh vực', key: 'linh_vuc', width: 15 },
+            { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
+            { header: 'Điểm số', key: 'diem_so', width: 12 },
+            { header: 'Xếp loại', key: 'xep_loai', width: 15 }
+        ];
+
+        data.forEach(row => sheet.addRow(row));
+
+        const headerRow = sheet.getRow(1);
+        headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10B981' } };
+
+        const total = data.reduce((sum, r) => sum + (parseFloat(r.diem_so) || 0), 0);
+        const avg = data.length ? (total / data.length).toFixed(2) : 0;
+        sheet.addRow(['', '', '', '', '', `Tổng điểm: ${total.toFixed(2)}`, `Điểm TB: ${avg}`, '']);
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename=ket_qua_${year}_${Date.now()}.xlsx`);
+
+        await workbook.xlsx.write(res);
+        res.end();
+    } catch (err) {
+        console.error('Result Excel export error:', err);
+        res.status(500).send('Lỗi xuất Excel kết quả');
     }
-
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet(`Kết quả đánh giá ${year}`);
-
-    worksheet.columns = [
-      { header: 'Năm', key: 'year', width: 10 },
-      { header: 'Lĩnh vực', key: 'domain_name', width: 35 },
-      { header: 'Chỉ số', key: 'indicator_name', width: 50 },
-      { header: 'Giá trị thực tế', key: 'value', width: 20 },
-      { header: 'Điểm đạt được', key: 'score_awarded', width: 15 },
-      { header: 'Ngày cập nhật', key: 'date_formatted', width: 18 }
-    ];
-
-    const headerRow = worksheet.getRow(1);
-    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
-    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
-
-    worksheet.addRows(data);
-
-    const filename = `ket-qua-danh-gia-csc_${year}_${new Date().toISOString().slice(0,10)}.xlsx`;
-
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-
-    await workbook.xlsx.write(res);
-    res.end();
-  } catch (err) {
-    console.error('Lỗi xuất Excel kết quả đánh giá:', err);
-    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo kết quả đánh giá');
-  }
 });
 
-// Export PDF - Kết quả đánh giá thực tế
-app.get('/export/result/pdf', authenticateToken, async (req, res) => {
-  try {
-    const year = parseInt(req.query.year) || new Date().getFullYear();
-    const city = 'TP. Hồ Chí Minh';
-
-    const result = await pool.query(
-      `
-      SELECT 
-        a.year,
-        d.name AS domain_name,
-        i.name AS indicator_name,
-        a.value,
-        a.score_awarded,
-        a.date
-      FROM Assessments_Template a
-      JOIN Domains d ON a.domain_id = d.domain_id
-      JOIN Indicators i ON a.indicator_id = i.indicator_id
-      WHERE a.city = $1 AND a.year = $2
-      ORDER BY d.domain_id, i.indicator_id
-      `,
-      [city, year]
-    );
-
-    const data = result.rows;
-
-    if (data.length === 0) {
-      return res.redirect('/xbtk?error=Không có dữ liệu cho năm đã chọn');
-    }
-
-    const doc = new PDFDocument({ margin: 50 });
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="baocao_csc_${year}.pdf"`);
-    doc.pipe(res);
-
-    doc.fontSize(18).text('BÁO CÁO CLIMATE SMART CITY', { align: 'center' });
-    doc.moveDown();
-    doc.fontSize(12).text(`Thành phố: ${city}`);
-    doc.text(`Năm đánh giá: ${year}`);
-    doc.text(`Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`);
-    doc.moveDown(2);
-
-    data.forEach((row, index) => {
-      doc.fontSize(13).text(`${index + 1}. ${row.indicator_name}`, { underline: true });
-      doc.fontSize(11).text(`Lĩnh vực: ${row.domain_name}`);
-      doc.text(`Giá trị: ${row.value ?? 'N/A'}`);
-      doc.text(`Điểm: ${row.score_awarded ?? 'N/A'}`);
-      doc.text(`Ngày cập nhật: ${row.date ? new Date(row.date).toLocaleDateString('vi-VN') : 'N/A'}`);
-      doc.moveDown();
-    });
-
-    doc.end();
-  } catch (err) {
-    console.error('Lỗi export PDF kết quả:', err);
-    res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
-  }
-});
-
-// Export CSV - Kết quả đánh giá thực tế
+// CSV
 app.get('/export/result/csv', authenticateToken, async (req, res) => {
-  try {
-    const year = parseInt(req.query.year) || new Date().getFullYear();
-    const city = 'TP. Hồ Chí Minh';
+    try {
+        const year = parseInt(req.query.year) || new Date().getFullYear();
 
-    const result = await pool.query(
-      `SELECT 
-         a.year,
-         d.name AS domain_name,
-         i.name AS indicator_name,
-         a.value,
-         a.score_awarded,
-         a.level,
-         a.description,
-         TO_CHAR(a.date, 'DD/MM/YYYY') AS date_formatted
-       FROM Assessments_Template a
-       JOIN Domains d ON a.domain_id = d.domain_id
-       JOIN Indicators i ON a.indicator_id = i.indicator_id
-       WHERE a.city = $1 AND a.year = $2
-       ORDER BY d.domain_id, i.indicator_id`,
-      [city, year]
-    );
+        const { rows: data } = await pool.query(`
+            SELECT m.stt, m.chi_so, m.mo_ta, m.don_vi, m.linh_vuc,
+                   r.gia_tri_thuc_te, r.diem_so, r.xep_loai
+            FROM metadata_chi_so m
+            LEFT JOIN ket_qua_danh_gia r ON m.id = r.metadata_id AND r.nam = $1
+            ORDER BY m.stt ASC
+        `, [year]);
 
-    const data = result.rows;
+        const headers = ['STT','Chỉ số','Mô tả','Đơn vị','Lĩnh vực','Giá trị thực tế','Điểm số','Xếp loại'];
+        const rows = data.map(r => [
+            r.stt || '',
+            r.chi_so || '',
+            `"${(r.mo_ta || '').replace(/"/g, '""')}"`,
+            r.don_vi || '',
+            r.linh_vuc || '',
+            r.gia_tri_thuc_te || '',
+            r.diem_so || '',
+            r.xep_loai || ''
+        ]);
 
-    if (data.length === 0) {
-      return res.redirect('/xbtk?error=Không có dữ liệu để xuất CSV');
+        const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename=ket_qua_${year}_${Date.now()}.csv`);
+        res.send(csv);
+    } catch (err) {
+        console.error('CSV export error:', err);
+        res.status(500).send('Lỗi xuất CSV');
     }
+});
 
-    let csv = '\uFEFF'; // BOM để Excel đọc tiếng Việt đúng
-    csv += 'Năm,Lĩnh vực,Chỉ số,Giá trị,Điểm,Cấp độ,Mô tả,Ngày cập nhật\n';
-
-    data.forEach(row => {
-      const desc = (row.description || '').replace(/"/g, '""');
-      csv += `${row.year},"${row.domain_name}","${row.indicator_name}",${row.value ?? ''},${row.score_awarded ?? ''},${row.level ?? ''},"${desc}","${row.date_formatted ?? ''}"\n`;
-    });
-
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="Chi_so_Climate_Smart_City_${year}.csv"`);
-    res.send(csv);
-  } catch (err) {
-    console.error('Lỗi export CSV:', err);
-    res.redirect('/xbtk?error=Lỗi xuất file CSV');
-  }
+// PDF kết quả (tạm thời chưa triển khai)
+app.get('/export/result/pdf', authenticateToken, (req, res) => {
+    res.status(501).json({ error: 'Chưa hỗ trợ xuất PDF cho kết quả đánh giá' });
 });
 // Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
 app.post('/upload/pdf-to-word', authenticateToken, checkRole('admin'), upload.single('pdfFile'), async (req, res) => {
