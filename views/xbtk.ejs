@@ -441,69 +441,107 @@
                         </div>
                     </div>
                 </div>
+<!-- Card Xuất Báo Cáo -->
+<div class="field-card">
+    <div class="field-header">
+        <h5><i class="fas fa-download"></i> Xuất Báo Cáo</h5>
+    </div>
 
-                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="p-4">
+        <div class="d-flex flex-wrap gap-4 align-items-start">
+
+            <!-- Mô tả dữ liệu -->
+            <div class="report-group border-primary border-opacity-30">
+                <p class="small text-primary mb-3 fw-semibold">
+                    <i class="fas fa-info-circle me-2"></i>Mô tả dữ liệu
+                    <span class="badge bg-primary ms-1" id="exportCount">0</span> chỉ số
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-success" onclick="exportMetadata('excel')" id="btnExcelMeta">
+                        <i class="fas fa-file-excel me-2"></i>Excel
+                    </button>
+                    <button class="btn btn-danger" onclick="exportMetadata('pdf')" id="btnPdfMeta">
+                        <i class="fas fa-file-pdf me-2"></i>PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kết quả đánh giá -->
+            <div class="report-group border-info border-opacity-30">
+                <p class="small text-info mb-3 fw-semibold">
+                    <i class="fas fa-chart-bar me-2"></i>Kết quả đánh giá thực tế
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-info" onclick="exportResult('excel')">
+                        <i class="fas fa-file-excel me-2"></i>Excel
+                    </button>
+                    <button class="btn btn-warning text-dark" onclick="exportResult('pdf')">
+                        <i class="fas fa-file-pdf me-2"></i>PDF
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportResult('csv')">
+                        <i class="fas fa-file-csv me-2"></i>CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Clear filter -->
+            <button id="clearFilters" class="btn btn-outline-light align-self-center">
+                <i class="fas fa-times me-2"></i>Xóa bộ lọc
+            </button>
+        </div>
+
+        <!-- Thống kê -->
+        <div class="row mt-5 g-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h4 class="text-warning mb-1" id="selectedStats">0</h4>
+                    <small class="text-muted">Đã chọn xuất</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-/* ================= SIDEBAR ================= */
-function toggleSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    if (sidebar) sidebar.classList.toggle('active');
-}
+/* ================= SAFE UTIL ================= */
+const $id = id => document.getElementById(id);
 
 /* ================= LOADING ================= */
-function showLoading() {
-    const overlay = document.getElementById('loadingOverlay');
-    if (overlay) overlay.classList.add('show');
-}
-function hideLoading() {
-    const overlay = document.getElementById('loadingOverlay');
-    if (overlay) overlay.classList.remove('show');
+function showLoading(){ $id('loadingOverlay')?.classList.add('show'); }
+function hideLoading(){ $id('loadingOverlay')?.classList.remove('show'); }
+
+/* ================= EXPORT COUNT ================= */
+function updateExportCount(n){
+    const el = $id('exportCount');
+    if (el) el.textContent = n;
 }
 
-/* ================= HELPERS ================= */
-function getLinhVucColor(lv) {
-    return { LV1:'primary', LV2:'success', LV3:'info', LV4:'warning', LV5:'danger' }[lv] || 'secondary';
-}
-
-function updateExportCount(count) {
-    const el = document.getElementById('exportCount');
-    if (el) el.textContent = count;
-}
-
-function updateSelectedCount() {
+/* ================= SELECTED COUNT ================= */
+function updateSelectedCount(){
     const checked = document.querySelectorAll('.row-checkbox:checked').length;
-    const total = document.querySelectorAll('.row-checkbox').length;
-
-    const sc = document.getElementById('selectedCount');
-    const ss = document.getElementById('selectedStats');
-    if (sc) sc.textContent = checked;
-    if (ss) ss.textContent = checked;
-
-    updateExportCount(checked > 0 ? checked : total);
-
-    const btnExcelMeta = document.getElementById('btnExcelMeta');
-    const btnPdfMeta = document.getElementById('btnPdfMeta');
-    if (!btnExcelMeta || !btnPdfMeta) return;
-
-    if (checked > 0) {
-        btnExcelMeta.innerHTML = `<i class="fas fa-file-excel me-2"></i>Excel (${checked})`;
-        btnPdfMeta.innerHTML = `<i class="fas fa-file-pdf me-2"></i>PDF (${checked})`;
-    } else {
-        btnExcelMeta.innerHTML = `<i class="fas fa-file-excel me-2"></i>Excel`;
-        btnPdfMeta.innerHTML = `<i class="fas fa-file-pdf me-2"></i>PDF`;
-    }
+    $id('selectedStats') && ($id('selectedStats').textContent = checked);
+    updateExportCount(checked);
 }
 
-/* ================= LOAD METADATA ================= */
-async function loadMetadataList() {
-    const tbody = document.getElementById('metadataTableBody');
+/* ================= FILTER ================= */
+function clearAllFilters(){
+    $id('year') && ($id('year').value = new Date().getFullYear());
+    $id('donvi') && ($id('donvi').value = '');
+    $id('linhvuc') && ($id('linhvuc').value = '');
+    loadMetadataList();
+}
+
+/* ================= LOAD DATA ================= */
+async function loadMetadataList(){
+    const tbody = $id('metadataTableBody');
     if (!tbody) return;
 
-    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4">Đang tải...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center">Đang tải...</td></tr>`;
 
     try {
-        const donvi = document.getElementById('donvi')?.value || '';
-        const linhvuc = document.getElementById('linhvuc')?.value || '';
+        const donvi = $id('donvi')?.value || '';
+        const linhvuc = $id('linhvuc')?.value || '';
 
         let url = '/api/metadata/list';
         const params = new URLSearchParams();
@@ -514,85 +552,60 @@ async function loadMetadataList() {
         const res = await fetch(url);
         const data = await res.json();
 
-        if (!data.length) {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">Không có dữ liệu</td></tr>`;
+        if (!data.length){
+            tbody.innerHTML = `<tr><td colspan="8" class="text-muted text-center">Không có dữ liệu</td></tr>`;
             updateExportCount(0);
             return;
         }
 
-        tbody.innerHTML = data.map(d => `
+        tbody.innerHTML = data.map(d=>`
             <tr>
                 <td><input type="checkbox" class="row-checkbox" value="${d.id}"></td>
                 <td>${d.stt||'-'}</td>
                 <td>${d.loai_so_lieu||'-'}</td>
                 <td>${d.mo_ta||'-'}</td>
                 <td>${d.don_vi||'-'}</td>
-                <td><span class="badge bg-${getLinhVucColor(d.linh_vuc)}">${d.linh_vuc||'-'}</span></td>
+                <td>${d.linh_vuc||'-'}</td>
                 <td>${d.chi_so||'-'}</td>
                 <td>${d.don_vi_cung_cap||'-'}</td>
             </tr>
         `).join('');
 
-        updateSelectedCount();
         updateExportCount(data.length);
+        updateSelectedCount();
 
-    } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-danger text-center">Lỗi tải dữ liệu</td></tr>`;
+    } catch(e){
         console.error(e);
+        tbody.innerHTML = `<tr><td colspan="8" class="text-danger text-center">Lỗi tải dữ liệu</td></tr>`;
     }
 }
 
-/* ================= FILTER ================= */
-function updateActiveFilters() {
-    const box = document.getElementById('activeFilters');
-    if (!box) return;
-    box.innerHTML = '';
-}
-
-function clearFilter(type) {
-    if (type === 'year') document.getElementById('year').value = new Date().getFullYear();
-    if (type === 'donvi') document.getElementById('donvi').value = '';
-    if (type === 'linhvuc') document.getElementById('linhvuc').value = '';
-    updateActiveFilters();
-    loadMetadataList();
-}
-
 /* ================= EXPORT ================= */
-function exportMetadata(format) {
-    const year = document.getElementById('year')?.value;
+function exportMetadata(format){
+    const year = $id('year')?.value;
     if (!year) return alert('Chưa chọn năm');
 
     const ids = [...document.querySelectorAll('.row-checkbox:checked')].map(i=>i.value);
     let url = `/export/metadata/${format}?year=${year}`;
     if (ids.length) url += `&selected=${ids.join(',')}`;
-
     window.location.href = url;
 }
 
-function exportResult(format) {
-    const year = document.getElementById('year')?.value;
+function exportResult(format){
+    const year = $id('year')?.value;
     if (!year) return alert('Chưa chọn năm');
     window.location.href = `/export/result/${format}?year=${year}`;
 }
 
-/* ================= EVENTS (SAFE) ================= */
-document.addEventListener('change', e => {
+/* ================= EVENTS ================= */
+document.addEventListener('change',e=>{
     if (e.target.classList.contains('row-checkbox')) updateSelectedCount();
 });
 
-const safeBind = (id, event, fn) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener(event, fn);
-};
-
-safeBind('clearFilters','click',()=>{ clearFilter('year'); clearFilter('donvi'); clearFilter('linhvuc'); });
-safeBind('refreshList','click',loadMetadataList);
+$id('clearFilters')?.addEventListener('click', clearAllFilters);
 
 /* ================= INIT ================= */
-document.addEventListener('DOMContentLoaded', () => {
-    updateActiveFilters();
-    loadMetadataList();
-});
+document.addEventListener('DOMContentLoaded', loadMetadataList);
 </script>
 </body>
 </html>
