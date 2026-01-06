@@ -2302,14 +2302,14 @@ app.post(
 );
 
 // Tuyến đường GET /xbtk
-app.get('/xbtk', verifyToken, async (req, res) => {
-  try {
-    res.render('xbtk', { user: req.user, error: req.query.error, success: req.query.success });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send('Server error');
-  }
+app.get('/xbtk', authenticateToken, async (req, res) => {
+  res.render('xbtk', {
+    user: req.user,
+    error: req.query.error,
+    success: req.query.success,
+  });
 });
+
 // ==================== API LẤY DANH SÁCH METADATA (CHO BẢNG CHỌN CHỈ SỐ) ====================
 app.get('/api/metadata/list', authenticateToken, async (req, res) => {
     try {
