@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Xuất báo cáo và chuyển đổi file PDF sang Word cho hệ thống Climate Smart City.">
-    <title>Xuất Báo Cáo</title>
+    <title>Xuất Báo Cáo | Climate Smart City</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -18,7 +18,10 @@
             --info: #06b6d4;
             --dark: #0f172a;
             --light: #f8fafc;
+            --glass: rgba(15, 23, 42, 0.7);
+            --border: rgba(59, 130, 246, 0.3);
         }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
@@ -26,32 +29,35 @@
             color: #f8fafc;
             min-height: 100vh;
         }
+
+        /* Sidebar */
         .sidebar {
             position: fixed;
-            left: 0;
-            top: 0;
+            left: 0; top: 0;
             width: 280px;
             height: 100vh;
             background: rgba(15, 23, 42, 0.98);
             backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            border-right: 1px solid var(--border);
             padding: 20px;
             overflow-y: auto;
             z-index: 1000;
             transition: transform 0.3s ease;
         }
+
         .sidebar-header {
             text-align: center;
-            padding: 20px 0;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
-            margin-bottom: 20px;
+            padding: 25px 0 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
         }
+
         .sidebar-header h5 {
             color: var(--primary);
             font-weight: 800;
-            font-size: 1.4rem;
-            margin-bottom: 5px;
+            font-size: 1.5rem;
         }
+
         .nav-link {
             color: #cbd5e1;
             padding: 14px 18px;
@@ -62,643 +68,575 @@
             align-items: center;
             gap: 12px;
             transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
         }
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            width: 0;
+
+        .nav-link:hover, .nav-link.active {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.3s ease;
-            z-index: -1;
-        }
-        .nav-link:hover::before,
-        .nav-link.active::before {
-            width: 100%;
-        }
-        .nav-link:hover,
-        .nav-link.active {
             color: white;
-            transform: translateX(5px);
+            transform: translateX(6px);
         }
+
         .user-info {
-            margin-top: 20px;
+            margin-top: 30px;
             padding: 18px;
             background: rgba(59, 130, 246, 0.15);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
             text-align: center;
         }
+
+        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
         }
+
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
-            border: 1px solid rgba(59, 130, 246, 0.4);
+            border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 35px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(10px);
+            padding: 40px;
+            margin-bottom: 35px;
+            backdrop-filter: blur(12px);
             position: relative;
             overflow: hidden;
         }
+
         .page-header::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
+            top: 0; left: 0;
+            width: 100%; height: 5px;
             background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
+
         .page-title {
-            font-size: 2.5rem;
+            font-size: 2.8rem;
             font-weight: 900;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
         }
+
+        /* Cards */
         .field-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: var(--glass);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 30px;
             margin-bottom: 30px;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s ease;
         }
+
         .field-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.3);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.25);
             border-color: var(--primary);
         }
+
         .field-header {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white;
-            padding: 1rem 1.5rem;
-            border-radius: 12px 12px 0 0;
-            font-size: 1.3rem;
+            padding: 16px 24px;
+            border-radius: 16px;
+            font-size: 1.35rem;
             font-weight: 600;
-            margin: -30px -30px 25px -30px;
+            margin: -30px -30px 30px -30px;
+            text-align: center;
         }
+
+        /* Form Controls */
         .form-control, .form-select {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(59, 130, 246, 0.4);
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid var(--border);
             color: #f8fafc;
             border-radius: 12px;
             padding: 14px 18px;
+            transition: all 0.3s ease;
         }
+
         .form-control:focus, .form-select:focus {
-            background: rgba(30, 41, 59, 0.95);
+            background: rgba(30, 41, 59, 1);
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
         }
+
+        /* Buttons */
         .btn-primary {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             border: none;
-            border-radius: 25px;
-            padding: 14px 28px;
+            border-radius: 30px;
+            padding: 14px 32px;
             font-weight: 600;
             transition: all 0.3s ease;
-            color: #fff;
         }
+
         .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
         }
+
+        /* Filter Tags */
         .filter-tag {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             background: rgba(59, 130, 246, 0.2);
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            border-radius: 12px;
-            padding: 6px 12px;
-            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
         }
+
         .filter-tag button {
             background: none;
             border: none;
-            color: #f87171;
+            color: #fca5a5;
+            font-size: 1.2rem;
             cursor: pointer;
-            font-size: 1rem;
+            padding: 0 4px;
         }
-        .stats-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 16px;
-            padding: 20px;
-            text-align: center;
+
+        /* Table */
+        .table-dark {
+            background: transparent;
         }
-        .report-group {
-            border-radius: 12px;
-            padding: 16px;
-            background: rgba(255, 255, 255, 0.05);
-        }
-        .table-dark th,
-        .table-dark td {
-            border-color: rgba(255, 255, 255, 0.1);
-            vertical-align: middle;
-        }
+
         .table-dark thead th {
-            border-bottom: 2px solid var(--primary);
             background: rgba(59, 130, 246, 0.2);
+            border-bottom: 2px solid var(--primary);
+            font-weight: 600;
         }
+
         .table-dark tbody tr:hover {
-            background: rgba(59, 130, 246, 0.1);
+            background: rgba(59, 130, 246, 0.12);
         }
-        .checkbox-container {
-            position: relative;
-        }
-        .checkbox-container input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin: 0;
-        }
+
+        /* Loading Overlay */
         .loading-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 9999;
+            backdrop-filter: blur(8px);
         }
+
         .loading-overlay.show {
             display: flex;
         }
-        .spinner-border-sm {
-            width: 3rem;
-            height: 3rem;
+
+        /* Stats Cards */
+        .stats-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.3s ease;
         }
+
+        .stats-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stats-card h4 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        /* Mobile */
         @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.active { transform: translateX(0); }
-            .main-content { margin-left: 0; padding: 20px; }
-            .table-responsive { font-size: 0.85rem; }
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .page-title {
+                font-size: 2.2rem;
+            }
         }
     </style>
 </head>
 <body>
-    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg z-index-2000" onclick="toggleSidebar()">
-        <i class="fas fa-bars"></i>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg" onclick="toggleSidebar()">
+        <i class="fas fa-bars fa-lg"></i>
     </button>
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay">
-        <div class="text-center text-white">
-            <div class="spinner-border spinner-border-sm text-primary mb-3" role="status">
+        <div class="text-center">
+            <div class="spinner-border text-primary mb-4" style="width: 4rem; height: 4rem;" role="status">
                 <span class="visually-hidden">Đang xử lý...</span>
             </div>
-            <h5>Đang xuất báo cáo...</h5>
+            <h4 class="text-white">Đang xuất báo cáo...</h4>
             <p class="text-muted">Vui lòng chờ trong giây lát</p>
         </div>
     </div>
 
-    <div class="main-container">
-        <div class="row">
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block sidebar" id="sidebar">
-                <div class="sidebar-header">
-                    <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
-                    <p>TP. Hồ Chí Minh</p>
-                </div>
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/motadulieu"><i class="fas fa-info-circle"></i> Mô Tả Dữ Liệu</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-upload"></i> Cập Nhật Dữ Liệu</a></li>
-                    <% if (user && user.role === 'admin') { %>
-                        <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-table"></i> Quản Lý Dữ Liệu</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-calculator"></i> Đồ Thị Suy Đoán</a></li>
-                    <% } %>
-                    <li class="nav-item"><a class="nav-link active" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
-                    <li class="nav-item"><a class="nav-link text-danger" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
-                </ul>
-                <div class="user-info">
-                    <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
-                    <p style="font-size: 0.85rem; color: #94a3b8;"><%= user ? user.email || '' : '' %></p>
-                    <span class="badge bg-<%= user && user.role === 'admin' ? 'primary' : 'secondary' %>">
-                        <%= user && user.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %>
-                    </span>
-                </div>
-            </nav>
-
-            <!-- ==================== MAIN CONTENT ==================== -->
-<main class="col-md-9 col-lg-10 main-content">
-
-    <!-- PAGE HEADER (CHỈ 1 LẦN – ĐÚNG CHUẨN) -->
-    <div class="page-header">
-        <h1 class="page-title">
-            <i class="fas fa-file-export"></i> Xuất Báo Cáo
-        </h1>
-        <p style="color: #cbd5e1;">
-            Xuất báo cáo mô tả dữ liệu hoặc kết quả đánh giá thực tế theo năm
-        </p>
-    </div>
-
-    <!-- THÔNG BÁO -->
-    <% if (error) { %>
-        <div class="alert alert-danger mb-4">
-            <%= error %>
-        </div>
-    <% } %>
-
-    <% if (success) { %>
-        <div class="alert alert-success mb-4">
-            <%= success %>
-        </div>
-    <% } %>
-
-    <!-- ==================== BỘ LỌC DỮ LIỆU ==================== -->
-    <div class="field-card">
-        <div class="field-header">
-            <h5>
-                <i class="fas fa-filter"></i> Bộ lọc dữ liệu
-            </h5>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5><i class="fas fa-cloud-sun-rain me-2"></i> Climate Smart City</h5>
+            <p class="text-muted small">TP. Hồ Chí Minh</p>
         </div>
 
-        <div class="row g-3 p-3">
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/motadulieu"><i class="fas fa-info-circle"></i> Mô Tả Dữ Liệu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-upload"></i> Cập Nhật Dữ Liệu</a></li>
+            <% if (user && user.role === 'admin') { %>
+                <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-table"></i> Quản Lý Dữ Liệu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
+                <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-calculator"></i> Đồ Thị Suy Đoán</a></li>
+            <% } %>
+            <li class="nav-item"><a class="nav-link active" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
+            <li class="nav-item"><a class="nav-link text-danger" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
+        </ul>
 
-            <!-- NĂM -->
-            <div class="col-md-3">
-                <label class="form-label fw-semibold">Năm</label>
-                <select id="year" class="form-select">
-                    <option value="2023">2023</option>
-                    <option value="2024" selected>2024</option>
-                    <option value="2025">2025</option>
-                </select>
+        <div class="user-info mt-auto">
+            <p class="mb-1 fw-bold"><%= user ? user.username : 'Guest' %></p>
+            <p class="small text-muted mb-2"><%= user ? user.email || '' : '' %></p>
+            <span class="badge bg-<%= user && user.role === 'admin' ? 'primary' : 'secondary' %> fs-6">
+                <%= user && user.role === 'admin' ? 'Quản trị viên' : 'Người dùng' %>
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-file-export me-3"></i>Xuất Báo Cáo
+            </h1>
+            <p class="lead text-light opacity-75">
+                Xuất báo cáo mô tả dữ liệu hoặc kết quả đánh giá thực tế theo năm
+            </p>
+        </div>
+
+        <!-- Alerts -->
+        <% if (error) { %>
+            <div class="alert alert-danger alert-dismissible fade show">
+                <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
-            <!-- Đơn vị cung cấp (chỉ dùng cho báo cáo mô tả) -->
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold"><i class="fas fa-building text-primary me-2"></i>Đơn vị cung cấp</label>
-                                    <select class="form-select" id="donvi">
-                                        <option value="">Tất cả đơn vị</option>
-                                        <option>EVN HCM</option>
-                                        <option>Sở Công thương Tp.HCM</option>
-                                        <option>Sở Nông nghiệp và Môi trường TP.HCM</option>
-                                        <option>Sở Xây Dựng Tp.HCM</option>
-                                        <option>Sở Quy hoạch – Kiến trúc TP.HCM</option>
-                                        <option>Cục thống kê TP. Hồ Chí Minh</option>
-                                        <option>SAWACO</option>
-                                        <option>Sở Xây dựng, Sở Quy hoạch – Kiến trúc</option>
-                                    </select>
-                                </div>
+        <% } %>
 
-            <!-- LĨNH VỰC -->
-            <div class="col-md-4">
-                <label class="form-label fw-semibold">Lĩnh vực</label>
-                <select id="linhvuc" class="form-select">
-                    <option value="">-- Tất cả --</option>
-                    <option value="LV1">LV1</option>
-                    <option value="LV2">LV2</option>
-                    <option value="LV3">LV3</option>
-                    <option value="LV4">LV4</option>
-                    <option value="LV5">LV5</option>
-                </select>
+        <% if (success) { %>
+            <div class="alert alert-success alert-dismissible fade show">
+                <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
+        <% } %>
 
+        <!-- Bộ lọc dữ liệu -->
+        <div class="field-card">
+            <div class="field-header">
+                <i class="fas fa-filter me-2"></i> Bộ Lọc Dữ Liệu
+            </div>
+            <div class="row g-4 mt-2">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Năm</label>
+                    <select id="year" class="form-select">
+                        <option value="2023">2023</option>
+                        <option value="2024" selected>2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Đơn vị cung cấp</label>
+                    <select id="donvi" class="form-select">
+                        <option value="">Tất cả đơn vị</option>
+                        <option>EVN HCM</option>
+                        <option>Sở Công thương Tp.HCM</option>
+                        <option>Sở Nông nghiệp và Môi trường TP.HCM</option>
+                        <option>Sở Xây Dựng Tp.HCM</option>
+                        <option>Sở Quy hoạch – Kiến trúc TP.HCM</option>
+                        <option>Cục thống kê TP. Hồ Chí Minh</option>
+                        <option>SAWACO</option>
+                        <option>Sở Xây dựng, Sở Quy hoạch – Kiến trúc</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Lĩnh vực</label>
+                    <select id="linhvuc" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        <option value="LV1">LV1</option>
+                        <option value="LV2">LV2</option>
+                        <option value="LV3">LV3</option>
+                        <option value="LV4">LV4</option>
+                        <option value="LV5">LV5</option>
+                    </select>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- HIỂN THỊ FILTER ĐANG ÁP DỤNG -->
-    <div id="activeFilters" class="mb-4"></div>
-    <!-- Bộ lọc đang áp dụng -->
-                            <div id="activeFilters" class="mb-4"></div>
-                        </form>
+        <!-- Active Filters -->
+        <div id="activeFilters" class="mb-4"></div>
+
+        <!-- Danh sách chỉ số -->
+        <div class="field-card">
+            <div class="field-header">
+                <i class="fas fa-list-check me-2"></i> Chọn Chỉ Số Để Xuất (Mô Tả Dữ Liệu)
+            </div>
+            <div class="p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div class="btn-group">
+                        <button id="selectAll" class="btn btn-outline-primary btn-sm"><i class="fas fa-check-double me-2"></i>Chọn tất cả</button>
+                        <button id="deselectAll" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times me-2"></i>Bỏ chọn</button>
+                        <button id="toggleSelection" class="btn btn-outline-info btn-sm"><i class="fas fa-random me-2"></i>Đảo ngược</button>
+                    </div>
+                    <div class="text-center text-md-end">
+                        <span class="fw-bold text-primary" id="selectedCount">0</span> /
+                        <span class="text-light" id="totalCount">0</span> chỉ số được chọn
+                        <button id="refreshList" class="btn btn-outline-warning btn-sm ms-3">
+                            <i class="fas fa-sync-alt me-1"></i>Làm mới
+                        </button>
                     </div>
                 </div>
 
-                <!-- Card Chọn Chỉ Số -->
-                <div class="field-card">
-                    <div class="field-header">
-                        <h5><i class="fas fa-list-check"></i> Chọn Chỉ Số Để Xuất (Mô Tả Dữ Liệu)</h5>
-                    </div>
-                    <div class="p-4">
-                        <p class="text-muted mb-3">
-                            <i class="fas fa-info-circle text-info me-2"></i>
-                            Chọn các chỉ số cần xuất. Nếu không chọn chỉ số nào, hệ thống sẽ xuất tất cả (sau khi áp dụng bộ lọc đơn vị/lĩnh vực).
+                <div class="table-responsive" style="max-height: 560px;">
+                    <table class="table table-dark table-hover align-middle">
+                        <thead class="sticky-top bg-dark">
+                            <tr>
+                                <th style="width: 60px;">
+                                    <input type="checkbox" class="form-check-input" id="masterCheckbox">
+                                </th>
+                                <th>STT</th>
+                                <th>Loại số liệu</th>
+                                <th>Mô tả</th>
+                                <th>Đơn vị</th>
+                                <th>Lĩnh vực</th>
+                                <th>Chỉ số</th>
+                                <th>Đơn vị cung cấp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metadataTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status"></div>
+                                    <p class="mt-3 text-muted">Đang tải danh sách chỉ số...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Xuất báo cáo -->
+        <div class="field-card">
+            <div class="field-header">
+                <i class="fas fa-download me-2"></i> Xuất Báo Cáo
+            </div>
+            <div class="p-4">
+                <div class="d-flex flex-wrap gap-4 mb-5">
+                    <div class="border border-primary border-opacity-30 rounded-4 p-4 bg-primary bg-opacity-5">
+                        <p class="fw-bold text-primary mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Mô tả dữ liệu
+                            <span class="badge bg-primary ms-2" id="exportCount">81</span>
                         </p>
-
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <div class="d-flex gap-2">
-                                    <button type="button" id="selectAll" class="btn btn-outline-primary btn-sm">
-                                        <i class="fas fa-check-double me-2"></i>Chọn tất cả
-                                    </button>
-                                    <button type="button" id="deselectAll" class="btn btn-outline-secondary btn-sm">
-                                        <i class="fas fa-times me-2"></i>Bỏ chọn tất cả
-                                    </button>
-                                    <button type="button" id="toggleSelection" class="btn btn-outline-info btn-sm">
-                                        <i class="fas fa-random me-2"></i>Đảo ngược
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="col-md-6 text-end">
-                                <span class="text-info fw-semibold" id="selectedCount">0</span> / 
-                                <span class="text-light" id="totalCount">0</span> chỉ số được chọn
-                                <button type="button" id="refreshList" class="btn btn-outline-warning btn-sm ms-3">
-                                    <i class="fas fa-sync-alt me-1"></i>Làm mới danh sách
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
-                            <table class="table table-dark table-hover align-middle">
-                                <thead class="table-primary sticky-top">
-                                    <tr>
-                                        <th style="width: 50px;">
-                                            <div class="checkbox-container">
-                                                <input type="checkbox" id="masterCheckbox">
-                                            </div>
-                                        </th>
-                                        <th>STT</th>
-                                        <th>Loại số liệu</th>
-                                        <th>Mô tả</th>
-                                        <th>Đơn vị</th>
-                                        <th>Lĩnh vực</th>
-                                        <th>Chỉ số</th>
-                                        <th>Đơn vị cung cấp</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="metadataTableBody">
-                                    <tr>
-                                        <td colspan="8" class="text-center py-4">
-                                            <div class="spinner-border text-primary" role="status">
-                                                <span class="visually-hidden">Đang tải...</span>
-                                            </div>
-                                            <p class="mt-2 text-muted">Đang tải danh sách chỉ số...</p>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card Xuất Báo Cáo -->
-                <div class="field-card">
-                    <div class="field-header">
-                        <h5><i class="fas fa-download"></i> Xuất Báo Cáo</h5>
-                    </div>
-                    <div class="p-4">
-                        <div class="d-flex flex-wrap gap-4 align-items-start">
-                            <!-- Nhóm 1: Báo cáo Mô tả dữ liệu -->
-                            <div class="report-group border-primary border-opacity-30">
-                                <p class="small text-primary mb-3 fw-semibold">
-                                    <i class="fas fa-info-circle me-2"></i>Mô tả dữ liệu 
-                                    <span class="badge bg-primary ms-1" id="exportCount">81</span> chỉ số
-                                </p>
-                                <div class="d-flex gap-2 flex-wrap">
-                                    <button type="button" onclick="exportMetadata('excel')" class="btn btn-success" id="btnExcelMeta">
-                                        <i class="fas fa-file-excel me-2"></i>Excel
-                                    </button>
-                                    <button type="button" onclick="exportMetadata('pdf')" class="btn btn-danger" id="btnPdfMeta">
-                                        <i class="fas fa-file-pdf me-2"></i>PDF
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Nhóm 2: Báo cáo Kết quả đánh giá thực tế -->
-                            <div class="report-group border-info border-opacity-30">
-                                <p class="small text-info mb-3 fw-semibold"><i class="fas fa-chart-bar me-2"></i>Kết quả đánh giá thực tế</p>
-                                <div class="d-flex gap-2 flex-wrap">
-                                    <button type="button" onclick="exportResult('excel')" class="btn btn-info" id="btnExcelResult">
-                                        <i class="fas fa-file-excel me-2"></i>Excel
-                                    </button>
-                                    <button type="button" onclick="exportResult('pdf')" class="btn btn-warning text-dark" id="btnPdfResult">
-                                        <i class="fas fa-file-pdf me-2"></i>PDF
-                                    </button>
-                                    <button type="button" onclick="exportResult('csv')" class="btn btn-secondary" id="btnCsvResult">
-                                        <i class="fas fa-file-csv me-2"></i>CSV
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Nút xóa bộ lọc -->
-                            <button type="button" id="clearFilters" class="btn btn-outline-light align-self-center">
-                                <i class="fas fa-times me-2"></i>Xóa bộ lọc
+                        <div class="d-flex gap-3 flex-wrap">
+                            <button onclick="exportMetadata('excel')" class="btn btn-success" id="btnExcelMeta">
+                                <i class="fas fa-file-excel me-2"></i>Excel
+                            </button>
+                            <button onclick="exportMetadata('pdf')" class="btn btn-danger" id="btnPdfMeta">
+                                <i class="fas fa-file-pdf me-2"></i>PDF
                             </button>
                         </div>
+                    </div>
 
-                        <!-- Hướng dẫn -->
-                        <div class="mt-5 p-4 bg-warning bg-opacity-10 border border-warning border-opacity-30 rounded">
-                            <p class="text-warning mb-3"><strong><i class="fas fa-lightbulb me-2"></i>Hướng dẫn sử dụng:</strong></p>
-                            <ul class="text-warning text-opacity-75 small mb-0">
-                                <li>• <strong>Mô tả dữ liệu</strong>: Chọn chỉ số cụ thể hoặc dùng bộ lọc đơn vị/lĩnh vực</li>
-                                <li>• <strong>Kết quả đánh giá</strong>: Xuất dữ liệu thực tế + điểm số theo năm đã nhập</li>
-                                <li>• <span class="text-success">✓</span> Có thể chọn nhiều chỉ số cùng lúc</li>
-                                <li>• <span class="text-info">ℹ️</span> Bộ lọc chỉ áp dụng cho Mô tả dữ liệu</li>
-                            </ul>
+                    <div class="border border-info border-opacity-30 rounded-4 p-4 bg-info bg-opacity-5">
+                        <p class="fw-bold text-info mb-3">
+                            <i class="fas fa-chart-bar me-2"></i>Kết quả đánh giá thực tế
+                        </p>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <button onclick="exportResult('excel')" class="btn btn-info" id="btnExcelResult">
+                                <i class="fas fa-file-excel me-2"></i>Excel
+                            </button>
+                            <button onclick="exportResult('pdf')" class="btn btn-warning text-dark" id="btnPdfResult">
+                                <i class="fas fa-file-pdf me-2"></i>PDF
+                            </button>
+                            <button onclick="exportResult('csv')" class="btn btn-secondary" id="btnCsvResult">
+                                <i class="fas fa-file-csv me-2"></i>CSV
+                            </button>
                         </div>
+                    </div>
 
-                        <!-- Thống kê nhanh -->
-                        <div class="row mt-5 g-4">
-                            <div class="col-md-3">
-                                <div class="stats-card">
-                                    <h4 class="text-primary mb-1">81</h4>
-                                    <small class="text-muted">Tổng số chỉ số</small>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="stats-card">
-                                    <h4 class="text-success mb-1">5</h4>
-                                    <small class="text-muted">Lĩnh vực chính</small>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="stats-card">
-                                    <h4 class="text-info mb-1">8</h4>
-                                    <small class="text-muted">Đơn vị cung cấp</small>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="stats-card">
-                                    <h4 class="text-warning mb-1" id="selectedStats">0</h4>
-                                    <small class="text-muted">Đã chọn xuất</small>
-                                </div>
-                            </div>
+                    <button id="clearFilters" class="btn btn-outline-light align-self-center px-4">
+                        <i class="fas fa-times me-2"></i>Xóa bộ lọc
+                    </button>
+                </div>
+
+                <!-- Hướng dẫn -->
+                <div class="alert alert-warning border-warning border-opacity-50">
+                    <h6 class="alert-heading"><i class="fas fa-lightbulb me-2"></i>Hướng dẫn sử dụng</h6>
+                    <ul class="small mb-0 mt-2">
+                        <li><strong>Mô tả dữ liệu:</strong> Chọn chỉ số cụ thể hoặc dùng bộ lọc đơn vị/lĩnh vực</li>
+                        <li><strong>Kết quả đánh giá:</strong> Xuất dữ liệu thực tế + điểm số theo năm đã nhập</li>
+                        <li><span class="text-success">✓</span> Có thể chọn nhiều chỉ số cùng lúc</li>
+                        <li><span class="text-info">ℹ️</span> Bộ lọc chỉ áp dụng cho phần Mô tả dữ liệu</li>
+                    </ul>
+                </div>
+
+                <!-- Thống kê nhanh -->
+                <div class="row g-4 mt-4">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <h4 class="text-primary">81</h4>
+                            <small class="text-muted">Tổng số chỉ số</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <h4 class="text-success">5</h4>
+                            <small class="text-muted">Lĩnh vực chính</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <h4 class="text-info">8</h4>
+                            <small class="text-muted">Đơn vị cung cấp</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <h4 class="text-warning" id="selectedStats">0</h4>
+                            <small class="text-muted">Đã chọn xuất</small>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- Chuyển đổi PDF sang Word (chỉ admin) -->
-                <% if (user && user.role === 'admin') { %>
-                    <div class="field-card">
-                        <div class="field-header">
-                            <h5><i class="fas fa-file-contract"></i> Chuyển Đổi PDF Sang Word</h5>
+        <!-- Chuyển đổi PDF sang Word (Admin only) -->
+        <% if (user && user.role === 'admin') { %>
+        <div class="field-card">
+            <div class="field-header">
+                <i class="fas fa-file-contract me-2"></i> Chuyển Đổi PDF Sang Word
+            </div>
+            <div class="p-4">
+                <form action="/upload/pdf-to-word" method="POST" enctype="multipart/form-data">
+                    <div class="row align-items-end g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Chọn file PDF để chuyển đổi</label>
+                            <input type="file" class="form-control" name="pdfFile" accept=".pdf" required>
                         </div>
-                        <div class="card-body p-4">
-                            <form action="/upload/pdf-to-word" method="POST" enctype="multipart/form-data">
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">Chọn file PDF để chuyển đổi</label>
-                                    <input type="file" class="form-control" name="pdfFile" accept=".pdf" required>
-                                </div>
-                                <button type="submit" class="btn btn-primary"><i class="fas fa-file-word me-2"></i>Chuyển đổi sang Word</button>
-                            </form>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-file-word me-2"></i>Chuyển đổi sang Word
+                            </button>
                         </div>
                     </div>
-                <% } %>
-            </main>
+                </form>
+            </div>
         </div>
-    </div>
+        <% } %>
+
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // === TOGGLE SIDEBAR ===
+        // Toggle sidebar mobile
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');
         }
 
-        // === LOADING OVERLAY ===
+        // Loading
         function showLoading() {
             document.getElementById('loadingOverlay').classList.add('show');
         }
-
         function hideLoading() {
             document.getElementById('loadingOverlay').classList.remove('show');
         }
 
-        // === LOAD METADATA LIST ===
+        // Load metadata
         async function loadMetadataList() {
             const tbody = document.getElementById('metadataTableBody');
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="8" class="text-center py-4">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Đang tải...</span>
-                        </div>
-                        <p class="mt-2 text-muted">Đang tải danh sách chỉ số...</p>
-                    </td>
-                </tr>
-            `;
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-3 text-muted">Đang tải danh sách chỉ số...</p></td></tr>`;
 
             try {
                 const donvi = document.getElementById('donvi').value;
                 const linhvuc = document.getElementById('linhvuc').value;
-
                 let url = '/api/metadata/list';
                 const params = new URLSearchParams();
                 if (donvi) params.append('donvi', donvi);
                 if (linhvuc) params.append('linhvuc', linhvuc);
-                
                 if (params.toString()) url += `?${params.toString()}`;
 
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Lỗi tải dữ liệu');
-                
-                const data = await response.json();
-                const totalCount = document.getElementById('totalCount');
-                totalCount.textContent = data.length;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Lỗi tải dữ liệu');
+                const data = await res.json();
+
+                document.getElementById('totalCount').textContent = data.length;
 
                 if (data.length === 0) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
-                                <i class="fas fa-search fa-2x mb-3 text-muted"></i>
-                                <p>Không có dữ liệu phù hợp với bộ lọc</p>
-                                <small>Thử thay đổi bộ lọc đơn vị hoặc lĩnh vực</small>
-                            </td>
-                        </tr>
-                    `;
+                    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-5"><i class="fas fa-search fa-3x mb-3"></i><p>Không tìm thấy dữ liệu phù hợp</p><small>Thử thay đổi bộ lọc</small></td></tr>`;
                     updateExportCount(0);
                     return;
                 }
 
                 tbody.innerHTML = data.map(item => `
                     <tr data-id="${item.id}">
-                        <td>
-                            <div class="checkbox-container">
-                                <input type="checkbox" class="row-checkbox form-check-input" value="${item.id}">
-                            </div>
-                        </td>
+                        <td><input type="checkbox" class="form-check-input row-checkbox" value="${item.id}"></td>
                         <td class="fw-semibold">${item.stt || '-'}</td>
-                        <td class="text-info">${item.loai_so_lieu || '-'}</td>
-                        <td class="text-truncate" style="max-width: 200px;" title="${item.mo_ta || ''}">
-                            ${item.mo_ta || '-'}
-                        </td>
+                        <td><span class="text-info">${item.loai_so_lieu || '-'}</span></td>
+                        <td class="text-truncate" style="max-width: 220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td>
                         <td>${item.don_vi || '-'}</td>
-                        <td>
-                            <span class="badge bg-${getLinhVucColor(item.linh_vuc)}">
-                                ${item.linh_vuc || '-'}
-                            </span>
-                        </td>
+                        <td><span class="badge bg-${getLinhVucColor(item.linh_vuc)}">${item.linh_vuc || '-'}</span></td>
                         <td class="fw-bold">${item.chi_so || '-'}</td>
-                        <td class="text-warning">${item.don_vi_cung_cap || '-'}</td>
+                        <td><span class="text-warning small">${item.don_vi_cung_cap || '-'}</span></td>
                     </tr>
                 `).join('');
 
                 updateSelectedCount();
                 updateExportCount(data.length);
             } catch (err) {
-                console.error('Load metadata error:', err);
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="text-center text-danger py-4">
-                            <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
-                            <p>Lỗi tải dữ liệu</p>
-                            <small>Vui lòng thử lại hoặc liên hệ quản trị viên</small>
-                            <button class="btn btn-outline-light btn-sm mt-2" onclick="loadMetadataList()">
-                                <i class="fas fa-redo me-1"></i>Thử lại
-                            </button>
-                        </td>
-                    </tr>
-                `;
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-5"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p>Lỗi tải dữ liệu</p><button class="btn btn-outline-light btn-sm mt-3" onclick="loadMetadataList()">Thử lại</button></td></tr>`;
             }
         }
 
-        // === HELPER FUNCTIONS ===
-        function getLinhVucColor(linhvuc) {
-            const colors = {
-                'LV1': 'primary',
-                'LV2': 'success', 
-                'LV3': 'info',
-                'LV4': 'warning',
-                'LV5': 'danger'
-            };
-            return colors[linhvuc] || 'secondary';
+        function getLinhVucColor(lv) {
+            const map = { LV1: 'primary', LV2: 'success', LV3: 'info', LV4: 'warning', LV5: 'danger' };
+            return map[lv] || 'secondary';
         }
 
         function updateSelectedCount() {
-            const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
-            const totalBoxes = document.querySelectorAll('.row-checkbox');
-            
-            const selectedCount = checkedBoxes.length;
-            const totalCount = totalBoxes.length;
-            
-            document.getElementById('selectedCount').textContent = selectedCount;
-            document.getElementById('selectedStats').textContent = selectedCount;
-            
-            // Update export count
-            const exportCount = selectedCount > 0 ? selectedCount : totalCount;
+            const checked = document.querySelectorAll('.row-checkbox:checked').length;
+            const total = document.querySelectorAll('.row-checkbox').length;
+
+            document.getElementById('selectedCount').textContent = checked;
+            document.getElementById('selectedStats').textContent = checked;
+
+            const exportCount = checked > 0 ? checked : total;
             updateExportCount(exportCount);
 
-            // Enable/disable buttons based on selection
-            const hasSelection = selectedCount > 0;
-            const btnExcelMeta = document.getElementById('btnExcelMeta');
-            const btnPdfMeta = document.getElementById('btnPdfMeta');
-            
-            if (hasSelection) {
-                btnExcelMeta.innerHTML = `<i class="fas fa-file-excel me-2"></i>Excel (${selectedCount})`;
-                btnPdfMeta.innerHTML = `<i class="fas fa-file-pdf me-2"></i>PDF (${selectedCount})`;
-                btnExcelMeta.classList.add('btn-success');
-                btnPdfMeta.classList.add('btn-danger');
+            const btnExcel = document.getElementById('btnExcelMeta');
+            const btnPdf = document.getElementById('btnPdfMeta');
+            if (checked > 0) {
+                btnExcel.innerHTML = `<i class="fas fa-file-excel me-2"></i>Excel (${checked})`;
+                btnPdf.innerHTML = `<i class="fas fa-file-pdf me-2"></i>PDF (${checked})`;
             } else {
-                btnExcelMeta.innerHTML = `<i class="fas fa-file-excel me-2"></i>Excel`;
-                btnPdfMeta.innerHTML = `<i class="fas fa-file-pdf me-2"></i>PDF`;
-                btnExcelMeta.classList.remove('btn-success');
-                btnPdfMeta.classList.remove('btn-danger');
+                btnExcel.innerHTML = `<i class="fas fa-file-excel me-2"></i>Excel`;
+                btnPdf.innerHTML = `<i class="fas fa-file-pdf me-2"></i>PDF`;
             }
         }
 
@@ -706,211 +644,113 @@
             document.getElementById('exportCount').textContent = count;
         }
 
-        // === CHECKBOX EVENT HANDLERS ===
-        document.addEventListener('change', (e) => {
-            if (e.target.classList.contains('row-checkbox')) {
-                updateSelectedCount();
-            }
-        });
-
-        document.getElementById('masterCheckbox').addEventListener('change', function() {
-            const isChecked = this.checked;
-            document.querySelectorAll('.row-checkbox').forEach(cb => {
-                cb.checked = isChecked;
-            });
-            updateSelectedCount();
-        });
-
-        // === BUTTON EVENT HANDLERS ===
-        document.getElementById('selectAll').addEventListener('click', () => {
-            document.getElementById('masterCheckbox').checked = true;
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = true);
-            updateSelectedCount();
-        });
-
-        document.getElementById('deselectAll').addEventListener('click', () => {
-            document.getElementById('masterCheckbox').checked = false;
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
-            updateSelectedCount();
-        });
-
-        document.getElementById('toggleSelection').addEventListener('click', () => {
-            document.querySelectorAll('.row-checkbox').forEach(cb => {
-                cb.checked = !cb.checked;
-            });
-            updateSelectedCount();
-        });
-
-        document.getElementById('refreshList').addEventListener('click', loadMetadataList);
-
-        // === FILTER EVENT HANDLERS ===
         function updateActiveFilters() {
             const year = document.getElementById('year').value;
             const donvi = document.getElementById('donvi').value;
             const linhvuc = document.getElementById('linhvuc').value;
-            const currentYear = new Date().getFullYear();
-
             const container = document.getElementById('activeFilters');
             container.innerHTML = '';
 
-            const hasFilter = year != currentYear || donvi || linhvuc;
-            if (hasFilter) {
-                let tags = '';
-                if (year != currentYear) {
-                    tags += `<span class="filter-tag">
-                        Năm: ${year} 
-                        <button type="button" onclick="clearFilter('year')">&times;</button>
-                    </span>`;
-                }
-                if (donvi) {
-                    const displayText = document.querySelector('#donvi option:checked')?.text || donvi;
-                    tags += `<span class="filter-tag">
-                        Đơn vị: ${displayText} 
-                        <button type="button" onclick="clearFilter('donvi')">&times;</button>
-                    </span>`;
-                }
-                if (linhvuc) {
-                    const displayText = document.querySelector('#linhvuc option:checked')?.text || linhvuc;
-                    tags += `<span class="filter-tag">
-                        Lĩnh vực: ${displayText} 
-                        <button type="button" onclick="clearFilter('linhvuc')">&times;</button>
-                    </span>`;
-                }
+            let tags = '';
+            if (year !== '2024') {
+                tags += `<span class="filter-tag">Năm: ${year} <button onclick="clearFilter('year')">&times;</button></span>`;
+            }
+            if (donvi) {
+                const text = document.querySelector('#donvi option:checked').textContent;
+                tags += `<span class="filter-tag">Đơn vị: ${text} <button onclick="clearFilter('donvi')">&times;</button></span>`;
+            }
+            if (linhvuc) {
+                const text = document.querySelector('#linhvuc option:checked').textContent;
+                tags += `<span class="filter-tag">Lĩnh vực: ${text} <button onclick="clearFilter('linhvuc')">&times;</button></span>`;
+            }
 
+            if (tags) {
                 container.innerHTML = `
-                    <div class="p-4 bg-primary bg-opacity-10 border border-primary border-opacity-30 rounded mb-4">
+                    <div class="p-4 bg-primary bg-opacity-10 border border-primary border-opacity-30 rounded-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="fw-semibold text-primary">
-                                <i class="fas fa-filter me-2"></i>Bộ lọc đang áp dụng:
-                            </span>
-                            <small class="text-muted">
-                                <i class="fas fa-info-circle me-1"></i>Ảnh hưởng đến danh sách chỉ số
-                            </small>
+                            <span class="fw-bold text-primary"><i class="fas fa-filter me-2"></i>Bộ lọc đang áp dụng</span>
                         </div>
-                        <div class="d-flex flex-wrap gap-2">${tags}</div>
+                        <div class="d-flex flex-wrap gap-3">${tags}</div>
                     </div>`;
             }
         }
 
         function clearFilter(type) {
-            if (type === 'year') document.getElementById('year').value = new Date().getFullYear();
+            if (type === 'year') document.getElementById('year').value = '2024';
             if (type === 'donvi') document.getElementById('donvi').value = '';
             if (type === 'linhvuc') document.getElementById('linhvuc').value = '';
             updateActiveFilters();
-            loadMetadataList(); // Reload danh sách khi thay đổi filter
+            loadMetadataList();
         }
 
-        document.getElementById('clearFilters').addEventListener('click', () => {
-            document.getElementById('year').value = new Date().getFullYear();
+        document.getElementById('clearFilters').onclick = () => {
+            document.getElementById('year').value = '2024';
             document.getElementById('donvi').value = '';
             document.getElementById('linhvuc').value = '';
             updateActiveFilters();
             loadMetadataList();
-        });
+        };
 
-        // Cập nhật khi thay đổi filter
-        ['year', 'donvi', 'linhvuc'].forEach(id => {
-            document.getElementById(id).addEventListener('change', () => {
-                updateActiveFilters();
-                loadMetadataList();
-            });
-        });
-
-        // === EXPORT FUNCTIONS ===
+        // Export functions
         async function exportMetadata(format) {
             const year = document.getElementById('year').value;
-            if (!year) {
-                alert('Vui lòng chọn năm để xuất báo cáo!');
-                return;
-            }
+            if (!year) return alert('Vui lòng chọn năm!');
 
-            const selectedIds = Array.from(document.querySelectorAll('.row-checkbox:checked'))
-                                   .map(cb => parseInt(cb.value));
-
-            // Validate selection
-            if (selectedIds.length === 0) {
-                if (!confirm('Bạn chưa chọn chỉ số nào. Hệ thống sẽ xuất tất cả chỉ số (sau khi áp dụng bộ lọc). Bạn có muốn tiếp tục?')) {
-                    return;
-                }
-            }
+            const selected = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
+            if (selected.length === 0 && !confirm('Bạn chưa chọn chỉ số nào. Hệ thống sẽ xuất tất cả theo bộ lọc hiện tại. Tiếp tục?')) return;
 
             showLoading();
-
-            try {
-                let url = `/export/metadata/${format}?year=${year}`;
-                
-                if (selectedIds.length > 0) {
-                    url += `&selected=${selectedIds.join(',')}`;
-                } else {
-                    const donvi = document.getElementById('donvi').value;
-                    const linhvuc = document.getElementById('linhvuc').value;
-                    if (donvi) url += `&donvi=${encodeURIComponent(donvi)}`;
-                    if (linhvuc) url += `&linhvuc=${encodeURIComponent(linhvuc)}`;
-                }
-
-                // Tạo form để download file
-                const form = document.createElement('form');
-                form.method = 'GET';
-                form.action = url;
-                form.style.display = 'none';
-                document.body.appendChild(form);
-                form.submit();
-                document.body.removeChild(form);
-
-            } catch (error) {
-                console.error('Export error:', error);
-                alert('Có lỗi xảy ra khi xuất báo cáo. Vui lòng thử lại!');
-            } finally {
-                hideLoading();
+            let url = `/export/metadata/${format}?year=${year}`;
+            if (selected.length > 0) url += `&selected=${selected.join(',')}`;
+            else {
+                if (document.getElementById('donvi').value) url += `&donvi=${encodeURIComponent(document.getElementById('donvi').value)}`;
+                if (document.getElementById('linhvuc').value) url += `&linhvuc=${document.getElementById('linhvuc').value}`;
             }
+
+            const form = document.createElement('form');
+            form.method = 'GET'; form.action = url; form.style.display = 'none';
+            document.body.appendChild(form); form.submit(); document.body.removeChild(form);
+            hideLoading();
         }
 
         function exportResult(format) {
             const year = document.getElementById('year').value;
-            if (!year) {
-                alert('Vui lòng chọn năm để xuất báo cáo kết quả đánh giá!');
-                return;
-            }
-
+            if (!year) return alert('Vui lòng chọn năm!');
             showLoading();
-
-            let url = '';
-            if (format === 'excel') {
-                url = `/export/result/excel?year=${year}`;
-            } else if (format === 'pdf') {
-                url = `/export/result/pdf?year=${year}`;
-            } else if (format === 'csv') {
-                url = `/export/result/csv?year=${year}`;
-            }
-
-            if (url) {
-                // Tạo form để download file
-                const form = document.createElement('form');
-                form.method = 'GET';
-                form.action = url;
-                form.style.display = 'none';
-                document.body.appendChild(form);
-                form.submit();
-                document.body.removeChild(form);
-            } else {
-                alert('Định dạng không được hỗ trợ!');
-            }
-
+            const url = `/export/result/${format}?year=${year}`;
+            const form = document.createElement('form');
+            form.method = 'GET'; form.action = url; form.style.display = 'none';
+            document.body.appendChild(form); form.submit(); document.body.removeChild(form);
             setTimeout(hideLoading, 1000);
         }
 
-        // === INITIALIZATION ===
-        document.addEventListener('DOMContentLoaded', function() {
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
             updateActiveFilters();
             loadMetadataList();
         });
 
-        // Handle page visibility change
-        document.addEventListener('visibilitychange', function() {
-            if (!document.hidden) {
-                // Reload data when tab becomes active
-                loadMetadataList();
-            }
+        document.getElementById('masterCheckbox').onchange = function() {
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = this.checked);
+            updateSelectedCount();
+        };
+
+        ['selectAll', 'deselectAll', 'toggleSelection', 'refreshList'].forEach(id => {
+            document.getElementById(id).onclick = () => {
+                if (id === 'selectAll') document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = true);
+                if (id === 'deselectAll') document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+                if (id === 'toggleSelection') document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = !cb.checked);
+                if (id === 'refreshList') loadMetadataList();
+                updateSelectedCount();
+            };
+        });
+
+        document.querySelectorAll('#year, #donvi, #linhvuc').forEach(el => {
+            el.onchange = () => { updateActiveFilters(); loadMetadataList(); };
+        });
+
+        document.addEventListener('change', e => {
+            if (e.target.classList.contains('row-checkbox')) updateSelectedCount();
         });
     </script>
 </body>
