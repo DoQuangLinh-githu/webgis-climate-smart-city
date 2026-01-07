@@ -2463,11 +2463,12 @@ app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
   }
 });
 
-// CSV
+// CSV - Giống hệt Excel (đầy đủ cột, dòng tổng, xử lý year)
 app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
   try {
-    console.log('Export CSV params:', req.query); // Debug
+    console.log('Export CSV params:', req.query); // Debug: xem frontend gửi gì
 
+    const year = req.query.year ? parseInt(req.query.year) : null;
     const selected = req.query.selected ? req.query.selected.split(',').map(Number).filter(n => !isNaN(n)) : null;
     const donvi = req.query.donvi;
     const linhvuc = req.query.linhvuc;
@@ -2477,32 +2478,43 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
       FROM metadata_chi_so WHERE true
     `;
     const params = [];
+    let paramIndex = 1;
 
     if (selected && selected.length > 0) {
       params.push(selected);
-      query += ` AND id = ANY($1::int[])`;
+      query += ` AND id = ANY($${paramIndex}::int[])`;
+      paramIndex++;
     } else {
+      if (year) {
+        params.push(year);
+        query += ` AND EXTRACT(YEAR FROM created_at) = $${paramIndex}`;
+        paramIndex++;
+      }
       if (donvi) {
         params.push(`%${donvi}%`);
-        query += ` AND don_vi_cung_cap ILIKE $1`;
+        query += ` AND don_vi_cung_cap ILIKE $${paramIndex}`;
+        paramIndex++;
       }
       if (linhvuc) {
         params.push(linhvuc);
-        query += ` AND linh_vuc = $2`;
+        query += ` AND linh_vuc = $${paramIndex}`;
+        paramIndex++;
       }
     }
 
     query += ' ORDER BY stt ASC';
 
     const { rows: data } = await pool.query(query, params);
-    console.log('Số hàng dữ liệu CSV:', data.length); // Debug
+    console.log('Số hàng dữ liệu CSV:', data.length); // Debug: kiểm tra số lượng
 
     if (!data.length) {
-      return res.status(200).send('Không có dữ liệu để xuất');
+      return res.status(200).send('Không có dữ liệu phù hợp với bộ lọc');
     }
 
+    // Headers giống Excel
     const headers = ['STT', 'Loại số liệu', 'Mô tả', 'Đơn vị', 'Lĩnh vực', 'Chỉ số', 'Đơn vị cung cấp', 'Lưu ý'];
 
+    // Dòng dữ liệu
     const csvRows = [
       headers.map(h => `"${h}"`).join(','),
       ...data.map(row => headers.map(key => {
@@ -2511,17 +2523,19 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
       }).join(','))
     ];
 
+    // Thêm dòng tổng giống Excel
+    csvRows.push(`"Tổng: ${data.length} chỉ số","","","","","","",""`);
+
     const csv = '\uFEFF' + csvRows.join('\n');
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=metadata_${Date.now()}.csv`);
+    res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.csv`);
     res.send(csv);
   } catch (err) {
     console.error('CSV metadata error:', err);
-    res.status(500).send('Lỗi xuất CSV');
+    res.status(500).send('Lỗi xuất CSV: ' + err.message);
   }
 });
-
 // PDF
 app.get('/export/metadata/pdf', authenticateToken, async (req, res) => {
   try {
