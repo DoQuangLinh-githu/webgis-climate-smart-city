@@ -2303,36 +2303,30 @@ app.post(
 
 // ==================== GET /xbtk ====================
 app.get('/xbtk', authenticateToken, async (req, res) => {
+  let years = [new Date().getFullYear()]; // fallback an toàn
+
   try {
-    // Lấy danh sách năm có dữ liệu
+    // Chỉ lấy năm từ bảng metadata_chi_so (bỏ hẳn ket_qua_danh_gia)
     const yearsRes = await pool.query(`
-      SELECT DISTINCT EXTRACT(YEAR FROM created_at)::int AS year 
-      FROM metadata_chi_so 
-      UNION 
-      SELECT DISTINCT nam 
-      FROM ket_qua_danh_gia 
+      SELECT DISTINCT EXTRACT(YEAR FROM created_at)::int AS year
+      FROM metadata_chi_so
+      WHERE created_at IS NOT NULL
       ORDER BY year DESC
     `);
 
-    const years = yearsRes.rows.map(r => r.year);
-
-    res.render('xbtk', {
-      user: req.user,
-      years: years.length > 0 ? years : [new Date().getFullYear()],
-      defaultYear: new Date().getFullYear(),
-      error: req.query.error || null,
-      success: req.query.success || null,
-    });
+    years = yearsRes.rows.map(r => r.year).filter(y => y && !isNaN(y));
   } catch (err) {
-    console.error('Lỗi GET /xbtk:', err);
-    res.render('xbtk', {
-      user: req.user,
-      years: [new Date().getFullYear()],
-      defaultYear: new Date().getFullYear(),
-      error: 'Lỗi tải trang xuất báo cáo',
-      success: null,
-    });
+    console.error('Lỗi lấy năm cho /xbtk (chỉ từ metadata):', err.message);
+    // Không throw lỗi cho người dùng, chỉ log và dùng fallback
   }
+
+  res.render('xbtk', {
+    user: req.user,
+    years: years.length > 0 ? years : [new Date().getFullYear()],
+    defaultYear: new Date().getFullYear(),
+    error: null,  // Không hiện lỗi trên giao diện
+    success: req.query.success || null,
+  });
 });
 
 // ==================== API LẤY DANH SÁCH METADATA (CHO BẢNG CHỌN CHỈ SỐ) ====================
