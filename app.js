@@ -2462,20 +2462,21 @@ app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
     res.status(500).send('Lỗi xuất file Excel: ' + err.message);
   }
 });
-
-// CSV - Giống hệt Excel (đầy đủ cột, dòng tổng, xử lý year)
+//CSV
 app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
   try {
-    console.log('Export CSV params:', req.query); // Debug: xem frontend gửi gì
+    console.log('Export CSV params:', req.query); // Debug
 
-    const year = req.query.year ? parseInt(req.query.year) : null;
-    const selected = req.query.selected ? req.query.selected.split(',').map(Number).filter(n => !isNaN(n)) : null;
+    const selected = req.query.selected
+      ? req.query.selected.split(',').map(Number).filter(n => !isNaN(n))
+      : null;
     const donvi = req.query.donvi;
     const linhvuc = req.query.linhvuc;
 
     let query = `
       SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
-      FROM metadata_chi_so WHERE true
+      FROM metadata_chi_so
+      WHERE true
     `;
     const params = [];
     let paramIndex = 1;
@@ -2485,11 +2486,6 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
       query += ` AND id = ANY($${paramIndex}::int[])`;
       paramIndex++;
     } else {
-      if (year) {
-        params.push(year);
-        query += ` AND EXTRACT(YEAR FROM created_at) = $${paramIndex}`;
-        paramIndex++;
-      }
       if (donvi) {
         params.push(`%${donvi}%`);
         query += ` AND don_vi_cung_cap ILIKE $${paramIndex}`;
@@ -2505,35 +2501,61 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
     query += ' ORDER BY stt ASC';
 
     const { rows: data } = await pool.query(query, params);
-    console.log('Số hàng dữ liệu CSV:', data.length); // Debug: kiểm tra số lượng
+    console.log('Số hàng dữ liệu CSV:', data.length);
 
-    if (!data.length) {
+    if (data.length === 0) {
       return res.status(200).send('Không có dữ liệu phù hợp với bộ lọc');
     }
 
-    // Headers giống Excel
-    const headers = ['STT', 'Loại số liệu', 'Mô tả', 'Đơn vị', 'Lĩnh vực', 'Chỉ số', 'Đơn vị cung cấp', 'Lưu ý'];
-
-    // Dòng dữ liệu
-    const csvRows = [
-      headers.map(h => `"${h}"`).join(','),
-      ...data.map(row => headers.map(key => {
-        const val = row[key] ?? '';
-        return `"${String(val).replace(/"/g, '""').replace(/\n/g, ' ')}"`;
-      }).join(','))
+    // ==================== TẠO CSV ====================
+    const headers = [
+      'STT',
+      'Loại số liệu',
+      'Mô tả',
+      'Đơn vị',
+      'Lĩnh vực',
+      'Chỉ số',
+      'Đơn vị cung cấp',
+      'Lưu ý'
     ];
 
-    // Thêm dòng tổng giống Excel
-    csvRows.push(`"Tổng: ${data.length} chỉ số","","","","","","",""`);
+    const escapeCSV = (value) => {
+      if (value === null || value === undefined) return '';
+      const str = value.toString().replace(/"/g, '""');
+      return `"${str}"`;
+    };
 
-    const csv = '\uFEFF' + csvRows.join('\n');
+    let csv = headers.join(',') + '\n';
 
+    data.forEach(row => {
+      csv += [
+        row.stt,
+        row.loai_so_lieu,
+        row.mo_ta,
+        row.don_vi,
+        row.linh_vuc,
+        row.chi_so,
+        row.don_vi_cung_cap,
+        row.luu_y
+      ].map(escapeCSV).join(',') + '\n';
+    });
+
+    // Dòng tổng giống Excel
+    csv += `,,,,,"Tổng: ${data.length} chỉ số",,\n`;
+
+    // ==================== HEADER DOWNLOAD ====================
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.csv`);
-    res.send(csv);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=metadata_${Date.now()}.csv`
+    );
+
+    // Thêm BOM để mở đúng tiếng Việt trong Excel
+    res.send('\uFEFF' + csv);
+
   } catch (err) {
-    console.error('CSV metadata error:', err);
-    res.status(500).send('Lỗi xuất CSV: ' + err.message);
+    console.error('Lỗi xuất CSV metadata:', err);
+    res.status(500).send('Lỗi xuất file CSV: ' + err.message);
   }
 });
 // PDF
