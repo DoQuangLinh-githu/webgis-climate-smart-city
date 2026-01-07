@@ -2301,13 +2301,32 @@ app.post(
   }
 );
 
-// Tuyến đường GET /xbtk
+// ==================== GET /xbtk ====================
 app.get('/xbtk', authenticateToken, async (req, res) => {
-  res.render('xbtk', {
-    user: req.user,
-    error: req.query.error,
-    success: req.query.success,
-  });
+  try {
+    // Lấy danh sách năm có dữ liệu (từ metadata + ket_qua)
+    const yearsRes = await pool.query(`
+      SELECT DISTINCT nam AS year 
+      FROM ket_qua_danh_gia 
+      UNION 
+      SELECT DISTINCT EXTRACT(YEAR FROM created_at)::int AS year 
+      FROM metadata_chi_so 
+      ORDER BY year DESC
+    `);
+
+    const years = yearsRes.rows.map(r => r.year);
+
+    res.render('xbtk', {
+      user: req.user,
+      years: years.length > 0 ? years : [new Date().getFullYear()],
+      defaultYear: new Date().getFullYear(),
+      error: req.query.error,
+      success: req.query.success,
+    });
+  } catch (err) {
+    console.error(err);
+    res.render('xbtk', { user: req.user, years: [new Date().getFullYear()], error: 'Lỗi tải trang' });
+  }
 });
 
 // ==================== API LẤY DANH SÁCH METADATA (CHO BẢNG CHỌN CHỈ SỐ) ====================
@@ -2491,6 +2510,62 @@ app.get('/export/metadata/pdf', authenticateToken, async (req, res) => {
         console.error('PDF metadata export error:', err);
         res.status(500).send('Lỗi xuất PDF');
     }
+});
+
+// CSV - Mô tả dữ liệu (mới - tương tự qldl)
+app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
+  try {
+    const { selected, donvi, linhvuc } = req.query;
+    let query = `
+      SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
+      FROM metadata_chi_so WHERE true
+    `;
+    const params = [];
+
+    if (selected) {
+      const ids = selected.split(',').map(Number).filter(n => !isNaN(n));
+      if (ids.length) {
+        params.push(ids);
+        query += ` AND id = ANY($${params.length}::int[])`;
+      }
+    } else {
+      if (donvi) {
+        params.push(`%${donvi}%`);
+        query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
+      }
+      if (linhvuc) {
+        params.push(linhvuc);
+        query += ` AND linh_vuc = $${params.length}`;
+      }
+    }
+
+    query += ' ORDER BY stt ASC';
+
+    const { rows } = await pool.query(query, params);
+
+    if (!rows.length) {
+      return res.status(200).send('Không có dữ liệu để xuất');
+    }
+
+    const headers = ['STT','Loại số liệu','Mô tả','Đơn vị','Lĩnh vực','Chỉ số','Đơn vị cung cấp','Lưu ý'];
+    
+    const csvRows = [
+      headers.map(h => `"${h}"`).join(','),
+      ...rows.map(row => headers.map(key => {
+        const val = row[key] ?? '';
+        return `"${String(val).replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+      }).join(','))
+    ];
+
+    const csv = '\uFEFF' + csvRows.join('\n');
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename=metadata_${new Date().toISOString().slice(0,10)}.csv`);
+    res.send(csv);
+  } catch (err) {
+    console.error('CSV metadata error:', err);
+    res.status(500).send('Lỗi xuất CSV');
+  }
 });
 
 // ==================== XUẤT KẾT QUẢ ĐÁNH GIÁ ====================
