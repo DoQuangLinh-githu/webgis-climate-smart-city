@@ -541,18 +541,18 @@
             <p>TP. Hồ Chí Minh</p>
         </div>
         <ul class="nav flex-column">
-            <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
-            <li class="nav-item"><a class="nav-link" href="/motadulieu"><i class="fas fa-info-circle"></i> Mô Tả Dữ Liệu</a></li>
-            <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-database"></i> Cập Nhật Dữ Liệu</a></li>
-            <% if (user && user.role === 'admin') { %>
-            <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-cogs"></i> Quản Lý Dữ Liệu</a></li>
-            <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
-            <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
-            <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user"></i> Hồ Sơ</a></li>
-            <% } %>
-            <li class="nav-item"><a class="nav-link active" href="/total-score"><i class="fas fa-chart-line"></i> Đồ Thị Suy Đoán</a></li>
-            <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
-            <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/motadulieu"><i class="fas fa-info-circle"></i> Mô Tả Dữ Liệu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-edit"></i> Cập Nhật Dữ Liệu</a></li>
+                <% if (user && user.role === 'admin') { %>
+                <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-database"></i> Quản Lý Dữ Liệu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user-circle"></i> Hồ Sơ</a></li>
+                <% } %>
+                <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
+                <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-star"></i> Đồ Thị Suy Đoán</a></li>
+                <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
         </ul>
         <div class="user-info">
             <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
