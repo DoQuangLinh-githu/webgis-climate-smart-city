@@ -303,13 +303,13 @@
                 <% if (user && user.role === 'admin') { %>
                 <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-database"></i> Quản Lý Dữ Liệu</a></li>
                 <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user-circle"></i> Hồ Sơ</a></li>
-                <% } %>
                 <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
+                <% } %>
                 <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-star"></i> Đồ Thị Suy Đoán</a></li>
                 <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
                 <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
                 <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
-            </ul>
+        </ul>
         <div class="user-info">
             <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
             <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;"><%= user ? user.email || '' : '' %></p>
