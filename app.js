@@ -2386,7 +2386,88 @@ app.get('/api/metadata/filters', authenticateToken, async (req, res) => {
     res.status(500).json({ error: 'Lỗi hệ thống' });
   }
 });
+app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
+  try {
+    console.log('Export Excel params:', req.query); // Debug: xem frontend gửi gì
 
+    const year = req.query.year ? parseInt(req.query.year) : null; // null nếu rỗng → không lọc year
+    const selected = req.query.selected ? req.query.selected.split(',').map(Number).filter(n => !isNaN(n)) : null;
+    const donvi = req.query.donvi;
+    const linhvuc = req.query.linhvuc;
+
+    let query = `
+      SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
+      FROM metadata_chi_so WHERE true
+    `;
+    const params = [];
+    let paramIndex = 1;
+
+    if (selected && selected.length > 0) {
+      params.push(selected);
+      query += ` AND id = ANY($${paramIndex}::int[])`;
+      paramIndex++;
+    } else {
+      if (donvi) {
+        params.push(`%${donvi}%`);
+        query += ` AND don_vi_cung_cap ILIKE $${paramIndex}`;
+        paramIndex++;
+      }
+      if (linhvuc) {
+        params.push(linhvuc);
+        query += ` AND linh_vuc = $${paramIndex}`;
+        paramIndex++;
+      }
+      // Không lọc year nữa vì không có cột year trong metadata_chi_so
+    }
+
+    query += ' ORDER BY stt ASC';
+
+    const { rows: data } = await pool.query(query, params);
+
+    console.log('Số hàng dữ liệu:', data.length); // Debug: xem có dữ liệu không
+
+    if (data.length === 0) {
+      return res.status(200).send('Không có dữ liệu phù hợp với bộ lọc');
+    }
+
+    const ExcelJS = require('exceljs');
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Mô tả Chỉ Số');
+
+    sheet.columns = [
+      { header: 'STT', key: 'stt', width: 8 },
+      { header: 'Loại số liệu', key: 'loai_so_lieu', width: 20 },
+      { header: 'Mô tả', key: 'mo_ta', width: 60 },
+      { header: 'Đơn vị', key: 'don_vi', width: 12 },
+      { header: 'Lĩnh vực', key: 'linh_vuc', width: 15 },
+      { header: 'Chỉ số', key: 'chi_so', width: 25 },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 35 },
+      { header: 'Lưu ý', key: 'luu_y', width: 40 }
+    ];
+
+    data.forEach(row => sheet.addRow(row));
+
+    const headerRow = sheet.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
+
+    sheet.addRow(['', '', `Tổng: ${data.length} chỉ số`, '', `Năm: ${year || 'Tất cả'}`, '', '', '']);
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.xlsx`);
+
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Lỗi xuất Excel metadata:', err);
+    res.status(500).send('Lỗi xuất file Excel: ' + err.message);
+  }
+});
+// (Nếu chưa có, thêm luôn 2 route còn lại cho hoàn chỉnh)
+app.get('/export/metadata/pdf', authenticateToken, async (req, res) => {
+  // Code PDF như trong các phiên bản trước (dùng pdfkit hoặc html-pdf)
+  res.status(501).send('PDF chưa được triển khai đầy đủ');
+});
 // ==================== XUẤT METADATA (MÔ TẢ DỮ LIỆU) ====================
 
 // CSV

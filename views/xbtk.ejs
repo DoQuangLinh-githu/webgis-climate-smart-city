@@ -537,19 +537,23 @@ function updateSelectedCount() {
 
 // Tạo URL xuất file
 function getExportUrl(type, format) {
-    const year = document.getElementById('yearFilter').value || new Date().getFullYear();
-    let url = `/export/${type}/${format}?year=${year}`;
+    let year = document.getElementById('yearFilter').value;
+    if (!year) year = '';  // Gửi rỗng nếu "Tất cả năm" → backend sẽ bỏ qua lọc year
+
+    let url = `/export/${type}/${format}`;
+    if (year) url += `?year=${year}`;
 
     if (type === 'metadata') {
         const selected = Array.from(document.querySelectorAll('.row-check:checked'))
             .map(cb => cb.value).join(',');
+        
         if (selected) {
-            url += `&selected=${selected}`;
+            url += (url.includes('?') ? '&' : '?') + `selected=${selected}`;
         } else {
             const donvi = document.getElementById('donviFilter').value;
             const linhvuc = document.getElementById('linhvucFilter').value;
-            if (donvi) url += `&donvi=${encodeURIComponent(donvi)}`;
-            if (linhvuc) url += `&linhvuc=${linhvuc}`;
+            if (donvi) url += (url.includes('?') ? '&' : '?') + `donvi=${encodeURIComponent(donvi)}`;
+            if (linhvuc) url += (url.includes('?') ? '&' : '?') + `linhvuc=${linhvuc}`;
         }
     }
 
