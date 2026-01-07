@@ -2306,7 +2306,6 @@ app.get('/xbtk', authenticateToken, async (req, res) => {
   let years = [new Date().getFullYear()]; // fallback an toàn
 
   try {
-    // Chỉ lấy năm từ bảng metadata_chi_so (bỏ hẳn ket_qua_danh_gia)
     const yearsRes = await pool.query(`
       SELECT DISTINCT EXTRACT(YEAR FROM created_at)::int AS year
       FROM metadata_chi_so
@@ -2316,15 +2315,14 @@ app.get('/xbtk', authenticateToken, async (req, res) => {
 
     years = yearsRes.rows.map(r => r.year).filter(y => y && !isNaN(y));
   } catch (err) {
-    console.error('Lỗi lấy năm cho /xbtk (chỉ từ metadata):', err.message);
-    // Không throw lỗi cho người dùng, chỉ log và dùng fallback
+    console.error('Lỗi lấy năm cho /xbtk:', err.message);
   }
 
   res.render('xbtk', {
     user: req.user,
     years: years.length > 0 ? years : [new Date().getFullYear()],
     defaultYear: new Date().getFullYear(),
-    error: null,  // Không hiện lỗi trên giao diện
+    error: null,
     success: req.query.success || null,
   });
 });
@@ -2386,11 +2384,14 @@ app.get('/api/metadata/filters', authenticateToken, async (req, res) => {
     res.status(500).json({ error: 'Lỗi hệ thống' });
   }
 });
+
+// ==================== XUẤT METADATA (MÔ TẢ DỮ LIỆU) ====================
+
+// Excel
 app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
   try {
-    console.log('Export Excel params:', req.query); // Debug: xem frontend gửi gì
+    console.log('Export Excel params:', req.query); // Debug
 
-    const year = req.query.year ? parseInt(req.query.year) : null; // null nếu rỗng → không lọc year
     const selected = req.query.selected ? req.query.selected.split(',').map(Number).filter(n => !isNaN(n)) : null;
     const donvi = req.query.donvi;
     const linhvuc = req.query.linhvuc;
@@ -2417,14 +2418,12 @@ app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
         query += ` AND linh_vuc = $${paramIndex}`;
         paramIndex++;
       }
-      // Không lọc year nữa vì không có cột year trong metadata_chi_so
     }
 
     query += ' ORDER BY stt ASC';
 
     const { rows: data } = await pool.query(query, params);
-
-    console.log('Số hàng dữ liệu:', data.length); // Debug: xem có dữ liệu không
+    console.log('Số hàng dữ liệu Excel:', data.length); // Debug
 
     if (data.length === 0) {
       return res.status(200).send('Không có dữ liệu phù hợp với bộ lọc');
@@ -2451,10 +2450,10 @@ app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
     headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
     headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
 
-    sheet.addRow(['', '', `Tổng: ${data.length} chỉ số`, '', `Năm: ${year || 'Tất cả'}`, '', '', '']);
+    sheet.addRow(['', '', `Tổng: ${data.length} chỉ số`, '', '', '', '', '']);
 
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.xlsx`);
+    res.setHeader('Content-Disposition', `attachment; filename=metadata_${Date.now()}.xlsx`);
 
     await workbook.xlsx.write(res);
     res.end();
@@ -2463,53 +2462,50 @@ app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
     res.status(500).send('Lỗi xuất file Excel: ' + err.message);
   }
 });
-// (Nếu chưa có, thêm luôn 2 route còn lại cho hoàn chỉnh)
-app.get('/export/metadata/pdf', authenticateToken, async (req, res) => {
-  // Code PDF như trong các phiên bản trước (dùng pdfkit hoặc html-pdf)
-  res.status(501).send('PDF chưa được triển khai đầy đủ');
-});
-// ==================== XUẤT METADATA (MÔ TẢ DỮ LIỆU) ====================
 
 // CSV
 app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
   try {
-    const { selected, donvi, linhvuc, year } = req.query;
+    console.log('Export CSV params:', req.query); // Debug
+
+    const selected = req.query.selected ? req.query.selected.split(',').map(Number).filter(n => !isNaN(n)) : null;
+    const donvi = req.query.donvi;
+    const linhvuc = req.query.linhvuc;
+
     let query = `
       SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
       FROM metadata_chi_so WHERE true
     `;
     const params = [];
 
-    if (selected) {
-      const ids = selected.split(',').map(Number).filter(n => !isNaN(n));
-      if (ids.length) {
-        params.push(ids);
-        query += ` AND id = ANY($${params.length}::int[])`;
-      }
+    if (selected && selected.length > 0) {
+      params.push(selected);
+      query += ` AND id = ANY($1::int[])`;
     } else {
       if (donvi) {
         params.push(`%${donvi}%`);
-        query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
+        query += ` AND don_vi_cung_cap ILIKE $1`;
       }
       if (linhvuc) {
         params.push(linhvuc);
-        query += ` AND linh_vuc = $${params.length}`;
+        query += ` AND linh_vuc = $2`;
       }
     }
 
     query += ' ORDER BY stt ASC';
 
-    const { rows } = await pool.query(query, params);
+    const { rows: data } = await pool.query(query, params);
+    console.log('Số hàng dữ liệu CSV:', data.length); // Debug
 
-    if (!rows.length) {
+    if (!data.length) {
       return res.status(200).send('Không có dữ liệu để xuất');
     }
 
-    const headers = ['STT','Loại số liệu','Mô tả','Đơn vị','Lĩnh vực','Chỉ số','Đơn vị cung cấp','Lưu ý'];
+    const headers = ['STT', 'Loại số liệu', 'Mô tả', 'Đơn vị', 'Lĩnh vực', 'Chỉ số', 'Đơn vị cung cấp', 'Lưu ý'];
 
     const csvRows = [
       headers.map(h => `"${h}"`).join(','),
-      ...rows.map(row => headers.map(key => {
+      ...data.map(row => headers.map(key => {
         const val = row[key] ?? '';
         return `"${String(val).replace(/"/g, '""').replace(/\n/g, ' ')}"`;
       }).join(','))
@@ -2518,7 +2514,7 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
     const csv = '\uFEFF' + csvRows.join('\n');
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${new Date().toISOString().slice(0,10)}.csv`);
+    res.setHeader('Content-Disposition', `attachment; filename=metadata_${Date.now()}.csv`);
     res.send(csv);
   } catch (err) {
     console.error('CSV metadata error:', err);
@@ -2528,143 +2524,90 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
 
 // PDF
 app.get('/export/metadata/pdf', authenticateToken, async (req, res) => {
-    try {
-        const year = req.query.year;
-        const selected = req.query.selected ? req.query.selected.split(',').map(Number) : null;
-        const donvi = req.query.donvi;
-        const linhvuc = req.query.linhvuc;
-
-        let query = `SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
-                     FROM metadata_chi_so WHERE true`;
-        const params = [];
-
-        if (selected && selected.length > 0) {
-            params.push(selected);
-            query += ` AND id = ANY($${params.length})`;
-        } else {
-            if (donvi) {
-                params.push(`%${donvi}%`);
-                query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
-            }
-            if (linhvuc) {
-                params.push(linhvuc);
-                query += ` AND linh_vuc = $${params.length}`;
-            }
-        }
-
-        query += ' ORDER BY stt ASC';
-
-        const { rows: data } = await pool.query(query, params);
-
-        if (data.length === 0) return res.status(404).send('Không có dữ liệu');
-
-        const tableRows = data.map(row => `
-            <tr>
-                <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.stt || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;">${row.loai_so_lieu || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;">${row.mo_ta || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.don_vi || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;">${row.linh_vuc || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.chi_so || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;">${row.don_vi_cung_cap || '-'}</td>
-                <td style="border:1px solid #ddd;padding:8px;">${row.luu_y || '-'}</td>
-            </tr>
-        `).join('');
-
-        const html = `
-        <!DOCTYPE html>
-        <html><head><meta charset="UTF-8"><title>Mô tả Chỉ Số ${year || ''}</title>
-        <style>
-            body{font-family:DejaVu Sans,sans-serif;margin:40px;color:#333;}
-            h1{color:#3B82F6;text-align:center;}
-            table{width:100%;border-collapse:collapse;margin-top:20px;}
-            th{background:#3B82F6;color:white;padding:12px;}
-            td{border:1px solid #ddd;padding:8px;}
-            .info{background:#f0f8ff;padding:15px;margin:20px 0;border-radius:8px;}
-        </style></head>
-        <body>
-            <h1>BÁO CÁO MÔ TẢ CHỈ SỐ</h1>
-            <p style="text-align:center;">Climate Smart City - TP. Hồ Chí Minh</p>
-            <div class="info">
-                <strong>Ngày xuất:</strong> ${new Date().toLocaleDateString('vi-VN')}<br>
-                <strong>Số lượng chỉ số:</strong> ${data.length}
-            </div>
-            <table>
-                <thead><tr>
-                    <th>STT</th><th>Loại số liệu</th><th>Mô tả</th><th>Đơn vị</th>
-                    <th>Lĩnh vực</th><th>Chỉ số</th><th>Đơn vị cung cấp</th><th>Lưu ý</th>
-                </tr></thead>
-                <tbody>${tableRows}</tbody>
-            </table>
-        </body></html>`;
-
-        const options = { format: 'A4', orientation: 'landscape', border: '10mm' };
-
-        pdf.create(html, options).toBuffer((err, buffer) => {
-            if (err) return res.status(500).send('Lỗi tạo PDF');
-            res.setHeader('Content-Type', 'application/pdf');
-            res.setHeader('Content-Disposition', `attachment; filename=metadata_${year || 'all'}_${Date.now()}.pdf`);
-            res.send(buffer);
-        });
-    } catch (err) {
-        console.error('PDF metadata export error:', err);
-        res.status(500).send('Lỗi xuất PDF');
-    }
-});
-
-// CSV - Mô tả dữ liệu (mới - tương tự qldl)
-app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
   try {
-    const { selected, donvi, linhvuc } = req.query;
+    console.log('Export PDF params:', req.query); // Debug
+
+    const selected = req.query.selected ? req.query.selected.split(',').map(Number) : null;
+    const donvi = req.query.donvi;
+    const linhvuc = req.query.linhvuc;
+
     let query = `
       SELECT stt, loai_so_lieu, mo_ta, don_vi, linh_vuc, chi_so, don_vi_cung_cap, luu_y
       FROM metadata_chi_so WHERE true
     `;
     const params = [];
 
-    if (selected) {
-      const ids = selected.split(',').map(Number).filter(n => !isNaN(n));
-      if (ids.length) {
-        params.push(ids);
-        query += ` AND id = ANY($${params.length}::int[])`;
-      }
+    if (selected && selected.length > 0) {
+      params.push(selected);
+      query += ` AND id = ANY($1::int[])`;
     } else {
       if (donvi) {
         params.push(`%${donvi}%`);
-        query += ` AND don_vi_cung_cap ILIKE $${params.length}`;
+        query += ` AND don_vi_cung_cap ILIKE $1`;
       }
       if (linhvuc) {
         params.push(linhvuc);
-        query += ` AND linh_vuc = $${params.length}`;
+        query += ` AND linh_vuc = $2`;
       }
     }
 
     query += ' ORDER BY stt ASC';
 
-    const { rows } = await pool.query(query, params);
+    const { rows: data } = await pool.query(query, params);
 
-    if (!rows.length) {
-      return res.status(200).send('Không có dữ liệu để xuất');
-    }
+    if (data.length === 0) return res.status(404).send('Không có dữ liệu');
 
-    const headers = ['STT','Loại số liệu','Mô tả','Đơn vị','Lĩnh vực','Chỉ số','Đơn vị cung cấp','Lưu ý'];
-    
-    const csvRows = [
-      headers.map(h => `"${h}"`).join(','),
-      ...rows.map(row => headers.map(key => {
-        const val = row[key] ?? '';
-        return `"${String(val).replace(/"/g, '""').replace(/\n/g, ' ')}"`;
-      }).join(','))
-    ];
+    const tableRows = data.map(row => `
+      <tr>
+        <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.stt || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;">${row.loai_so_lieu || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;">${row.mo_ta || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.don_vi || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;">${row.linh_vuc || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;text-align:center;">${row.chi_so || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;">${row.don_vi_cung_cap || '-'}</td>
+        <td style="border:1px solid #ddd;padding:8px;">${row.luu_y || '-'}</td>
+      </tr>
+    `).join('');
 
-    const csv = '\uFEFF' + csvRows.join('\n');
+    const html = `
+    <!DOCTYPE html>
+    <html><head><meta charset="UTF-8"><title>Mô tả Chỉ Số</title>
+    <style>
+        body{font-family:DejaVu Sans,sans-serif;margin:40px;color:#333;}
+        h1{color:#3B82F6;text-align:center;}
+        table{width:100%;border-collapse:collapse;margin-top:20px;}
+        th{background:#3B82F6;color:white;padding:12px;}
+        td{border:1px solid #ddd;padding:8px;}
+        .info{background:#f0f8ff;padding:15px;margin:20px 0;border-radius:8px;}
+    </style></head>
+    <body>
+        <h1>BÁO CÁO MÔ TẢ CHỈ SỐ</h1>
+        <p style="text-align:center;">Climate Smart City - TP. Hồ Chí Minh</p>
+        <div class="info">
+            <strong>Ngày xuất:</strong> ${new Date().toLocaleDateString('vi-VN')}<br>
+            <strong>Số lượng chỉ số:</strong> ${data.length}
+        </div>
+        <table>
+            <thead><tr>
+                <th>STT</th><th>Loại số liệu</th><th>Mô tả</th><th>Đơn vị</th>
+                <th>Lĩnh vực</th><th>Chỉ số</th><th>Đơn vị cung cấp</th><th>Lưu ý</th>
+            </tr></thead>
+            <tbody>${tableRows}</tbody>
+        </table>
+    </body></html>`;
 
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=metadata_${new Date().toISOString().slice(0,10)}.csv`);
-    res.send(csv);
+    const options = { format: 'A4', orientation: 'landscape', border: '10mm' };
+
+    pdf.create(html, options).toBuffer((err, buffer) => {
+      if (err) return res.status(500).send('Lỗi tạo PDF');
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename=metadata_${Date.now()}.pdf`);
+      res.send(buffer);
+    });
   } catch (err) {
-    console.error('CSV metadata error:', err);
-    res.status(500).send('Lỗi xuất CSV');
+    console.error('PDF metadata export error:', err);
+    res.status(500).send('Lỗi xuất PDF');
   }
 });
 
@@ -2672,91 +2615,92 @@ app.get('/export/metadata/csv', authenticateToken, async (req, res) => {
 
 // Excel
 app.get('/export/result/excel', authenticateToken, async (req, res) => {
-    try {
-        const year = parseInt(req.query.year) || new Date().getFullYear();
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
 
-        const { rows: data } = await pool.query(`
-            SELECT m.stt, m.chi_so, m.mo_ta, m.don_vi, m.linh_vuc,
-                   r.gia_tri_thuc_te, r.diem_so, r.xep_loai
-            FROM metadata_chi_so m
-            LEFT JOIN ket_qua_danh_gia r ON m.id = r.metadata_id AND r.nam = $1
-            ORDER BY m.stt ASC
-        `, [year]);
+    const { rows: data } = await pool.query(`
+      SELECT m.stt, m.chi_so, m.mo_ta, m.don_vi, m.linh_vuc,
+             r.gia_tri_thuc_te, r.diem_so, r.xep_loai
+      FROM metadata_chi_so m
+      LEFT JOIN ket_qua_danh_gia r ON m.id = r.metadata_id AND r.nam = $1
+      ORDER BY m.stt ASC
+    `, [year]);
 
-        const workbook = new ExcelJS.Workbook();
-        const sheet = workbook.addWorksheet(`Kết quả ${year}`);
+    const ExcelJS = require('exceljs');
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet(`Kết quả ${year}`);
 
-        sheet.columns = [
-            { header: 'STT', key: 'stt', width: 8 },
-            { header: 'Chỉ số', key: 'chi_so', width: 20 },
-            { header: 'Mô tả', key: 'mo_ta', width: 50 },
-            { header: 'Đơn vị', key: 'don_vi', width: 12 },
-            { header: 'Lĩnh vực', key: 'linh_vuc', width: 15 },
-            { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
-            { header: 'Điểm số', key: 'diem_so', width: 12 },
-            { header: 'Xếp loại', key: 'xep_loai', width: 15 }
-        ];
+    sheet.columns = [
+      { header: 'STT', key: 'stt', width: 8 },
+      { header: 'Chỉ số', key: 'chi_so', width: 20 },
+      { header: 'Mô tả', key: 'mo_ta', width: 50 },
+      { header: 'Đơn vị', key: 'don_vi', width: 12 },
+      { header: 'Lĩnh vực', key: 'linh_vuc', width: 15 },
+      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
+      { header: 'Điểm số', key: 'diem_so', width: 12 },
+      { header: 'Xếp loại', key: 'xep_loai', width: 15 }
+    ];
 
-        data.forEach(row => sheet.addRow(row));
+    data.forEach(row => sheet.addRow(row));
 
-        const headerRow = sheet.getRow(1);
-        headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-        headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10B981' } };
+    const headerRow = sheet.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10B981' } };
 
-        const total = data.reduce((sum, r) => sum + (parseFloat(r.diem_so) || 0), 0);
-        const avg = data.length ? (total / data.length).toFixed(2) : 0;
-        sheet.addRow(['', '', '', '', '', `Tổng điểm: ${total.toFixed(2)}`, `Điểm TB: ${avg}`, '']);
+    const total = data.reduce((sum, r) => sum + (parseFloat(r.diem_so) || 0), 0);
+    const avg = data.length ? (total / data.length).toFixed(2) : 0;
+    sheet.addRow(['', '', '', '', '', `Tổng điểm: ${total.toFixed(2)}`, `Điểm TB: ${avg}`, '']);
 
-        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.setHeader('Content-Disposition', `attachment; filename=ket_qua_${year}_${Date.now()}.xlsx`);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=ket_qua_${year}_${Date.now()}.xlsx`);
 
-        await workbook.xlsx.write(res);
-        res.end();
-    } catch (err) {
-        console.error('Result Excel export error:', err);
-        res.status(500).send('Lỗi xuất Excel kết quả');
-    }
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Result Excel export error:', err);
+    res.status(500).send('Lỗi xuất Excel kết quả');
+  }
 });
 
 // CSV
 app.get('/export/result/csv', authenticateToken, async (req, res) => {
-    try {
-        const year = parseInt(req.query.year) || new Date().getFullYear();
+  try {
+    const year = parseInt(req.query.year) || new Date().getFullYear();
 
-        const { rows: data } = await pool.query(`
-            SELECT m.stt, m.chi_so, m.mo_ta, m.don_vi, m.linh_vuc,
-                   r.gia_tri_thuc_te, r.diem_so, r.xep_loai
-            FROM metadata_chi_so m
-            LEFT JOIN ket_qua_danh_gia r ON m.id = r.metadata_id AND r.nam = $1
-            ORDER BY m.stt ASC
-        `, [year]);
+    const { rows: data } = await pool.query(`
+      SELECT m.stt, m.chi_so, m.mo_ta, m.don_vi, m.linh_vuc,
+             r.gia_tri_thuc_te, r.diem_so, r.xep_loai
+      FROM metadata_chi_so m
+      LEFT JOIN ket_qua_danh_gia r ON m.id = r.metadata_id AND r.nam = $1
+      ORDER BY m.stt ASC
+    `, [year]);
 
-        const headers = ['STT','Chỉ số','Mô tả','Đơn vị','Lĩnh vực','Giá trị thực tế','Điểm số','Xếp loại'];
-        const rows = data.map(r => [
-            r.stt || '',
-            r.chi_so || '',
-            `"${(r.mo_ta || '').replace(/"/g, '""')}"`,
-            r.don_vi || '',
-            r.linh_vuc || '',
-            r.gia_tri_thuc_te || '',
-            r.diem_so || '',
-            r.xep_loai || ''
-        ]);
+    const headers = ['STT','Chỉ số','Mô tả','Đơn vị','Lĩnh vực','Giá trị thực tế','Điểm số','Xếp loại'];
+    const rows = data.map(r => [
+      r.stt || '',
+      r.chi_so || '',
+      `"${(r.mo_ta || '').replace(/"/g, '""')}"`,
+      r.don_vi || '',
+      r.linh_vuc || '',
+      r.gia_tri_thuc_te || '',
+      r.diem_so || '',
+      r.xep_loai || ''
+    ]);
 
-        const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
 
-        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-        res.setHeader('Content-Disposition', `attachment; filename=ket_qua_${year}_${Date.now()}.csv`);
-        res.send(csv);
-    } catch (err) {
-        console.error('CSV export error:', err);
-        res.status(500).send('Lỗi xuất CSV');
-    }
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename=ket_qua_${year}_${Date.now()}.csv`);
+    res.send(csv);
+  } catch (err) {
+    console.error('CSV export error:', err);
+    res.status(500).send('Lỗi xuất CSV');
+  }
 });
 
 // PDF kết quả (tạm thời chưa triển khai)
 app.get('/export/result/pdf', authenticateToken, (req, res) => {
-    res.status(501).json({ error: 'Chưa hỗ trợ xuất PDF cho kết quả đánh giá' });
+  res.status(501).json({ error: 'Chưa hỗ trợ xuất PDF cho kết quả đánh giá' });
 });
 // Route POST /upload/pdf-to-word (GIỮ NGUYÊN – DÙNG `upload` ĐÚNG)
 app.post('/upload/pdf-to-word', authenticateToken, checkRole('admin'), upload.single('pdfFile'), async (req, res) => {
