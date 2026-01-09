@@ -4980,41 +4980,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ================== SỬA & LƯU NGUỒN DỮ LIỆU ================== */
-    document.addEventListener('DOMContentLoaded', () => {
+    /* ================== SỬA & LƯU NGUỒN DỮ LIỆU ================== */
+window.editSource = function (paramKey) {
+    const view = document.getElementById(`view_source_${paramKey}`);
+    const edit = document.getElementById(`edit_source_${paramKey}`);
+    const text = document.getElementById(`text_source_${paramKey}`);
+    const input = document.getElementById(`input_source_${paramKey}`);
 
-    window.editSource = function (paramKey) {
-        const view = document.getElementById(`view_source_${paramKey}`);
-        const edit = document.getElementById(`edit_source_${paramKey}`);
-        const text = document.getElementById(`text_source_${paramKey}`);
-        const input = document.getElementById(`input_source_${paramKey}`);
+    if (!view || !edit || !text || !input) {
+        console.warn('Không tìm thấy phần tử source:', paramKey);
+        return;
+    }
 
-        if (!view || !edit || !text || !input) {
-            console.warn('Không tìm thấy phần tử source:', paramKey);
-            return;
-        }
+    input.value = text.textContent.trim();
+    view.style.display = 'none';
+    edit.style.display = 'block';
+};
 
-        input.value = text.textContent.trim();
-        view.style.display = 'none';
-        edit.style.display = 'block';
-    };
+window.saveSource = function (paramKey) {
+    const view = document.getElementById(`view_source_${paramKey}`);
+    const edit = document.getElementById(`edit_source_${paramKey}`);
+    const text = document.getElementById(`text_source_${paramKey}`);
+    const input = document.getElementById(`input_source_${paramKey}`);
 
-    window.saveSource = function (paramKey) {
-        const view = document.getElementById(`view_source_${paramKey}`);
-        const edit = document.getElementById(`edit_source_${paramKey}`);
-        const text = document.getElementById(`text_source_${paramKey}`);
-        const input = document.getElementById(`input_source_${paramKey}`);
+    text.textContent = input.value.trim() || '(trống)';
+    view.style.display = 'block';
+    edit.style.display = 'none';
+};
 
-        text.textContent = input.value.trim() || '(trống)';
-        view.style.display = 'block';
-        edit.style.display = 'none';
-    };
-
-    window.cancelEdit = function (paramKey) {
-        document.getElementById(`view_source_${paramKey}`).style.display = 'block';
-        document.getElementById(`edit_source_${paramKey}`).style.display = 'none';
-    };
-
-});
+window.cancelEdit = function (paramKey) {
+    document.getElementById(`view_source_${paramKey}`).style.display = 'block';
+    document.getElementById(`edit_source_${paramKey}`).style.display = 'none';
+};
 
     /* ================== SUBMIT FORM ================== */
     document.querySelectorAll('form').forEach(form => {
