@@ -1255,6 +1255,44 @@ domains.forEach(domain => {
     if (client) client.release();
   }
 });
+// POST /api/update-indicator-source
+app.post('/api/update-indicator-source', async (req, res) => {
+  const updates = req.body; // Mảng các object: [{ indicator, param, source_text, year, city }, ...]
+
+  if (!Array.isArray(updates) || updates.length === 0) {
+    return res.json({ success: true }); // Không có gì để cập nhật
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const query = `
+      INSERT INTO indicator_sources (indicator_code, param_code, source_text, year, city)
+      VALUES ($1, $2, $3, $4, $5)
+      ON CONFLICT (indicator_code, param_code, year, city)
+      DO UPDATE SET
+        source_text = EXCLUDED.source_text,
+        updated_at = NOW()
+    `;
+
+    for (const { indicator, param, source_text, year, city } of updates) {
+      if (source_text && source_text.trim() !== '') {
+        await client.query(query, [indicator, param, source_text.trim(), year, city]);
+      }
+    }
+
+    await client.query('COMMIT');
+    res.json({ success: true });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Error updating sources:', err);
+    res.status(500).json({ success: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
 // POST /cndl – PHIÊN BẢN ĐÃ SỬA LỖI indicatorCodes is not defined
 app.post(
   '/cndl',
