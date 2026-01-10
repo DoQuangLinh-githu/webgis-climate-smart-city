@@ -1439,74 +1439,74 @@
                     </div>
                 </div>
 
-<!-- Domain 2: Quy hoạch đô thị, phủ xanh & đa dạng sinh học -->
-<div class="accordion-item">
-    <h2 class="accordion-header" id="heading2">
-        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2">
-            Quy hoạch đô thị, phủ xanh & đa dạng sinh học
-        </button>
-    </h2>
-    <div id="collapse2" class="accordion-collapse collapse" aria-labelledby="heading2" data-bs-parent="#domainAccordion">
-        <div class="accordion-body">
+                <!-- Domain 2: Quy hoạch đô thị, phủ xanh & đa dạng sinh học -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading2">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2">
+                            Quy hoạch đô thị, phủ xanh & đa dạng sinh học
+                        </button>
+                    </h2>
+                    <div id="collapse2" class="accordion-collapse collapse" aria-labelledby="heading2" data-bs-parent="#domainAccordion">
+                        <div class="accordion-body">
 
-            <form action="/cndl" method="POST" novalidate>
-                <input type="hidden" name="domain_id" value="2">
-                <input type="hidden" name="year" value="<%= year || new Date().getFullYear() %>">
-                <input type="hidden" name="city" value="TP. Hồ Chí Minh">
+                            <form action="/cndl" method="POST" novalidate>
+                                <input type="hidden" name="domain_id" value="2">
+                                <input type="hidden" name="year" value="<%= year || new Date().getFullYear() %>">
+                                <input type="hidden" name="city" value="TP. Hồ Chí Minh">
 
-                <!-- Phần chọn chỉ số cần nhập dữ liệu -->
-                <div class="indicator-list mb-5 p-4 bg-dark bg-opacity-10 rounded">
-                    <h5 class="text-primary mb-4">Chọn các chỉ số cần nhập dữ liệu:</h5>
+                                <!-- Phần chọn chỉ số cần nhập dữ liệu -->
+                                <div class="indicator-list mb-5 p-4 bg-dark bg-opacity-10 rounded">
+                                    <h5 class="text-primary mb-4">Chọn các chỉ số cần nhập dữ liệu:</h5>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_R_S-water">
-                        <label class="form-check-label fw-bold" for="check_R_S-water">
-                            9. Mức độ quy hoạch, bảo vệ và phát triển mặt nước & không gian mở (R_S-water)
-                        </label>
-                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_R_S-water">
+                                        <label class="form-check-label fw-bold" for="check_R_S-water">
+                                            9. Mức độ quy hoạch, bảo vệ và phát triển mặt nước & không gian mở (R_S-water)
+                                        </label>
+                                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_Rcover">
-                        <label class="form-check-label fw-bold" for="check_Rcover">
-                            10. Tỷ lệ phủ xanh trong thành phố (Rcover)
-                        </label>
-                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_Rcover">
+                                        <label class="form-check-label fw-bold" for="check_Rcover">
+                                            10. Tỷ lệ phủ xanh trong thành phố (Rcover)
+                                        </label>
+                                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_Rland_p">
-                        <label class="form-check-label fw-bold" for="check_Rland_p">
-                            11. Tỷ lệ đất cây xanh đô thị trên tổng diện tích đất xây dựng đô thị (Rland_p)
-                        </label>
-                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_Rland_p">
+                                        <label class="form-check-label fw-bold" for="check_Rland_p">
+                                            11. Tỷ lệ đất cây xanh đô thị trên tổng diện tích đất xây dựng đô thị (Rland_p)
+                                        </label>
+                                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_UBI_PNRA">
-                        <label class="form-check-label fw-bold" for="check_UBI_PNRA">
-                            12. Đa dạng sinh học đô thị (UBI_PNRA)
-                        </label>
-                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_UBI_PNRA">
+                                        <label class="form-check-label fw-bold" for="check_UBI_PNRA">
+                                            12. Đa dạng sinh học đô thị (UBI_PNRA)
+                                        </label>
+                                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_GISapp">
-                        <label class="form-check-label fw-bold" for="check_GISapp">
-                            13. Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị (GISapp)
-                        </label>
-                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_GISapp">
+                                        <label class="form-check-label fw-bold" for="check_GISapp">
+                                            13. Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị (GISapp)
+                                        </label>
+                                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_DISaster">
-                        <label class="form-check-label fw-bold" for="check_DISaster">
-                            14. Hệ thống cảnh báo & quản lý thiên tai thông minh (DISaster)
-                        </label>
-                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_DISaster">
+                                        <label class="form-check-label fw-bold" for="check_DISaster">
+                                            14. Hệ thống cảnh báo & quản lý thiên tai thông minh (DISaster)
+                                        </label>
+                                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_ClimateAct">
-                        <label class="form-check-label fw-bold" for="check_ClimateAct">
-                            15. Kế hoạch hành động về khí hậu (ClimateAct)
-                        </label>
-                    </div>
-                </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input indicator-checkbox" type="checkbox" id="check_ClimateAct">
+                                        <label class="form-check-label fw-bold" for="check_ClimateAct">
+                                            15. Kế hoạch hành động về khí hậu (ClimateAct)
+                                        </label>
+                                    </div>
+                                </div>
 
                 <!-- ==================== CHI TIẾT CÁC CHỈ SỐ ==================== -->
 
@@ -1515,7 +1515,8 @@
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 9: Mức độ quy hoạch, bảo vệ và phát triển mặt nước & không gian mở</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên diện tích mặt nước và không gian mở."></i>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Tính toán dựa trên diện tích mặt nước và không gian mở."></i>
                         </div>
                         <div class="card-body p-3">
 
@@ -1523,233 +1524,260 @@
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_water_present_R_S-water" name="R_S-water[params][S_water_present]" class="form-control" step="any">
+                                        <input type="number" id="S_water_present_R_S-water" name="R_S-water[params][S_water_present]" 
+                                            class="form-control" step="any">
                                         <label for="S_water_present_R_S-water">
                                             Diện tích mặt nước hiện tại (S_water_present, ha)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích mặt nước hiện có (sông, hồ, kênh,...)"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích mặt nước hiện có (sông, hồ, kênh,...)"></i>
                                         </label>
                                     </div>
+
+                                    <div class="source-wrapper mt-2" data-key="S_water_present">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 41 - Mặt Nước năm 2025
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1bmP1igsIQp4LOzSD0nZiY69tQ9_sWks7" target="_blank" title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1bmP1igsIQp4LOzSD0nZiY69tQ9_sWks7" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div id="view_source_S_water_present">
-                                        <small class="text-white" id="text_source_S_water_present">
-                                            Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 41 - Mặt Nước năm 2025
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('S_water_present')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div id="edit_source_S_water_present" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_S_water_present" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('S_water_present')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('S_water_present')">Hủy</button>
-                                    </div>
-                                </div>
+                                <div class="col-md-5"></div>
                             </div>
 
                             <!-- S_water_plan -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_water_plan_R_S-water" name="R_S-water[params][S_water_plan]" class="form-control" step="any">
+                                        <input type="number" id="S_water_plan_R_S-water" name="R_S-water[params][S_water_plan]" 
+                                            class="form-control" step="any">
                                         <label for="S_water_plan_R_S-water">
                                             Diện tích mặt nước quy hoạch (S_water_plan, ha)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích mặt nước theo kế hoạch phát triển"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích mặt nước theo kế hoạch phát triển"></i>
                                         </label>
                                     </div>
+
+                                    <div class="source-wrapper mt-2" data-key="S_water_plan">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 156 - Mặt Nước - Quy hoạch toàn thành phố đến năm 2040
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/16p9HKbk_3bACK-7FlsWpXzWiMeO_9tdY" target="_blank" title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/16p9HKbk_3bACK-7FlsWpXzWiMeO_9tdY" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div id="view_source_S_water_plan">
-                                        <small class="text-white" id="text_source_S_water_plan">
-                                            Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 156 - Mặt Nước - Quy hoạch toàn thành phố đến năm 2040
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('S_water_plan')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div id="edit_source_S_water_plan" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_S_water_plan" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('S_water_plan')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('S_water_plan')">Hủy</button>
-                                    </div>
-                                </div>
+                                <div class="col-md-5"></div>
                             </div>
 
                             <!-- S_op_present -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_op_present_R_S-water" name="R_S-water[params][S_op_present]" class="form-control" step="any">
+                                        <input type="number" id="S_op_present_R_S-water" name="R_S-water[params][S_op_present]" 
+                                            class="form-control" step="any">
                                         <label for="S_op_present_R_S-water">
                                             Diện tích không gian mở hiện tại (S_op_present, ha)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích không gian mở hiện có (công viên, quảng trường,...)"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích không gian mở hiện có (công viên, quảng trường,...)"></i>
                                         </label>
                                     </div>
+
+                                    <div class="source-wrapper mt-2" data-key="S_op_present">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 40 - Bảng: So sánh hiện trạng sử dụng đất TP Hồ Chí Minh năm 2007, 2019 và Quy hoạch sử dụng đất đến năm 2025
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1QRb6vZCvhZmKuIVWcOY5FWiWX_dFXDGB" target="_blank" title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1QRb6vZCvhZmKuIVWcOY5FWiWX_dFXDGB" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div id="view_source_S_op_present">
-                                        <small class="text-white" id="text_source_S_op_present">
-                                            Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 40 - Bảng: So sánh hiện trạng sử dụng đất TP Hồ Chí Minh năm 2007, 2019 và Quy hoạch sử dụng đất đến năm 2025
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('S_op_present')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div id="edit_source_S_op_present" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_S_op_present" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('S_op_present')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('S_op_present')">Hủy</button>
-                                    </div>
-                                </div>
+                                <div class="col-md-5"></div>
                             </div>
 
                             <!-- S_op_plan -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_op_plan_R_S-water" name="R_S-water[params][S_op_plan]" class="form-control" step="any">
+                                        <input type="number" id="S_op_plan_R_S-water" name="R_S-water[params][S_op_plan]" 
+                                            class="form-control" step="any">
                                         <label for="S_op_plan_R_S-water">
                                             Diện tích không gian mở quy hoạch (S_op_plan, ha)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích không gian mở theo kế hoạch phát triển"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích không gian mở theo kế hoạch phát triển"></i>
                                         </label>
                                     </div>
+
+                                    <div class="source-wrapper mt-2" data-key="S_op_plan">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 155 - Tổng hợp sử dụng đất quy hoạch thành phố Hồ Chí Minh đến năm 2040
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1KmGxU8s3sUbJpF6ruMhKFFZWQ_gX0TUr" target="_blank" title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1KmGxU8s3sUbJpF6ruMhKFFZWQ_gX0TUr" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div id="view_source_S_op_plan">
-                                        <small class="text-white" id="text_source_S_op_plan">
-                                            Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 155 - Tổng hợp sử dụng đất quy hoạch thành phố Hồ Chí Minh đến năm 2040
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('S_op_plan')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div id="edit_source_S_op_plan" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_S_op_plan" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('S_op_plan')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('S_op_plan')">Hủy</button>
-                                    </div>
-                                </div>
+                                <div class="col-md-5"></div>
                             </div>
 
-                            <button type="button" class="btn preview-btn" data-indicator="R_S-water">Xem trước kết quả</button>
-                            <div class="chart-container" id="chart_R_S-water">
+                            <!-- Nút xem trước và biểu đồ -->
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="R_S-water">Xem trước kết quả</button>
+                            </div>
+                            <div class="chart-container mt-4" id="chart_R_S-water" style="display: none;">
                                 <canvas id="rSwaterChart"></canvas>
                             </div>
+
                         </div>
                     </div>
                 </div>
 
-                <!-- Indicator 10: Rcover -->
-                <div class="indicator-section" id="section_Rcover" style="display: none;">
+                <!-- Indicator 11: Rland_p -->
+                <div class="indicator-section" id="section_Rland_p" style="display: none;">
                     <div class="field-card">
                         <div class="field-header">
-                            <h5>Chỉ số 10: Tỷ lệ phủ xanh trong thành phố</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên diện tích cây xanh công cộng và dân số."></i>
+                            <h5>Chỉ số 11: Tỷ lệ đất cây xanh đô thị trên tổng diện tích đất xây dựng đô thị</h5>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Tính toán dựa trên diện tích đất cây xanh và tổng diện tích đất xây dựng."></i>
                         </div>
                         <div class="card-body p-3">
 
-                            <!-- S_pp -->
+                            <!-- S_land_p -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_pp_Rcover" name="Rcover[params][S_pp]" class="form-control" step="any">
-                                        <label for="S_pp_Rcover">
-                                            Diện tích cây xanh công cộng (S_pp, m²)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích cây xanh công cộng (công viên, đường phố,...)"></i>
+                                        <input type="number" id="S_land_p_Rland_p" name="Rland_p[params][S_land_p]" 
+                                            class="form-control" step="any">
+                                        <label for="S_land_p_Rland_p">
+                                            Diện tích đất cây xanh đô thị (S_land_p, ha)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích đất dành cho cây xanh trong đô thị"></i>
                                         </label>
                                     </div>
+
+                                    <div class="source-wrapper mt-2" data-key="S_land_p">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 67 - Bảng: So sánh hiện trạng sử dụng đất TP Hồ Chí Minh năm 2019 và Quy hoạch sử dụng đất đến năm 2025
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1UQ1Xlbuf63bbbTcFbrkQM2Bg9EULc7mT" target="_blank" title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1crs9H2HhYh3tp3nJds3FbotupOPG6Y_R" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div id="view_source_S_pp">
-                                        <small class="text-white" id="text_source_S_pp">
-                                            Số Liệu: https://vneconomy.vn/tp-hcm-dat-540-so-voi-chi-tieu-trong-phat-trien-mang-xanh-cong-cong.htm
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('S_pp')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div id="edit_source_S_pp" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_S_pp" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('S_pp')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('S_pp')">Hủy</button>
-                                    </div>
-                                </div>
+                                <div class="col-md-5"></div>
                             </div>
 
-                            <!-- P -->
+                            <!-- S_total_land -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="P_Rcover" name="Rcover[params][P]" class="form-control" step="any">
-                                        <label for="P_Rcover">
-                                            Tổng dân số (P, người)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Tổng dân số của thành phố"></i>
+                                        <input type="number" id="S_total_land_Rland_p" name="Rland_p[params][S_total_land]" 
+                                            class="form-control" step="any">
+                                        <label for="S_total_land_Rland_p">
+                                            Tổng diện tích đất xây dựng đô thị (S_total_land, ha)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Tổng diện tích đất dành cho xây dựng đô thị"></i>
                                         </label>
                                     </div>
+
+                                    <div class="source-wrapper mt-2" data-key="S_total_land">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 67 - Bảng: So sánh hiện trạng sử dụng đất TP Hồ Chí Minh năm 2019 và Quy hoạch sử dụng đất đến năm 2025
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1LDas125Y17oLVtdavfYfnh6PvPhLFHx9" target="_blank" title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1snk4ut3Nrfa9hOrUVZkTzMS6Gbd4cbuT" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div id="view_source_P">
-                                        <small class="text-white" id="text_source_P">
-                                            Số Liệu: 04. Dan so TPHCM 2023.pdf
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('P')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div id="edit_source_P" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_P" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('P')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('P')">Hủy</button>
-                                    </div>
-                                </div>
+                                <div class="col-md-5"></div>
                             </div>
 
-                            <button type="button" class="btn preview-btn" data-indicator="Rcover">Xem trước kết quả</button>
-                            <div class="chart-container" id="chart_Rcover">
-                                <canvas id="rcoverChart"></canvas>
+                            <!-- Nút xem trước và biểu đồ -->
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="Rland_p">Xem trước kết quả</button>
                             </div>
+                            <div class="chart-container mt-4" id="chart_Rland_p" style="display: none;">
+                                <canvas id="rlandpChart"></canvas>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -1842,295 +1870,324 @@
                 </div>
 
                 <!-- Indicator 12: UBI_PNRA -->
-<div class="indicator-section" id="section_UBI_PNRA" style="display: none;">
-    <div class="field-card">
-        <div class="field-header">
-            <h5>Chỉ số 12: Đa dạng sinh học đô thị</h5>
-            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên diện tích tự nhiên và phục hồi sinh thái."></i>
-        </div>
-        <div class="card-body p-3">
+                <div class="indicator-section" id="section_UBI_PNRA" style="display: none;">
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h5>Chỉ số 12: Đa dạng sinh học đô thị</h5>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Tính toán dựa trên diện tích tự nhiên và phục hồi sinh thái."></i>
+                        </div>
+                        <div class="card-body p-3">
 
-            <!-- A_natural -->
-            <div class="row mb-3 align-items-end">
-                <div class="col-md-6">
-                    <div class="form-floating">
-                        <input type="number" id="A_natural_UBI_PNRA" name="UBI_PNRA[params][A_natural]" class="form-control" step="any">
-                        <label for="A_natural_UBI_PNRA">
-                            Diện tích khu vực tự nhiên (A_natural, ha)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích các khu vực tự nhiên (rừng, đất ngập nước,...)"></i>
-                        </label>
-                    </div>
-                </div>
-                <div class="col-md-1 text-end">
-                    <a href="https://drive.google.com/drive/u/0/folders/1yu144usYVWA8ReZx-EyyqN9FaZV5SyEu" target="_blank" title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                    </a>
-                </div>
-                <div class="col-md-5 text-end">
-                    <!-- VIEW MODE -->
-                    <div id="view_source_A_natural">
-                        <small class="text-white" id="text_source_A_natural">
-                            Năm nay không có số liệu
-                        </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('A_natural')">
-                            <i class="fas fa-edit"></i> Sửa
-                        </button>
-                    </div>
-                    <!-- EDIT MODE -->
-                    <div id="edit_source_A_natural" style="display:none;">
-                        <textarea class="form-control mb-2" id="input_source_A_natural" rows="2"></textarea>
-                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('A_natural')">Lưu</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('A_natural')">Hủy</button>
-                    </div>
-                </div>
-            </div>
+                            <!-- A_natural -->
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" id="A_natural_UBI_PNRA" name="UBI_PNRA[params][A_natural]" 
+                                            class="form-control" step="any">
+                                        <label for="A_natural_UBI_PNRA">
+                                            Diện tích khu vực tự nhiên (A_natural, ha)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích các khu vực tự nhiên (rừng, đất ngập nước,...)"></i>
+                                        </label>
+                                    </div>
 
-            <!-- A_restored -->
-            <div class="row mb-3 align-items-end">
-                <div class="col-md-6">
-                    <div class="form-floating">
-                        <input type="number" id="A_restored_UBI_PNRA" name="UBI_PNRA[params][A_restored]" class="form-control" step="any">
-                        <label for="A_restored_UBI_PNRA">
-                            Diện tích khu vực phục hồi sinh thái (A_restored, ha)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích các khu vực được phục hồi sinh thái"></i>
-                        </label>
-                    </div>
-                </div>
-                <div class="col-md-1 text-end">
-                    <a href="https://drive.google.com/drive/u/0/folders/1Qi8ZMS48hUNDCJ2leI-7WWx5mpbI4cgh" target="_blank" title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                    </a>
-                </div>
-                <div class="col-md-5 text-end">
-                    <!-- VIEW MODE -->
-                    <div id="view_source_A_restored">
-                        <small class="text-white" id="text_source_A_restored">
-                            Năm nay không có số liệu
-                        </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('A_restored')">
-                            <i class="fas fa-edit"></i> Sửa
-                        </button>
-                    </div>
-                    <!-- EDIT MODE -->
-                    <div id="edit_source_A_restored" style="display:none;">
-                        <textarea class="form-control mb-2" id="input_source_A_restored" rows="2"></textarea>
-                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('A_restored')">Lưu</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('A_restored')">Hủy</button>
-                    </div>
-                </div>
-            </div>
+                                    <div class="source-wrapper mt-2" data-key="A_natural">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Năm nay không có số liệu
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1yu144usYVWA8ReZx-EyyqN9FaZV5SyEu" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
+                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                    </a>
+                                </div>
+                                <div class="col-md-5"></div>
+                            </div>
 
-            <!-- A_city -->
-            <div class="row mb-3 align-items-end">
-                <div class="col-md-6">
-                    <div class="form-floating">
-                        <input type="number" id="A_city_UBI_PNRA" name="UBI_PNRA[params][A_city]" class="form-control" step="any">
-                        <label for="A_city_UBI_PNRA">
-                            Tổng diện tích thành phố (A_city, ha)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Tổng diện tích của thành phố"></i>
-                        </label>
+                            <!-- A_restored -->
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" id="A_restored_UBI_PNRA" name="UBI_PNRA[params][A_restored]" 
+                                            class="form-control" step="any">
+                                        <label for="A_restored_UBI_PNRA">
+                                            Diện tích khu vực phục hồi sinh thái (A_restored, ha)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Diện tích các khu vực được phục hồi sinh thái"></i>
+                                        </label>
+                                    </div>
+
+                                    <div class="source-wrapper mt-2" data-key="A_restored">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Năm nay không có số liệu
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1Qi8ZMS48hUNDCJ2leI-7WWx5mpbI4cgh" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
+                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                    </a>
+                                </div>
+                                <div class="col-md-5"></div>
+                            </div>
+
+                            <!-- A_city -->
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" id="A_city_UBI_PNRA" name="UBI_PNRA[params][A_city]" 
+                                            class="form-control" step="any">
+                                        <label for="A_city_UBI_PNRA">
+                                            Tổng diện tích thành phố (A_city, ha)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Tổng diện tích của thành phố"></i>
+                                        </label>
+                                    </div>
+
+                                    <div class="source-wrapper mt-2" data-key="A_city">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Năm nay không có số liệu
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1brbvECG_iJvAl8FyWKtgmiAkTZ_9rugD" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
+                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                    </a>
+                                </div>
+                                <div class="col-md-5"></div>
+                            </div>
+
+                            <!-- Nút xem trước và biểu đồ -->
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="UBI_PNRA">Xem trước kết quả</button>
+                            </div>
+                            <div class="chart-container mt-4" id="chart_UBI_PNRA" style="display: none;">
+                                <canvas id="ubiPnraChart"></canvas>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-1 text-end">
-                    <a href="https://drive.google.com/drive/u/0/folders/1brbvECG_iJvAl8FyWKtgmiAkTZ_9rugD" target="_blank" title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                    </a>
-                </div>
-                <div class="col-md-5 text-end">
-                    <!-- VIEW MODE -->
-                    <div id="view_source_A_city">
-                        <small class="text-white" id="text_source_A_city">
-                            Năm nay không có số liệu
-                        </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('A_city')">
-                            <i class="fas fa-edit"></i> Sửa
-                        </button>
-                    </div>
-                    <!-- EDIT MODE -->
-                    <div id="edit_source_A_city" style="display:none;">
-                        <textarea class="form-control mb-2" id="input_source_A_city" rows="2"></textarea>
-                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('A_city')">Lưu</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('A_city')">Hủy</button>
-                    </div>
-                </div>
-            </div>
 
-            <button type="button" class="btn preview-btn" data-indicator="UBI_PNRA">Xem trước kết quả</button>
-            <div class="chart-container" id="chart_UBI_PNRA">
-                <canvas id="ubiPnraChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
+                <!-- Indicator 13: GISapp -->
+                <div class="indicator-section" id="section_GISapp" style="display: none;">
+                    <div class="field-card">
+                        <div class="field-header">
+                            <h5>Chỉ số 13: Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị</h5>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Đánh giá mức độ số hóa và ứng dụng GIS trong quản lý, quy hoạch đô thị."></i>
+                        </div>
+                        <div class="card-body p-3">
 
-<!-- Indicator 13: GISapp -->
-<div class="indicator-section" id="section_GISapp" style="display: none;">
-    <div class="field-card">
-        <div class="field-header">
-            <h5>Chỉ số 13: Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị</h5>
-            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ số hóa và ứng dụng GIS trong quản lý, quy hoạch đô thị."></i>
-        </div>
-        <div class="card-body p-3">
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select id="GISapp_GISapp" name="GISapp[params][GISapp]" class="form-select">
+                                            <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                        </select>
+                                        <label for="GISapp_GISapp">
+                                            Chọn cấp độ đánh giá
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
+                                        </label>
+                                    </div>
 
-            <div class="row mb-3 align-items-end">
-                <div class="col-md-6">
-                    <div class="form-floating">
-                        <select id="GISapp_GISapp" name="GISapp[params][GISapp]" class="form-select">
-                            <option value="" disabled selected>Chọn cấp độ (1-5)</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                        </select>
-                        <label for="GISapp_GISapp">
-                            Chọn cấp độ đánh giá
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
-                        </label>
-                    </div>
-                </div>
-                <div class="col-md-1 text-end">
-                    <a href="https://drive.google.com/drive/u/0/folders/1WZrHrjGHOp8VvFPJh2TbIhyxeYpNLUGs" target="_blank" title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                    </a>
-                </div>
-                <div class="col-md-5 text-end">
-                    <!-- VIEW MODE -->
-                    <div id="view_source_GISapp">
-                        <small class="text-white" id="text_source_GISapp">
-                            Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
-                        </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('GISapp')">
-                            <i class="fas fa-edit"></i> Sửa
-                        </button>
-                    </div>
-                    <!-- EDIT MODE -->
-                    <div id="edit_source_GISapp" style="display:none;">
-                        <textarea class="form-control mb-2" id="input_source_GISapp" rows="2"></textarea>
-                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('GISapp')">Lưu</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('GISapp')">Hủy</button>
-                    </div>
-                </div>
-            </div>
+                                    <div class="source-wrapper mt-2" data-key="GISapp">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1WZrHrjGHOp8VvFPJh2TbIhyxeYpNLUGs" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
+                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                    </a>
+                                </div>
+                                <div class="col-md-5"></div>
+                            </div>
 
-            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
-            <div class="mt-4">
-                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped align-middle">
-                        <thead class="table-primary">
-                            <tr>
-                                <th style="width: 80px;">Cấp độ</th>
-                                <th>Tiêu chí</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td class="text-center fw-bold">1</td><td>- Chưa ứng dụng GIS (quy hoạch thủ công, rời rạc, không có số hóa)</td></tr>
-                            <tr><td class="text-center fw-bold">2</td><td>- GIS cơ bản (bản đồ tĩnh, số hóa &lt; 50%, chưa phân tích chuyên sâu)</td></tr>
-                            <tr><td class="text-center fw-bold">3</td><td>- Tích hợp thông tin quy hoạch (dữ liệu số hóa 50–75%, cập nhật định kỳ, quản lý công khai)</td></tr>
-                            <tr><td class="text-center fw-bold">4</td><td>- Phân tích không gian nâng cao (dữ liệu số hóa 75–90%, cập nhật hàng tháng)</td></tr>
-                            <tr><td class="text-center fw-bold">5</td><td>- GIS thời gian thực (Digital Twin), dữ liệu số hóa &gt;90%, mô phỏng/ra quyết định tức thời</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ ứng dụng GIS thực tế tại thành phố.</small>
-            </div>
+                            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ (giữ nguyên) -->
+                            <div class="mt-4">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped align-middle">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th style="width: 80px;">Cấp độ</th>
+                                                <th>Tiêu chí</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td class="text-center fw-bold">1</td><td>- Chưa ứng dụng GIS (quy hoạch thủ công, rời rạc, không có số hóa)</td></tr>
+                                            <tr><td class="text-center fw-bold">2</td><td>- GIS cơ bản (bản đồ tĩnh, số hóa &lt; 50%, chưa phân tích chuyên sâu)</td></tr>
+                                            <tr><td class="text-center fw-bold">3</td><td>- Tích hợp thông tin quy hoạch (dữ liệu số hóa 50–75%, cập nhật định kỳ, quản lý công khai)</td></tr>
+                                            <tr><td class="text-center fw-bold">4</td><td>- Phân tích không gian nâng cao (dữ liệu số hóa 75–90%, cập nhật hàng tháng)</td></tr>
+                                            <tr><td class="text-center fw-bold">5</td><td>- GIS thời gian thực (Digital Twin), dữ liệu số hóa &gt;90%, mô phỏng/ra quyết định tức thời</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên mức độ ứng dụng GIS thực tế tại thành phố.</small>
+                            </div>
 
-            <button type="button" class="btn preview-btn mt-4" data-indicator="GISapp">Xem trước kết quả</button>
-            <div class="chart-container" id="chart_GISapp">
-                <canvas id="gisappChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
+                            <!-- Nút xem trước và biểu đồ -->
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="GISapp">Xem trước kết quả</button>
+                            </div>
+                            <div class="chart-container mt-4" id="chart_GISapp" style="display: none;">
+                                <canvas id="gisappChart"></canvas>
+                            </div>
 
-<!-- Indicator 14: DISaster -->
-<div class="indicator-section" id="section_DISaster" style="display: none;">
-    <div class="field-card">
-        <div class="field-header">
-            <h5>Chỉ số 14: Hệ thống cảnh báo & quản lý thiên tai thông minh</h5>
-            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ hiện đại hóa và hiệu quả của hệ thống cảnh báo, dự báo và ứng phó thiên tai tại thành phố."></i>
-        </div>
-        <div class="card-body p-3">
-
-            <div class="row mb-3 align-items-end">
-                <div class="col-md-6">
-                    <div class="form-floating">
-                        <select id="DISaster_DISaster" name="DISaster[params][DISaster]" class="form-select">
-                            <option value="" disabled selected>Chọn cấp độ (1-5)</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                        </select>
-                        <label for="DISaster_DISaster">
-                            Chọn cấp độ đánh giá
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
-                        </label>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-1 text-end">
-                    <a href="https://drive.google.com/drive/u/0/folders/1rWE-3G8K7hvdbNErBu-zzYwXk0As7Knl" target="_blank" title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                    </a>
-                </div>
-                <div class="col-md-5 text-end">
-                    <!-- VIEW MODE -->
-                    <div id="view_source_DISaster">
-                        <small class="text-white" id="text_source_DISaster">
-                            Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
-                        </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('DISaster')">
-                            <i class="fas fa-edit"></i> Sửa
-                        </button>
-                    </div>
-                    <!-- EDIT MODE -->
-                    <div id="edit_source_DISaster" style="display:none;">
-                        <textarea class="form-control mb-2" id="input_source_DISaster" rows="2"></textarea>
-                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('DISaster')">Lưu</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('DISaster')">Hủy</button>
-                    </div>
-                </div>
-            </div>
 
-            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
-            <div class="mt-4">
-                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped align-middle">
-                        <thead class="table-primary">
-                            <tr>
-                                <th style="width: 80px;">Cấp độ</th>
-                                <th>Tiêu chí</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td class="text-center fw-bold">1</td><td>- Hệ thống cảnh báo thủ công/truyền thống. Dự báo, ứng phó dựa vào kinh nghiệm, bản đồ giấy, thông tin rời rạc;<br>- không có trạm quan trắc tự động; cảnh báo sớm gần như không có.</td></tr>
-                            <tr><td class="text-center fw-bold">2</td><td>- Có một vài trạm quan trắc tự động nhưng mật độ thấp (&lt;1 trạm/100 km²), kết nối dữ liệu rời rạc,<br>- cảnh báo phần lớn thủ công; chỉ có SMS/loa truyền thống.</td></tr>
-                            <tr><td class="text-center fw-bold">3</td><td>- Đã tích hợp GIS; dữ liệu trạm quan trắc quản lý trên bản đồ số, mật độ trạm 1–2 trạm/100 km²;<br>- chưa AI/IoT; cảnh báo tự động đạt 30–50%.</td></tr>
-                            <tr><td class="text-center fw-bold">4</td><td>- Đã áp dụng AI, IoT (cảm biến, phân tích tự động), mật độ trạm &gt;2 trạm/100 km²;<br>- cảnh báo tự động đạt 50–80%; dữ liệu cập nhật liên tục nhưng chưa phủ rộng khắp TP.</td></tr>
-                            <tr><td class="text-center fw-bold">5</td><td>- Hệ thống cảnh báo đa thiên tai thông minh, mạng lưới cảm biến dày đặc (&gt;5 trạm/100 km²),<br>- tích hợp GIS–IoT–AI–Big Data toàn thành phố, cảnh báo thời gian thực,<br>- tự động hóa &gt;80%, thông tin cá thể hóa tới người dân.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên thực trạng hệ thống cảnh báo thiên tai hiện tại của thành phố.</small>
-            </div>
+                <!-- Indicator 14: DISaster -->
+                <div class="indicator-section" id="section_DISaster" style="display: none;">
+                    <div class="field-cssssssard">
+                        <div class="field-header">
+                            <h5>Chỉ số 14: Hệ thống cảnh báo & quản lý thiên tai thông minh</h5>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Đánh giá mức độ hiện đại hóa và hiệu quả của hệ thống cảnh báo, dự báo và ứng phó thiên tai tại thành phố."></i>
+                        </div>
+                        <div class="card-body p-3">
 
-            <button type="button" class="btn preview-btn mt-4" data-indicator="DISaster">Xem trước kết quả</button>
-            <div class="chart-container" id="chart_DISaster">
-                <canvas id="disasterChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
+                            <div class="row mb-3 align-items-end">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select id="DISaster_DISaster" name="DISaster[params][DISaster]" class="form-select">
+                                            <option value="" disabled selected>Chọn cấp độ (1-5)</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                        </select>
+                                        <label for="DISaster_DISaster">
+                                            Chọn cấp độ đánh giá
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
+                                        </label>
+                                    </div>
+
+                                    <div class="source-wrapper mt-2" data-key="DISaster">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1rWE-3G8K7hvdbNErBu-zzYwXk0As7Knl" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
+                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                                    </a>
+                                </div>
+                                <div class="col-md-5"></div>
+                            </div>
+
+                            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ (giữ nguyên) -->
+                            <div class="mt-4">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped align-middle">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th style="width: 80px;">Cấp độ</th>
+                                                <th>Tiêu chí</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td class="text-center fw-bold">1</td><td>- Hệ thống cảnh báo thủ công/truyền thống. Dự báo, ứng phó dựa vào kinh nghiệm, bản đồ giấy, thông tin rời rạc;<br>- không có trạm quan trắc tự động; cảnh báo sớm gần như không có.</td></tr>
+                                            <tr><td class="text-center fw-bold">2</td><td>- Có một vài trạm quan trắc tự động nhưng mật độ thấp (&lt;1 trạm/100 km²), kết nối dữ liệu rời rạc,<br>- cảnh báo phần lớn thủ công; chỉ có SMS/loa truyền thống.</td></tr>
+                                            <tr><td class="text-center fw-bold">3</td><td>- Đã tích hợp GIS; dữ liệu trạm quan trắc quản lý trên bản đồ số, mật độ trạm 1–2 trạm/100 km²;<br>- chưa AI/IoT; cảnh báo tự động đạt 30–50%.</td></tr>
+                                            <tr><td class="text-center fw-bold">4</td><td>- Đã áp dụng AI, IoT (cảm biến, phân tích tự động), mật độ trạm &gt;2 trạm/100 km²;<br>- cảnh báo tự động đạt 50–80%; dữ liệu cập nhật liên tục nhưng chưa phủ rộng khắp TP.</td></tr>
+                                            <tr><td class="text-center fw-bold">5</td><td>- Hệ thống cảnh báo đa thiên tai thông minh, mạng lưới cảm biến dày đặc (&gt;5 trạm/100 km²),<br>- tích hợp GIS–IoT–AI–Big Data toàn thành phố, cảnh báo thời gian thực,<br>- tự động hóa &gt;80%, thông tin cá thể hóa tới người dân.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên thực trạng hệ thống cảnh báo thiên tai hiện tại của thành phố.</small>
+                            </div>
+
+                            <!-- Nút xem trước và biểu đồ -->
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="DISaster">Xem trước kết quả</button>
+                            </div>
+                            <div class="chart-container mt-4" id="chart_DISaster" style="display: none;">
+                                <canvas id="disasterChart"></canvas>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
 
 <!-- Indicator 15: ClimateAct -->
 <div class="indicator-section" id="section_ClimateAct" style="display: none;">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 15: Kế hoạch hành động về khí hậu</h5>
-            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ hoàn thiện, tính cụ thể và hiệu quả thực thi của kế hoạch hành động ứng phó biến đổi khí hậu tại thành phố."></i>
+            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+               title="Đánh giá mức độ hoàn thiện, tính cụ thể và hiệu quả thực thi của kế hoạch hành động ứng phó biến đổi khí hậu tại thành phố."></i>
         </div>
         <div class="card-body p-3">
 
@@ -2147,35 +2204,37 @@
                         </select>
                         <label for="ClimateAct_ClimateAct">
                             Chọn cấp độ đánh giá
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
+                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                               title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                         </label>
                     </div>
+
+                    <div class="source-wrapper mt-2" data-key="ClimateAct">
+                        <div class="source-view">
+                            <small class="text-white source-text d-block">
+                                Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                        </div>
+                        <div class="source-edit" style="display:none;">
+                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-1 text-end">
-                    <a href="https://drive.google.com/drive/u/0/folders/1GxsCekGVEd6-eCWnfgIqdV6KnAcnPDS7" target="_blank" title="Xem tài liệu hỗ trợ">
+                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                    <a href="https://drive.google.com/drive/u/0/folders/1GxsCekGVEd6-eCWnfgIqdV6KnAcnPDS7" target="_blank" 
+                       title="Xem tài liệu hỗ trợ">
                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                     </a>
                 </div>
-                <div class="col-md-5 text-end">
-                    <!-- VIEW MODE -->
-                    <div id="view_source_ClimateAct">
-                        <small class="text-white" id="text_source_ClimateAct">
-                            Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
-                        </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('ClimateAct')">
-                            <i class="fas fa-edit"></i> Sửa
-                        </button>
-                    </div>
-                    <!-- EDIT MODE -->
-                    <div id="edit_source_ClimateAct" style="display:none;">
-                        <textarea class="form-control mb-2" id="input_source_ClimateAct" rows="2"></textarea>
-                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('ClimateAct')">Lưu</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('ClimateAct')">Hủy</button>
-                    </div>
-                </div>
+                <div class="col-md-5"></div>
             </div>
 
-            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ -->
+            <!-- BẢNG TIÊU CHÍ ĐÁNH GIÁ CÁC CẤP ĐỘ (giữ nguyên) -->
             <div class="mt-4">
                 <h6 class="fw-bold text-primary mb-3"><i class="fas fa-list-ol me-2"></i>Tiêu chí đánh giá theo cấp độ</h6>
                 <div class="table-responsive">
@@ -2198,18 +2257,16 @@
                 <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên tình trạng kế hoạch hành động khí hậu hiện tại của thành phố.</small>
             </div>
 
-            <button type="button" class="btn preview-btn mt-4" data-indicator="ClimateAct">Xem trước kết quả</button>
-            <div class="chart-container" id="chart_ClimateAct">
+            <!-- Nút xem trước và biểu đồ -->
+            <div class="mt-4">
+                <button type="button" class="btn preview-btn" data-indicator="ClimateAct">Xem trước kết quả</button>
+            </div>
+            <div class="chart-container mt-4" id="chart_ClimateAct" style="display: none;">
                 <canvas id="climateActChart"></canvas>
             </div>
+
         </div>
     </div>
-</div>
-
-<button type="submit" class="btn btn-primary mt-3">Lưu</button>
-</form>
-</div>
-</div>
 </div>
 
 <!-- Domain 3: Giao thông đô thị & chất lượng không khí -->
