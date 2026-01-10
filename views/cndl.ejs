@@ -4751,7 +4751,6 @@
                                             title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                         </label>
                                     </div>
-
                                     <div class="source-wrapper mt-2" data-key="DigWaste">
                                         <div class="source-view">
                                             <small class="text-white source-text d-block">
@@ -4817,7 +4816,8 @@
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 40: Hiệu quả vận hành bãi chôn lấp</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Đánh giá mức độ xử lý, cải tạo và vận hành bền vững các bãi chôn lấp chất thải rắn trên địa bàn thành phố."></i>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Đánh giá mức độ xử lý, cải tạo và vận hành bền vững các bãi chôn lấp chất thải rắn trên địa bàn thành phố."></i>
                         </div>
                         <div class="card-body p-3">
 
@@ -4834,30 +4834,32 @@
                                         </select>
                                         <label for="LandfillEff_LandfillEff">
                                             Chọn cấp độ đánh giá
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Xem bảng tiêu chí bên dưới để chọn cấp độ phù hợp nhất"></i>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1KpZLNT-cK1I8dqoHc_BnVrunmvnFns7f" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1KpZLNT-cK1I8dqoHc_BnVrunmvnFns7f" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
                                 <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE -->
-                                    <div class="source-wrapper view-mode" data-key="LandfillEff">
-                                        <small class="text-white source-text">
-                                            Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning edit-source-btn">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE -->
-                                    <div class="source-wrapper edit-mode d-none" data-key="LandfillEff">
-                                        <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success save-source-btn">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary cancel-source-btn">Hủy</button>
+                                    <div class="source-wrapper mt-2" data-key="LandfillEff">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Đọc tài liệu, dựa vào tiêu chí đánh giá và đưa ra cấp độ phù hợp
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -4885,8 +4887,10 @@
                                 <small class="text-muted">Chọn cấp độ phù hợp nhất dựa trên tình trạng xử lý và vận hành bãi chôn lấp chất thải rắn hiện tại của thành phố.</small>
                             </div>
 
-                            <button type="button" class="btn preview-btn mt-4" data-indicator="LandfillEff">Xem trước kết quả</button>
-                            <div class="chart-container" id="chart_LandfillEff">
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="LandfillEff">Xem trước kết quả</button>
+                            </div>
+                            <div class="chart-container mt-4" id="chart_LandfillEff" style="display: none;">
                                 <canvas id="landfillEffChart"></canvas>
                             </div>
                         </div>
@@ -4898,7 +4902,8 @@
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 41: Cải thiện phát thải khí nhà kính trong quản lý chất thải</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên lượng giảm phát thải khí nhà kính từ các phương pháp xử lý chất thải."></i>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
+                            title="Tính toán dựa trên lượng giảm phát thải khí nhà kính từ các phương pháp xử lý chất thải."></i>
                         </div>
                         <div class="card-body p-3">
 
@@ -4909,28 +4914,32 @@
                                         <input type="number" id="GHGs_Landfill_GHGIs" name="GHGIs[params][GHGs_Landfill]" class="form-control" step="any">
                                         <label for="GHGs_Landfill_GHGIs">
                                             Lượng giảm phát thải khí nhà kính từ xử lý chất thải chôn lấp (GHGs_Landfill, tCO₂e/ngày)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Lượng giảm phát thải khí nhà kính từ chôn lấp"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Lượng giảm phát thải khí nhà kính từ chôn lấp"></i>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1eXNYs4a8PcIM36bzpfbpj6FjK0XeB9j5" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1eXNYs4a8PcIM36bzpfbpj6FjK0XeB9j5" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
                                 <div class="col-md-5 text-end">
-                                    <div class="source-wrapper view-mode" data-key="GHGs_Landfill">
-                                        <small class="text-white source-text">
-                                            Số liệu BÁO CÁO KKKNK2018.pdf - Mục 2.4.1. Thải bỏ chất thải rắn vào bãi chôn lấp
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning edit-source-btn">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <div class="source-wrapper edit-mode d-none" data-key="GHGs_Landfill">
-                                        <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success save-source-btn">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary cancel-source-btn">Hủy</button>
+                                    <div class="source-wrapper mt-2" data-key="GHGs_Landfill">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số liệu BÁO CÁO KKKNK2018.pdf - Mục 2.4.1. Thải bỏ chất thải rắn vào bãi chôn lấp
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -4942,28 +4951,32 @@
                                         <input type="number" id="GHGs_WTE_GHGIs" name="GHGIs[params][GHGs_WTE]" class="form-control" step="any">
                                         <label for="GHGs_WTE_GHGIs">
                                             Lượng giảm phát thải khí nhà kính từ xử lý chất thải bằng đốt phát điện (GHGs_WTE, tCO₂e/ngày)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Lượng giảm phát thải khí nhà kính từ đốt phát điện"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Lượng giảm phát thải khí nhà kính từ đốt phát điện"></i>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1MNNSinutV1x5XrmUTA0phRinTw1FhtNU" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1MNNSinutV1x5XrmUTA0phRinTw1FhtNU" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
                                 <div class="col-md-5 text-end">
-                                    <div class="source-wrapper view-mode" data-key="GHGs_WTE">
-                                        <small class="text-white source-text">
-                                            Số liệu BÁO CÁO KKKNK2018.pdf - Mục 2.4.3. Xử lý chất thải bằng rắn phương pháp lò đốt và đốt lộ thiên
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning edit-source-btn">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <div class="source-wrapper edit-mode d-none" data-key="GHGs_WTE">
-                                        <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success save-source-btn">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary cancel-source-btn">Hủy</button>
+                                    <div class="source-wrapper mt-2" data-key="GHGs_WTE">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số liệu BÁO CÁO KKKNK2018.pdf - Mục 2.4.3. Xử lý chất thải bằng rắn phương pháp lò đốt và đốt lộ thiên
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -4975,28 +4988,32 @@
                                         <input type="number" id="GHGs_Recycling_GHGIs" name="GHGIs[params][GHGs_Recycling]" class="form-control" step="any">
                                         <label for="GHGs_Recycling_GHGIs">
                                             Mức giảm phát thải khí nhà kính từ tái chế (GHGs_Recycling, tCO₂e/ngày)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Lượng giảm phát thải khí nhà kính từ tái chế"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Lượng giảm phát thải khí nhà kính từ tái chế"></i>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/17XdhkYI-ebS0e3bUT5eikG2jrY49IUQ6" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <a href="https://drive.google.com/drive/u/0/folders/17XdhkYI-ebS0e3bUT5eikG2jrY49IUQ6" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
                                 <div class="col-md-5 text-end">
-                                    <div class="source-wrapper view-mode" data-key="GHGs_Recycling">
-                                        <small class="text-white source-text">
-                                            Số liệu BÁO CÁO KKKNK2018.pdf
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning edit-source-btn">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <div class="source-wrapper edit-mode d-none" data-key="GHGs_Recycling">
-                                        <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success save-source-btn">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary cancel-source-btn">Hủy</button>
+                                    <div class="source-wrapper mt-2" data-key="GHGs_Recycling">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số liệu BÁO CÁO KKKNK2018.pdf
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -5008,34 +5025,40 @@
                                         <input type="number" id="GHGs_Composting_GHGIs" name="GHGIs[params][GHGs_Composting]" class="form-control" step="any">
                                         <label for="GHGs_Composting_GHGIs">
                                             Mức giảm phát thải khí nhà kính từ xử lý sinh học (GHGs_Composting, tCO₂e/ngày)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Lượng giảm phát thải khí nhà kính từ xử lý sinh học"></i>
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
+                                            title="Lượng giảm phát thải khí nhà kính từ xử lý sinh học"></i>
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1eWcTj4HQWTYE---jXrjyqKklQM-FMMDA" target="_blank" title="Xem tài liệu hỗ trợ">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1eWcTj4HQWTYE---jXrjyqKklQM-FMMDA" target="_blank" 
+                                    title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
                                 <div class="col-md-5 text-end">
-                                    <div class="source-wrapper view-mode" data-key="GHGs_Composting">
-                                        <small class="text-white source-text">
-                                            Số liệu BÁO CÁO KKKNK2018.pdf - Mục 2.4.2. Xử lý chất thải rắn bằng phương pháp sinh học
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning edit-source-btn">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <div class="source-wrapper edit-mode d-none" data-key="GHGs_Composting">
-                                        <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success save-source-btn">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary cancel-source-btn">Hủy</button>
+                                    <div class="source-wrapper mt-2" data-key="GHGs_Composting">
+                                        <div class="source-view">
+                                            <small class="text-white source-text d-block">
+                                                Số liệu BÁO CÁO KKKNK2018.pdf - Mục 2.4.2. Xử lý chất thải rắn bằng phương pháp sinh học
+                                            </small>
+                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="source-edit" style="display:none;">
+                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <button type="button" class="btn preview-btn" data-indicator="GHGIs">Xem trước kết quả</button>
-                            <div class="chart-container" id="chart_GHGIs">
+                            <div class="mt-4">
+                                <button type="button" class="btn preview-btn" data-indicator="GHGIs">Xem trước kết quả</button>
+                            </div>
+                            <div class="chart-container mt-4" id="chart_GHGIs" style="display: none;">
                                 <canvas id="ghgIsChart"></canvas>
                             </div>
                         </div>
