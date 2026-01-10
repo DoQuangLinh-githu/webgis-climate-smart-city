@@ -1255,70 +1255,39 @@ domains.forEach(domain => {
     if (client) client.release();
   }
 });
-// POST /api/update-indicator-source'
 app.post('/api/update-indicator-source', async (req, res) => {
   const updates = req.body;
-
-  // Kiểm tra input hợp lệ
-  if (!Array.isArray(updates) || updates.length === 0) {
-    return res.json({ success: true, message: 'No updates provided' });
-  }
+  if (!Array.isArray(updates) || !updates.length)
+    return res.json({ success: true });
 
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
 
-    const query = `
-      INSERT INTO indicator_sources 
-        (indicator_code, param_code, source_text, year, city)
+    const sql = `
+      INSERT INTO indicator_sources
+      (indicator_code, param_code, source_text, year, city)
       VALUES ($1, $2, $3, $4, $5)
       ON CONFLICT (indicator_code, param_code, year, city)
-      DO UPDATE SET
-        source_text = EXCLUDED.source_text,
-        updated_at = NOW()
-      RETURNING *;
+      DO UPDATE SET source_text = EXCLUDED.source_text, updated_at = NOW();
     `;
 
-    // Lọc trước những bản ghi có source_text hợp lệ
-    const validUpdates = updates.filter(
-      item => item?.source_text && String(item.source_text).trim() !== ''
-    );
-
-    if (validUpdates.length === 0) {
-      await client.query('COMMIT');
-      return res.json({ success: true, message: 'No valid source_text to update' });
-    }
-
-    // Thực hiện từng bản ghi một (cách an toàn và dễ debug nhất)
-    for (const update of validUpdates) {
-      const { indicator, param, source_text, year, city } = update;
-
-      await client.query(query, [
-        indicator,           // $1
-        param,              // $2
-        source_text.trim(), // $3
-        year,               // $4
-        city                // $5
+    for (const u of updates) {
+      await client.query(sql, [
+        u.indicator,
+        u.param,
+        u.source_text,
+        u.year,
+        u.city
       ]);
     }
 
     await client.query('COMMIT');
-    
-    res.json({ 
-      success: true, 
-      updatedCount: validUpdates.length 
-    });
-
-  } catch (err) {
+    res.json({ success: true });
+  } catch (e) {
     await client.query('ROLLBACK');
-    console.error('Error updating indicator sources:', err);
-    
-    res.status(500).json({ 
-      success: false, 
-      error: 'Database error',
-      message: process.env.NODE_ENV === 'development' ? err.message : undefined
-    });
+    res.status(500).json({ success: false, error: e.message });
   } finally {
     client.release();
   }
