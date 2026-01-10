@@ -407,39 +407,42 @@
                 <!-- Indicator 1: ENI_RWE -->
 <div class="indicator-section" id="section_ENI_RWE" style="display: block;">
     <div class="field-card">
-        <div class="field-header">
-            <h5>Chỉ số 1: Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
-            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip"
+        <div class="field-header d-flex align-items-center justify-content-between">
+            <h5 class="mb-0">Chỉ số 1: Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
+            <i class="fas fa-info-circle tooltip-icon text-primary" data-bs-toggle="tooltip"
                title="Tính toán dựa trên năng lượng tái tạo và tổng tiêu thụ."></i>
         </div>
-        <div class="card-body p-3">
 
-            <!-- Dòng 1: E_RE -->
-            <div class="row mb-3 align-items-center">
-                <div class="col-md-6">
+        <div class="card-body p-3 p-md-4">
+
+            <!-- === Dòng 1: E_RE === -->
+            <div class="row mb-4 align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                         <input type="number" id="E_RE_ENI_RWE" name="ENI_RWE[params][E_RE]" class="form-control" step="any">
                         <label for="E_RE_ENI_RWE">
-                            Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo trong thành phố (E_RE, kWh)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                               title="Năng lượng từ nguồn tái tạo như điện mặt trời, điện gió"></i>
+                            Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo (E_RE, kWh)
+                            <i class="fas fa-info-circle ms-1 text-muted" data-bs-toggle="tooltip"
+                               title="Năng lượng từ nguồn tái tạo như điện mặt trời, điện gió, thủy điện nhỏ..."></i>
                         </label>
                     </div>
                 </div>
-                <div class="col-md-1 text-center text-md-end">
+
+                <div class="col-md-1 text-center text-md-end mb-2 mb-md-0">
                     <a href="https://drive.google.com/drive/u/0/folders/1ss6fUrYAZPEEVy7OwoB0KjQYuAL6SuGV" target="_blank"
                        title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                        <i class="fas fa-paperclip fa-lg text-primary"></i>
                     </a>
                 </div>
+
                 <div class="col-md-5">
                     <!-- VIEW MODE -->
                     <div id="view_source_E_RE" class="d-flex align-items-center justify-content-end gap-3 flex-wrap">
-                        <small class="text-white mb-0 text-end" id="text_source_E_RE" style="flex: 1; min-width: 0;">
+                        <small class="text-white-75 mb-0 text-end" id="text_source_E_RE" style="flex: 1; min-width: 0;">
                             Số liệu: T2.01. 231226. Tap 2-BC Cuoi ky - HTKT-MTr-HCMĐCQHC.pdf ở trang 113.
                         </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning flex-shrink-0" onclick="editSource('E_RE')">
-                            <i class="fas fa-edit"></i> Sửa
+                        <button type="button" class="btn btn-warning btn-sm" onclick="editSource('E_RE')">
+                            <i class="fas fa-edit me-1"></i>Sửa
                         </button>
                     </div>
 
@@ -447,172 +450,184 @@
                     <div id="edit_source_E_RE" style="display:none;">
                         <textarea class="form-control mb-2" id="input_source_E_RE" rows="2"></textarea>
                         <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-success" onclick="saveSource('E_RE')">Lưu</button>
-                            <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('E_RE')">Hủy</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="saveSource('E_RE')">Lưu</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cancelEdit('E_RE')">Hủy</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dòng 2: EC -->
-            <div class="row mb-3 align-items-center">
-                <div class="col-md-6">
+            <!-- === Dòng 2: EC === -->
+            <div class="row mb-4 align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                         <input type="number" id="EC_ENI_RWE" name="ENI_RWE[params][EC]" class="form-control" step="any">
                         <label for="EC_ENI_RWE">
-                            Sản lượng điện tiêu thụ trong thành phố (EC, kWh)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
+                            Tổng sản lượng điện tiêu thụ trong thành phố (EC, kWh)
+                            <i class="fas fa-info-circle ms-1 text-muted" data-bs-toggle="tooltip"
                                title="Tổng năng lượng tiêu thụ từ tất cả các nguồn"></i>
                         </label>
                     </div>
                 </div>
-                <div class="col-md-1 text-center text-md-end">
+
+                <div class="col-md-1 text-center text-md-end mb-2 mb-md-0">
                     <a href="https://drive.google.com/drive/u/0/folders/1ZBtG1TaqazVgzoroo6aMNeXPhC2MVm6s" target="_blank"
                        title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                        <i class="fas fa-paperclip fa-lg text-primary"></i>
                     </a>
                 </div>
+
                 <div class="col-md-5">
                     <div id="view_source_EC" class="d-flex align-items-center justify-content-end gap-3 flex-wrap">
-                        <small class="text-white mb-0 text-end" id="text_source_EC" style="flex: 1; min-width: 0;">
+                        <small class="text-white-75 mb-0 text-end" id="text_source_EC" style="flex: 1; min-width: 0;">
                             Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
                         </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning flex-shrink-0" onclick="editSource('EC')">
-                            <i class="fas fa-edit"></i> Sửa
+                        <button type="button" class="btn btn-warning btn-sm" onclick="editSource('EC')">
+                            <i class="fas fa-edit me-1"></i>Sửa
                         </button>
                     </div>
 
                     <div id="edit_source_EC" style="display:none;">
                         <textarea class="form-control mb-2" id="input_source_EC" rows="2"></textarea>
                         <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-success" onclick="saveSource('EC')">Lưu</button>
-                            <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('EC')">Hủy</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="saveSource('EC')">Lưu</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cancelEdit('EC')">Hủy</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dòng 3: L_ATC -->
-            <div class="row mb-3 align-items-center">
-                <div class="col-md-6">
+            <!-- === Dòng 3: L_ATC === -->
+            <div class="row mb-4 align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                         <input type="number" id="L_ATC_ENI_RWE" name="ENI_RWE[params][L_ATC]" class="form-control" step="any">
                         <label for="L_ATC_ENI_RWE">
-                            Tổng tổn thất kỹ thuật và thương mại trong thành phố (L_ATC, kWh)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                               title="Tổn thất trong truyền tải và phân phối năng lượng"></i>
+                            Tổng tổn thất kỹ thuật & thương mại (L_ATC, kWh)
+                            <i class="fas fa-info-circle ms-1 text-muted" data-bs-toggle="tooltip"
+                               title="Tổn thất trong truyền tải, phân phối và thương mại"></i>
                         </label>
                     </div>
                 </div>
-                <div class="col-md-1 text-center text-md-end">
+
+                <div class="col-md-1 text-center text-md-end mb-2 mb-md-0">
                     <a href="https://drive.google.com/drive/u/0/folders/1uQxX-H4LLH5m9Wqy26zVqqnZ88Vh1Cyu" target="_blank"
                        title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                        <i class="fas fa-paperclip fa-lg text-primary"></i>
                     </a>
                 </div>
+
                 <div class="col-md-5">
                     <div id="view_source_L_ATC" class="d-flex align-items-center justify-content-end gap-3 flex-wrap">
-                        <small class="text-white mb-0 text-end" id="text_source_L_ATC" style="flex: 1; min-width: 0;">
+                        <small class="text-white-75 mb-0 text-end" id="text_source_L_ATC" style="flex: 1; min-width: 0;">
                             Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
                         </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning flex-shrink-0" onclick="editSource('L_ATC')">
-                            <i class="fas fa-edit"></i> Sửa
+                        <button type="button" class="btn btn-warning btn-sm" onclick="editSource('L_ATC')">
+                            <i class="fas fa-edit me-1"></i>Sửa
                         </button>
                     </div>
 
                     <div id="edit_source_L_ATC" style="display:none;">
                         <textarea class="form-control mb-2" id="input_source_L_ATC" rows="2"></textarea>
                         <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-success" onclick="saveSource('L_ATC')">Lưu</button>
-                            <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('L_ATC')">Hủy</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="saveSource('L_ATC')">Lưu</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cancelEdit('L_ATC')">Hủy</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dòng 4: P_RE -->
-            <div class="row mb-3 align-items-center">
-                <div class="col-md-6">
+            <!-- === Dòng 4: P_RE === -->
+            <div class="row mb-4 align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                         <input type="number" id="P_RE_ENI_RWE" name="ENI_RWE[params][P_RE]" class="form-control" step="any">
                         <label for="P_RE_ENI_RWE">
                             Tổng công suất hệ thống từ nguồn năng lượng tái tạo (P_RE, kW)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                               title="Công suất định mức của nguồn tái tạo"></i>
+                            <i class="fas fa-info-circle ms-1 text-muted" data-bs-toggle="tooltip"
+                               title="Công suất định mức lắp đặt của các nguồn tái tạo"></i>
                         </label>
                     </div>
                 </div>
-                <div class="col-md-1 text-center text-md-end">
+
+                <div class="col-md-1 text-center text-md-end mb-2 mb-md-0">
                     <a href="https://drive.google.com/drive/u/0/folders/12MvkBjUbP-_pACZR5AsuMSO91v4kF9o5" target="_blank"
                        title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                        <i class="fas fa-paperclip fa-lg text-primary"></i>
                     </a>
                 </div>
+
                 <div class="col-md-5">
                     <div id="view_source_P_RE" class="d-flex align-items-center justify-content-end gap-3 flex-wrap">
-                        <small class="text-white mb-0 text-end" id="text_source_P_RE" style="flex: 1; min-width: 0;">
+                        <small class="text-white-75 mb-0 text-end" id="text_source_P_RE" style="flex: 1; min-width: 0;">
                             Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
                         </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning flex-shrink-0" onclick="editSource('P_RE')">
-                            <i class="fas fa-edit"></i> Sửa
+                        <button type="button" class="btn btn-warning btn-sm" onclick="editSource('P_RE')">
+                            <i class="fas fa-edit me-1"></i>Sửa
                         </button>
                     </div>
 
                     <div id="edit_source_P_RE" style="display:none;">
                         <textarea class="form-control mb-2" id="input_source_P_RE" rows="2"></textarea>
                         <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-success" onclick="saveSource('P_RE')">Lưu</button>
-                            <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('P_RE')">Hủy</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="saveSource('P_RE')">Lưu</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cancelEdit('P_RE')">Hủy</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dòng 5: P_total -->
-            <div class="row mb-3 align-items-center">
-                <div class="col-md-6">
+            <!-- === Dòng 5: P_total === -->
+            <div class="row mb-4 align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                         <input type="number" id="P_total_ENI_RWE" name="ENI_RWE[params][P_total]" class="form-control" step="any">
                         <label for="P_total_ENI_RWE">
                             Tổng công suất điện kết nối trong thành phố (P_total, kW)
-                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                               title="Tổng công suất từ tất cả các nguồn"></i>
+                            <i class="fas fa-info-circle ms-1 text-muted" data-bs-toggle="tooltip"
+                               title="Tổng công suất lắp đặt của tất cả các nguồn điện"></i>
                         </label>
                     </div>
                 </div>
-                <div class="col-md-1 text-center text-md-end">
+
+                <div class="col-md-1 text-center text-md-end mb-2 mb-md-0">
                     <a href="https://drive.google.com/drive/u/0/folders/1i3GyoqmDwD2W_4-Z60h-t_EMYbz6lQdf" target="_blank"
                        title="Xem tài liệu hỗ trợ">
-                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                        <i class="fas fa-paperclip fa-lg text-primary"></i>
                     </a>
                 </div>
+
                 <div class="col-md-5">
                     <div id="view_source_P_total" class="d-flex align-items-center justify-content-end gap-3 flex-wrap">
-                        <small class="text-white mb-0 text-end" id="text_source_P_total" style="flex: 1; min-width: 0;">
+                        <small class="text-white-75 mb-0 text-end" id="text_source_P_total" style="flex: 1; min-width: 0;">
                             Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
                         </small>
-                        <button type="button" class="btn btn-sm btn-link text-warning flex-shrink-0" onclick="editSource('P_total')">
-                            <i class="fas fa-edit"></i> Sửa
+                        <button type="button" class="btn btn-warning btn-sm" onclick="editSource('P_total')">
+                            <i class="fas fa-edit me-1"></i>Sửa
                         </button>
                     </div>
 
                     <div id="edit_source_P_total" style="display:none;">
                         <textarea class="form-control mb-2" id="input_source_P_total" rows="2"></textarea>
                         <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-success" onclick="saveSource('P_total')">Lưu</button>
-                            <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('P_total')">Hủy</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="saveSource('P_total')">Lưu</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cancelEdit('P_total')">Hủy</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Nút xem trước và biểu đồ -->
-            <div class="mt-4 text-end">
-                <button type="button" class="btn preview-btn" data-indicator="ENI_RWE">Xem trước kết quả</button>
+            <!-- Action buttons & Chart -->
+            <div class="mt-5 text-end">
+                <button type="button" class="btn btn-primary btn-lg px-4 preview-btn" data-indicator="ENI_RWE">
+                    <i class="fas fa-eye me-2"></i>Xem trước kết quả
+                </button>
             </div>
-            <div class="chart-container mt-4" id="chart_ENI_RWE" style="position: relative; height: 400px;">
+
+            <div class="chart-container mt-4" id="chart_ENI_RWE" style="position: relative; height: 420px; width: 100%;">
                 <canvas id="eniRweChart"></canvas>
             </div>
+
         </div>
     </div>
 </div>
