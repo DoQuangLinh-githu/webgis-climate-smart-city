@@ -1292,6 +1292,27 @@ app.post('/api/update-indicator-source', async (req, res) => {
     client.release();
   }
 });
+// GET /api/get-indicator-source
+app.get('/api/get-indicator-source', async (req, res) => {
+  const { indicator, param, year, city } = req.query;
+
+  const result = await pool.query(
+    `
+    SELECT source_text
+    FROM indicator_sources
+    WHERE indicator_code = $1
+      AND param_code = $2
+      AND year = $3
+      AND city = $4
+    LIMIT 1
+    `,
+    [indicator, param, year, city]
+  );
+
+  res.json({
+    source_text: result.rows[0]?.source_text || ''
+  });
+});
 
 // POST /cndl – PHIÊN BẢN ĐÃ SỬA LỖI indicatorCodes is not defined
 app.post(

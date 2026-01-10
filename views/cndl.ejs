@@ -448,7 +448,7 @@
                 (đang tải…)
             </small>
             <button type="button" class="btn btn-warning btn-sm"
-                    onclick="editSource('ENI_RWE_E_RE')">
+                    onclick="editSource('ENI_RWE__E_RE')">
                 <i class="fas fa-edit me-1"></i>Sửa
             </button>
         </div>
@@ -456,13 +456,13 @@
         <!-- EDIT MODE -->
         <div id="edit_source_ENI_RWE__E_RE" style="display:none;">
             <textarea class="form-control mb-2"
-                      id="input_source_ENI_RWE_E_RE"
+                      id="input_source_ENI_RWE__E_RE"
                       rows="2"></textarea>
             <div class="d-flex gap-2 justify-content-end">
                 <button type="button" class="btn btn-success btn-sm"
-                        onclick="saveSource('ENI_RWE_E_RE')">Lưu</button>
+                        onclick="saveSource('ENI_RWE__E_RE')">Lưu</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm"
-                        onclick="cancelEdit('ENI_RWE_E_RE')">Hủy</button>
+                        onclick="cancelEdit('ENI_RWE__E_RE')">Hủy</button>
             </div>
         </div>
     </div>
@@ -5010,7 +5010,26 @@ document.addEventListener('DOMContentLoaded', () => {
             form.submit();
         });
     });
+    document.querySelectorAll('[id^="text_source_"]').forEach(async el => {
 
+    const indicator = el.dataset.indicator;
+    const param = el.dataset.param;
+    if (!indicator || !param) return;
+
+    const year = document.querySelector('[name="year"]')?.value || 2024;
+    const city = document.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh';
+
+    try {
+        const res = await fetch(
+          `/api/get-indicator-source?indicator=${indicator}&param=${param}&year=${year}&city=${city}`
+        );
+        const data = await res.json();
+
+        el.textContent = data.source_text || '(trống)';
+    } catch (e) {
+        el.textContent = '(lỗi tải dữ liệu)';
+    }
+});
 });
 </script>
 </body>
