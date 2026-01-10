@@ -4832,7 +4832,7 @@
 
 <script>
 /* =========================================================
-   FIX LỖI: ĐƯA HÀM RA GLOBAL SCOPE (KHÔNG XÓA LOGIC CŨ)
+   FIX LỖI: ĐƯA HÀM RA GLOBAL SCOPE (GIỮ NGUYÊN)
    ========================================================= */
 function editSource(paramKey) {
     const view = document.getElementById(`view_source_${paramKey}`);
@@ -4845,7 +4845,7 @@ function editSource(paramKey) {
         return;
     }
 
-    input.value = text.innerText.trim();
+    input.value = text.textContent.trim();
     view.style.display = 'none';
     edit.style.display = 'block';
 }
@@ -4869,7 +4869,7 @@ function saveSource(paramKey) {
 
     const newValue = input.value.trim();
     if (newValue !== '') {
-        text.innerText = newValue;
+        text.textContent = newValue;
     }
 
     edit.style.display = 'none';
@@ -4877,20 +4877,22 @@ function saveSource(paramKey) {
 }
 
 /* =========================================================
-   🟢 BỔ SUNG CỐT LÕI: LOAD SOURCE_TEXT TỪ NEON
+   🟢 LOAD SOURCE_TEXT TỪ NEON (DUY NHẤT 1 NƠI)
    ========================================================= */
 async function loadIndicatorSources(year, city) {
     try {
-        const res = await fetch(`/api/get-indicator-sources?year=${year}&city=${encodeURIComponent(city)}`);
+        const res = await fetch(
+            `/api/get-indicator-sources?year=${year}&city=${encodeURIComponent(city)}`
+        );
         const data = await res.json();
 
         if (!data.success) return;
 
         data.sources.forEach(row => {
             const key = `${row.indicator_code}__${row.param_code}`;
-            const textEl = document.getElementById(`text_source_${key}`);
-            if (textEl) {
-                textEl.textContent = row.source_text || '(trống)';
+            const el = document.getElementById(`text_source_${key}`);
+            if (el) {
+                el.textContent = row.source_text || '(trống)';
             }
         });
     } catch (err) {
@@ -4903,6 +4905,8 @@ document.querySelectorAll('.indicator-checkbox').forEach(checkbox => {
     checkbox.addEventListener('change', function () {
         const indicatorId = this.id.replace('check_', '');
         const section = document.getElementById('section_' + indicatorId);
+
+        if (!section) return;
 
         if (this.checked) {
             section.style.display = 'block';
@@ -4929,34 +4933,32 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ===== REAL-TIME CLOCK ===== */
     function updateClock() {
         const now = new Date();
-        const options = {
+        const clockTime = document.getElementById('clockTime');
+        const clockDate = document.getElementById('clockDate');
+
+        if (!clockTime || !clockDate) return;
+
+        clockTime.textContent = now.toLocaleTimeString('vi-VN', {
             timeZone: 'Asia/Ho_Chi_Minh',
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
             hour12: true
-        };
-        const dateOptions = {
+        });
+
+        clockDate.textContent = now.toLocaleDateString('vi-VN', {
             timeZone: 'Asia/Ho_Chi_Minh',
             weekday: 'long',
             day: '2-digit',
             month: '2-digit',
             year: 'numeric'
-        };
-
-        const clockTime = document.getElementById('clockTime');
-        const clockDate = document.getElementById('clockDate');
-
-        if (clockTime && clockDate) {
-            clockTime.textContent = now.toLocaleTimeString('vi-VN', options);
-            clockDate.textContent = now.toLocaleDateString('vi-VN', dateOptions);
-        }
+        });
     }
     updateClock();
     setInterval(updateClock, 1000);
 
     /* =================================================
-       🟢 GỌI LOAD SOURCE KHI VÀO TRANG
+       🟢 LOAD SOURCE KHI VÀO TRANG (CHỈ 1 LẦN)
        ================================================= */
     const year = document.querySelector('[name="year"]')?.value || new Date().getFullYear();
     const city = document.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh';
@@ -4977,7 +4979,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (section.style.display === 'none') return;
 
                 section.querySelectorAll('[id^="view_source_"]').forEach(view => {
-
                     const rawKey = view.id.replace('view_source_', '');
                     if (!rawKey.includes('__')) return;
 
@@ -4986,8 +4987,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!textEl) return;
 
                     const text = textEl.textContent.trim();
-
-                    if (text && text !== '-' && text !== '(trống)') {
+                    if (text && text !== '(trống)' && text !== '-') {
                         sourceUpdates.push({
                             indicator,
                             param,
@@ -5010,26 +5010,28 @@ document.addEventListener('DOMContentLoaded', () => {
             form.submit();
         });
     });
-    document.querySelectorAll('[id^="text_source_"]').forEach(async el => {
 
-    const indicator = el.dataset.indicator;
-    const param = el.dataset.param;
-    if (!indicator || !param) return;
+    /* =================================================
+       ⛔ VÔ HIỆU LOAD TRÙNG (GIỮ CODE – KHÔNG CHẠY)
+       ================================================= */
+    if (false) document.querySelectorAll('[id^="text_source_"]').forEach(async el => {
+        const indicator = el.dataset.indicator;
+        const param = el.dataset.param;
+        if (!indicator || !param) return;
 
-    const year = document.querySelector('[name="year"]')?.value || 2024;
-    const city = document.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh';
+        const year = document.querySelector('[name="year"]')?.value || 2024;
+        const city = document.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh';
 
-    try {
-        const res = await fetch(
-          `/api/get-indicator-source?indicator=${indicator}&param=${param}&year=${year}&city=${city}`
-        );
-        const data = await res.json();
-
-        el.textContent = data.source_text || '(trống)';
-    } catch (e) {
-        el.textContent = '(lỗi tải dữ liệu)';
-    }
-});
+        try {
+            const res = await fetch(
+                `/api/get-indicator-source?indicator=${indicator}&param=${param}&year=${year}&city=${city}`
+            );
+            const data = await res.json();
+            el.textContent = data.source_text || '(trống)';
+        } catch {
+            el.textContent = '(lỗi tải dữ liệu)';
+        }
+    });
 });
 </script>
 </body>
