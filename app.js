@@ -1255,39 +1255,70 @@ domains.forEach(domain => {
     if (client) client.release();
   }
 });
-// POST /api/update-indicator-source
+// POST /api/update-indicator-source'
 app.post('/api/update-indicator-source', async (req, res) => {
-  const updates = req.body; // Mảng các object: [{ indicator, param, source_text, year, city }, ...]
+  const updates = req.body;
 
+  // Kiểm tra input hợp lệ
   if (!Array.isArray(updates) || updates.length === 0) {
-    return res.json({ success: true }); // Không có gì để cập nhật
+    return res.json({ success: true, message: 'No updates provided' });
   }
 
   const client = await pool.connect();
+
   try {
     await client.query('BEGIN');
 
     const query = `
-      INSERT INTO indicator_sources (indicator_code, param_code, source_text, year, city)
+      INSERT INTO indicator_sources 
+        (indicator_code, param_code, source_text, year, city)
       VALUES ($1, $2, $3, $4, $5)
       ON CONFLICT (indicator_code, param_code, year, city)
       DO UPDATE SET
         source_text = EXCLUDED.source_text,
         updated_at = NOW()
+      RETURNING *;
     `;
 
-    for (const { indicator, param, source_text, year, city } of updates) {
-      if (source_text && source_text.trim() !== '') {
-        await client.query(query, [indicator, param, source_text.trim(), year, city]);
-      }
+    // Lọc trước những bản ghi có source_text hợp lệ
+    const validUpdates = updates.filter(
+      item => item?.source_text && String(item.source_text).trim() !== ''
+    );
+
+    if (validUpdates.length === 0) {
+      await client.query('COMMIT');
+      return res.json({ success: true, message: 'No valid source_text to update' });
+    }
+
+    // Thực hiện từng bản ghi một (cách an toàn và dễ debug nhất)
+    for (const update of validUpdates) {
+      const { indicator, param, source_text, year, city } = update;
+
+      await client.query(query, [
+        indicator,           // $1
+        param,              // $2
+        source_text.trim(), // $3
+        year,               // $4
+        city                // $5
+      ]);
     }
 
     await client.query('COMMIT');
-    res.json({ success: true });
+    
+    res.json({ 
+      success: true, 
+      updatedCount: validUpdates.length 
+    });
+
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('Error updating sources:', err);
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Error updating indicator sources:', err);
+    
+    res.status(500).json({ 
+      success: false, 
+      error: 'Database error',
+      message: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
   } finally {
     client.release();
   }

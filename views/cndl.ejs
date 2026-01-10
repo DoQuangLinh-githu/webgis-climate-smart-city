@@ -5058,7 +5058,6 @@ document.addEventListener('DOMContentLoaded', () => {
 document.querySelectorAll('form').forEach(form => {
     form.addEventListener('submit', async (event) => {
 
-        /* 🔴 FIX 1: CHẶN RELOAD TRANG */
         event.preventDefault();
 
         const year = form.querySelector('[name="year"]')?.value || new Date().getFullYear();
@@ -5066,25 +5065,27 @@ document.querySelectorAll('form').forEach(form => {
 
         const sourceUpdates = [];
 
-        /* 🔴 FIX 2: KHÔNG DÙNG style*="block" */
         form.querySelectorAll('.indicator-section').forEach(section => {
-
-            /* Chỉ lấy indicator đang hiển thị */
             if (section.style.display === 'none') return;
 
-            const indicator = section.id.replace('section_', '');
-
             section.querySelectorAll('[id^="view_source_"]').forEach(view => {
-                const key = view.id.replace('view_source_', '');
-                const textEl = document.getElementById(`text_source_${key}`);
+
+                const rawKey = view.id.replace('view_source_', '');
+
+                /* 🔴 FIX CỐT LÕI: TÁCH INDICATOR / PARAM */
+                if (!rawKey.includes('__')) return;
+
+                const [indicator, param] = rawKey.split('__');
+
+                const textEl = document.getElementById(`text_source_${rawKey}`);
                 if (!textEl) return;
 
                 const text = textEl.textContent.trim();
 
-                if (text && text !== '(trống)' && text !== '-') {
+                if (text && text !== '-' && text !== '(trống)') {
                     sourceUpdates.push({
                         indicator,
-                        param: key,
+                        param,
                         source_text: text,
                         year,
                         city
@@ -5093,18 +5094,19 @@ document.querySelectorAll('form').forEach(form => {
             });
         });
 
-        /* Debug nếu cần */
         console.log('SOURCE UPDATES:', sourceUpdates);
 
         if (sourceUpdates.length > 0) {
-            await fetch('/api/update-indicator-source', {
+            const res = await fetch('/api/update-indicator-source', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(sourceUpdates)
             });
+
+            const result = await res.json();
+            console.log('API RESULT:', result);
         }
 
-        /* Sau khi lưu xong → submit form như bình thường */
         form.submit();
     });
 });
