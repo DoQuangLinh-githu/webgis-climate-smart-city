@@ -4992,13 +4992,26 @@ window.editSource = function (paramKey) {
     const input = document.getElementById(`input_source_${paramKey}`);
 
     if (!view || !edit || !text || !input) {
-        console.warn('Không tìm thấy phần tử source:', paramKey);
+        console.error('Không tìm thấy phần tử cho', paramKey);
         return;
     }
 
-    input.value = text.textContent.trim();
+    // Đưa text hiện tại vào textarea
+    input.value = text.innerText.trim();
+
+    // Ẩn view – hiện edit
     view.style.display = 'none';
     edit.style.display = 'block';
+};
+
+window.cancelEdit = function (paramKey) {
+    const view = document.getElementById(`view_source_${paramKey}`);
+    const edit = document.getElementById(`edit_source_${paramKey}`);
+
+    if (!view || !edit) return;
+
+    edit.style.display = 'none';
+    view.style.display = 'block';
 };
 
 window.saveSource = function (paramKey) {
@@ -5007,16 +5020,16 @@ window.saveSource = function (paramKey) {
     const text = document.getElementById(`text_source_${paramKey}`);
     const input = document.getElementById(`input_source_${paramKey}`);
 
-    text.textContent = input.value.trim() || '(trống)';
-    view.style.display = 'block';
+    if (!view || !edit || !text || !input) return;
+
+    const newValue = input.value.trim();
+    if (newValue !== '') {
+        text.innerText = newValue;
+    }
+
     edit.style.display = 'none';
+    view.style.display = 'block';
 };
-
-window.cancelEdit = function (paramKey) {
-    document.getElementById(`view_source_${paramKey}`).style.display = 'block';
-    document.getElementById(`edit_source_${paramKey}`).style.display = 'none';
-};
-
     /* ================== SUBMIT FORM ================== */
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', async () => {
