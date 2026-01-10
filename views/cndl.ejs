@@ -404,226 +404,218 @@
                             </label>
                         </div>
                     </div>
-                <!-- Indicator 1: ENI_RWE -->
-                <div class="indicator-section" id="section_ENI_RWE" style="display: block;">
-                    <div class="field-card">
-                        <div class="field-header">
-                            <h5>Chỉ số 1: Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip"
-                            title="Tính toán dựa trên năng lượng tái tạo và tổng tiêu thụ."></i>
+               <!-- Indicator 1: ENI_RWE -->
+<div class="indicator-section" id="section_ENI_RWE" style="display: block;">
+    <div class="field-card">
+        <div class="field-header">
+            <h5>Chỉ số 1: Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
+            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip"
+               title="Tính toán dựa trên năng lượng tái tạo và tổng tiêu thụ."></i>
+        </div>
+        <div class="card-body p-3">
+
+            <!-- Dòng 1: E_RE -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="number" id="E_RE_ENI_RWE" name="ENI_RWE[params][E_RE]"
+                               class="form-control" step="any">
+                        <label for="E_RE_ENI_RWE">
+                            Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo trong thành phố (E_RE, kWh)
+                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
+                               title="Năng lượng từ nguồn tái tạo như điện mặt trời, điện gió"></i>
+                        </label>
+                    </div>
+
+                    <div class="source-wrapper mt-2" data-key="E_RE">
+                        <div class="source-view">
+                            <small class="text-white source-text d-block">
+                                Số liệu: T2.01. 231226. Tap 2-BC Cuoi ky - HTKT-MTr-HCMĐCQHC.pdf ở trang 113.
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
                         </div>
-                        <div class="card-body p-3">
-
-                           <!-- Dòng 1: E_RE -->
-<div class="row mb-3">
-    <!-- Cột nhập liệu -->
-    <div class="col-md-6">
-        <div class="form-floating">
-            <input type="number" id="E_RE_ENI_RWE" name="ENI_RWE[params][E_RE]"
-                   class="form-control" step="any">
-            <label for="E_RE_ENI_RWE">
-                Sản lượng điện tiêu thụ từ nguồn năng lượng tái tạo trong thành phố (E_RE, kWh)
-                <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                   title="Năng lượng từ nguồn tái tạo như điện mặt trời, điện gió"></i>
-            </label>
-        </div>
-
-        <!-- VIEW MODE - E_RE (NẰM NGAY DƯỚI INPUT) -->
-        <div id="view_source_E_RE" class="mt-2">
-            <small class="text-white d-block" id="text_source_E_RE">
-                Số liệu: T2.01. 231226. Tap 2-BC Cuoi ky - HTKT-MTr-HCMĐCQHC.pdf ở trang 113.
-            </small>
-            <button type="button"
-                    class="btn btn-sm btn-link text-warning p-0"
-                    onclick="editSource('E_RE')">
-                <i class="fas fa-edit"></i> Sửa
-            </button>
-        </div>
-
-        <!-- EDIT MODE - E_RE -->
-        <div id="edit_source_E_RE" class="mt-2" style="display:none;">
-            <textarea class="form-control mb-2"
-                      id="input_source_E_RE"
-                      rows="2"></textarea>
-            <button type="button"
-                    class="btn btn-sm btn-success"
-                    onclick="saveSource('E_RE')">Lưu</button>
-            <button type="button"
-                    class="btn btn-sm btn-secondary"
-                    onclick="cancelEdit('E_RE')">Hủy</button>
-        </div>
-    </div>
-
-    <!-- Cột icon tài liệu -->
-    <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
-        <a href="https://drive.google.com/drive/u/0/folders/1ss6fUrYAZPEEVy7OwoB0KjQYuAL6SuGV"
-           target="_blank"
-           title="Xem tài liệu hỗ trợ">
-            <i class="fas fa-paperclip fa-lg text-primary"
-               style="cursor: pointer;"></i>
-        </a>
-    </div>
-
-    <!-- Cột dự phòng -->
-    <div class="col-md-5"></div>
-</div>
-
-                            <!-- Dòng 2: EC -->
-                            <div class="row mb-3 align-items-end">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="number" id="EC_ENI_RWE" name="ENI_RWE[params][EC]" class="form-control" step="any">
-                                        <label for="EC_ENI_RWE">
-                                            Sản lượng điện tiêu thụ trong thành phố (EC, kWh)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                                            title="Tổng năng lượng tiêu thụ từ tất cả các nguồn"></i>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1ZBtG1TaqazVgzoroo6aMNeXPhC2MVm6s" target="_blank"
-                                    title="Xem tài liệu hỗ trợ">
-                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                    </a>
-                                </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE - EC -->
-                                    <div id="view_source_EC">
-                                        <small class="text-white" id="text_source_EC">
-                                            Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('EC')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE - EC -->
-                                    <div id="edit_source_EC" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_EC" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('EC')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('EC')">Hủy</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Dòng 3: L_ATC -->
-                            <div class="row mb-3 align-items-end">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="number" id="L_ATC_ENI_RWE" name="ENI_RWE[params][L_ATC]" class="form-control" step="any">
-                                        <label for="L_ATC_ENI_RWE">
-                                            Tổng tổn thất kỹ thuật và thương mại trong thành phố (L_ATC, kWh)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                                            title="Tổn thất trong truyền tải và phân phối năng lượng"></i>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1uQxX-H4LLH5m9Wqy26zVqqnZ88Vh1Cyu" target="_blank"
-                                    title="Xem tài liệu hỗ trợ">
-                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                    </a>
-                                </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE - L_ATC -->
-                                    <div id="view_source_L_ATC">
-                                        <small class="text-white" id="text_source_L_ATC">
-                                            Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('L_ATC')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE - L_ATC -->
-                                    <div id="edit_source_L_ATC" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_L_ATC" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('L_ATC')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('L_ATC')">Hủy</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Dòng 4: P_RE -->
-                            <div class="row mb-3 align-items-end">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="number" id="P_RE_ENI_RWE" name="ENI_RWE[params][P_RE]" class="form-control" step="any">
-                                        <label for="P_RE_ENI_RWE">
-                                            Tổng công suất hệ thống từ nguồn năng lượng tái tạo (P_RE, kW)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                                            title="Công suất định mức của nguồn tái tạo"></i>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/12MvkBjUbP-_pACZR5AsuMSO91v4kF9o5" target="_blank"
-                                    title="Xem tài liệu hỗ trợ">
-                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                    </a>
-                                </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE - P_RE -->
-                                    <div id="view_source_P_RE">
-                                        <small class="text-white" id="text_source_P_RE">
-                                            Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('P_RE')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE - P_RE -->
-                                    <div id="edit_source_P_RE" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_P_RE" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('P_RE')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('P_RE')">Hủy</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Dòng 5: P_total -->
-                            <div class="row mb-3 align-items-end">
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="number" id="P_total_ENI_RWE" name="ENI_RWE[params][P_total]" class="form-control" step="any">
-                                        <label for="P_total_ENI_RWE">
-                                            Tổng công suất điện kết nối trong thành phố (P_total, kW)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
-                                            title="Tổng công suất từ tất cả các nguồn"></i>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 text-end">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1i3GyoqmDwD2W_4-Z60h-t_EMYbz6lQdf" target="_blank"
-                                    title="Xem tài liệu hỗ trợ">
-                                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
-                                    </a>
-                                </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE - P_total -->
-                                    <div id="view_source_P_total">
-                                        <small class="text-white" id="text_source_P_total">
-                                            Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('P_total')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE - P_total -->
-                                    <div id="edit_source_P_total" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_P_total" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('P_total')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('P_total')">Hủy</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Nút xem trước và biểu đồ -->
-                            <button type="button" class="btn preview-btn" data-indicator="ENI_RWE">Xem trước kết quả</button>
-                            <div class="chart-container" id="chart_ENI_RWE">
-                                <canvas id="eniRweChart"></canvas>
-                            </div>
+                        <div class="source-edit" style="display:none;">
+                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
                         </div>
                     </div>
                 </div>
+
+                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                    <a href="https://drive.google.com/drive/u/0/folders/1ss6fUrYAZPEEVy7OwoB0KjQYuAL6SuGV"
+                       target="_blank" title="Xem tài liệu hỗ trợ">
+                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                    </a>
+                </div>
+                <div class="col-md-5"></div>
+            </div>
+
+            <!-- Dòng 2: EC -->
+            <div class="row mb-3 align-items-end">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="number" id="EC_ENI_RWE" name="ENI_RWE[params][EC]" class="form-control" step="any">
+                        <label for="EC_ENI_RWE">
+                            Sản lượng điện tiêu thụ trong thành phố (EC, kWh)
+                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
+                               title="Tổng năng lượng tiêu thụ từ tất cả các nguồn"></i>
+                        </label>
+                    </div>
+
+                    <div class="source-wrapper mt-2" data-key="EC">
+                        <div class="source-view">
+                            <small class="text-white source-text d-block">
+                                Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                        </div>
+                        <div class="source-edit" style="display:none;">
+                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                    <a href="https://drive.google.com/drive/u/0/folders/1ZBtG1TaqazVgzoroo6aMNeXPhC2MVm6s"
+                       target="_blank" title="Xem tài liệu hỗ trợ">
+                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                    </a>
+                </div>
+                <div class="col-md-5"></div>
+            </div>
+
+            <!-- Dòng 3: L_ATC -->
+            <div class="row mb-3 align-items-end">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="number" id="L_ATC_ENI_RWE" name="ENI_RWE[params][L_ATC]" class="form-control" step="any">
+                        <label for="L_ATC_ENI_RWE">
+                            Tổng tổn thất kỹ thuật và thương mại trong thành phố (L_ATC, kWh)
+                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
+                               title="Tổn thất trong truyền tải và phân phối năng lượng"></i>
+                        </label>
+                    </div>
+
+                    <div class="source-wrapper mt-2" data-key="L_ATC">
+                        <div class="source-view">
+                            <small class="text-white source-text d-block">
+                                Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                        </div>
+                        <div class="source-edit" style="display:none;">
+                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                    <a href="https://drive.google.com/drive/u/0/folders/1uQxX-H4LLH5m9Wqy26zVqqnZ88Vh1Cyu"
+                       target="_blank" title="Xem tài liệu hỗ trợ">
+                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                    </a>
+                </div>
+                <div class="col-md-5"></div>
+            </div>
+
+            <!-- Dòng 4: P_RE -->
+            <div class="row mb-3 align-items-end">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="number" id="P_RE_ENI_RWE" name="ENI_RWE[params][P_RE]" class="form-control" step="any">
+                        <label for="P_RE_ENI_RWE">
+                            Tổng công suất hệ thống từ nguồn năng lượng tái tạo (P_RE, kW)
+                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
+                               title="Công suất định mức của nguồn tái tạo"></i>
+                        </label>
+                    </div>
+
+                    <div class="source-wrapper mt-2" data-key="P_RE">
+                        <div class="source-view">
+                            <small class="text-white source-text d-block">
+                                Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                        </div>
+                        <div class="source-edit" style="display:none;">
+                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                    <a href="https://drive.google.com/drive/u/0/folders/12MvkBjUbP-_pACZR5AsuMSO91v4kF9o5"
+                       target="_blank" title="Xem tài liệu hỗ trợ">
+                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                    </a>
+                </div>
+                <div class="col-md-5"></div>
+            </div>
+
+            <!-- Dòng 5: P_total -->
+            <div class="row mb-3 align-items-end">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="number" id="P_total_ENI_RWE" name="ENI_RWE[params][P_total]" class="form-control" step="any">
+                        <label for="P_total_ENI_RWE">
+                            Tổng công suất điện kết nối trong thành phố (P_total, kW)
+                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip"
+                               title="Tổng công suất từ tất cả các nguồn"></i>
+                        </label>
+                    </div>
+
+                    <div class="source-wrapper mt-2" data-key="P_total">
+                        <div class="source-view">
+                            <small class="text-white source-text d-block">
+                                Số liệu: THÔNG CÁO BÁO CHÍ VỀ KẾT QUẢ SẢN XUẤT KINH DOANH NĂM 2024 VÀ MỤC TIÊU.docx.
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                        </div>
+                        <div class="source-edit" style="display:none;">
+                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
+                    <a href="https://drive.google.com/drive/u/0/folders/1i3GyoqmDwD2W_4-Z60h-t_EMYbz6lQdf"
+                       target="_blank" title="Xem tài liệu hỗ trợ">
+                        <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
+                    </a>
+                </div>
+                <div class="col-md-5"></div>
+            </div>
+
+            <!-- Nút xem trước và khu vực biểu đồ -->
+            <div class="mt-4">
+                <button type="button" class="btn preview-btn" data-indicator="ENI_RWE">Xem trước kết quả</button>
+            </div>
+            <div class="chart-container mt-4" id="chart_ENI_RWE" style="display: none;">
+                <canvas id="eniRweChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+</div>
                 <!-- Indicator 2: SENIRE -->
                 <div class="indicator-section" id="section_SENIRE" style="display: none;">
                     <div class="field-card">
@@ -5003,37 +4995,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ================== SỬA & LƯU NGUỒN DỮ LIỆU ================== */
-window.editSource = function (paramKey) {
-    const view = document.getElementById(`view_source_${paramKey}`);
-    const edit = document.getElementById(`edit_source_${paramKey}`);
-    const text = document.getElementById(`text_source_${paramKey}`);
-    const input = document.getElementById(`input_source_${paramKey}`);
+document.addEventListener('click', function (e) {
+    const wrapper = e.target.closest('.source-wrapper');
+    if (!wrapper) return;
 
-    if (!view || !edit || !text || !input) {
-        console.warn('Không tìm thấy phần tử source:', paramKey);
-        return;
+    const view = wrapper.querySelector('.source-view');
+    const edit = wrapper.querySelector('.source-edit');
+    const text = wrapper.querySelector('.source-text');
+    const input = wrapper.querySelector('.source-input');
+
+    if (e.target.closest('.btn-edit')) {
+        input.value = text.textContent.trim();
+        view.style.display = 'none';
+        edit.style.display = 'block';
     }
 
-    input.value = text.textContent.trim();
-    view.style.display = 'none';
-    edit.style.display = 'block';
-};
+    if (e.target.closest('.btn-save')) {
+        text.textContent = input.value;
+        view.style.display = 'block';
+        edit.style.display = 'none';
+    }
 
-window.saveSource = function (paramKey) {
-    const view = document.getElementById(`view_source_${paramKey}`);
-    const edit = document.getElementById(`edit_source_${paramKey}`);
-    const text = document.getElementById(`text_source_${paramKey}`);
-    const input = document.getElementById(`input_source_${paramKey}`);
-
-    text.textContent = input.value.trim() || '(trống)';
-    view.style.display = 'block';
-    edit.style.display = 'none';
-};
-
-window.cancelEdit = function (paramKey) {
-    document.getElementById(`view_source_${paramKey}`).style.display = 'block';
-    document.getElementById(`edit_source_${paramKey}`).style.display = 'none';
-};
+    if (e.target.closest('.btn-cancel')) {
+        view.style.display = 'block';
+        edit.style.display = 'none';
+    }
+});
 
     /* ================== SUBMIT FORM ================== */
     document.querySelectorAll('form').forEach(form => {
