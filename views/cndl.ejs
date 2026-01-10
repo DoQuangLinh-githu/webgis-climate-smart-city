@@ -432,22 +432,22 @@
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5 text-end">
-                                    <!-- VIEW MODE - E_RE -->
-                                    <div id="view_source_E_RE">
-                                        <small class="text-white" id="text_source_E_RE">
-                                            Số liệu: T2.01. 231226. Tap 2-BC Cuoi ky - HTKT-MTr-HCMĐCQHC.pdf ở trang 113.
-                                        </small>
-                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('E_RE')">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                    </div>
-                                    <!-- EDIT MODE - E_RE -->
-                                    <div id="edit_source_E_RE" style="display:none;">
-                                        <textarea class="form-control mb-2" id="input_source_E_RE" rows="2"></textarea>
-                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('E_RE')">Lưu</button>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('E_RE')">Hủy</button>
-                                    </div>
+                                <div class="source-wrapper" data-key="E_RE">
+                                <!-- VIEW -->
+                                <div class="source-view">
+                                    <small class="text-white source-text">
+                                        Số liệu: T2.01. 231226. Tap 2-BC Cuoi ky - HTKT-MTr-HCMĐCQHC.pdf ở trang 113.
+                                    </small>
+                                    <button type="button" class="btn btn-sm btn-link text-warning btn-edit">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                </div>
+
+                                <!-- EDIT -->
+                                <div class="source-edit" style="display:none;">
+                                    <textarea class="form-control mb-2 source-input" rows="2"></textarea>
+                                    <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
+                                    <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
                                 </div>
                             </div>
 
@@ -4986,38 +4986,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ================== SỬA & LƯU NGUỒN DỮ LIỆU ================== */
-    /* ================== SỬA & LƯU NGUỒN DỮ LIỆU ================== */
-window.editSource = function (paramKey) {
-    const view = document.getElementById(`view_source_${paramKey}`);
-    const edit = document.getElementById(`edit_source_${paramKey}`);
-    const text = document.getElementById(`text_source_${paramKey}`);
-    const input = document.getElementById(`input_source_${paramKey}`);
+   document.addEventListener('click', function (e) {
+    const wrapper = e.target.closest('.source-wrapper');
+    if (!wrapper) return;
 
-    if (!view || !edit || !text || !input) {
-        console.warn('Không tìm thấy phần tử source:', paramKey);
-        return;
+    const view = wrapper.querySelector('.source-view');
+    const edit = wrapper.querySelector('.source-edit');
+    const text = wrapper.querySelector('.source-text');
+    const input = wrapper.querySelector('.source-input');
+
+    if (e.target.closest('.btn-edit')) {
+        input.value = text.textContent.trim();
+        view.style.display = 'none';
+        edit.style.display = 'block';
     }
 
-    input.value = text.textContent.trim();
-    view.style.display = 'none';
-    edit.style.display = 'block';
-};
+    if (e.target.closest('.btn-save')) {
+        text.textContent = input.value;
+        view.style.display = 'block';
+        edit.style.display = 'none';
+    }
 
-window.saveSource = function (paramKey) {
-    const view = document.getElementById(`view_source_${paramKey}`);
-    const edit = document.getElementById(`edit_source_${paramKey}`);
-    const text = document.getElementById(`text_source_${paramKey}`);
-    const input = document.getElementById(`input_source_${paramKey}`);
-
-    text.textContent = input.value.trim() || '(trống)';
-    view.style.display = 'block';
-    edit.style.display = 'none';
-};
-
-window.cancelEdit = function (paramKey) {
-    document.getElementById(`view_source_${paramKey}`).style.display = 'block';
-    document.getElementById(`edit_source_${paramKey}`).style.display = 'none';
-};
+    if (e.target.closest('.btn-cancel')) {
+        view.style.display = 'block';
+        edit.style.display = 'none';
+    }
+});
 
     /* ================== SUBMIT FORM ================== */
     document.querySelectorAll('form').forEach(form => {
