@@ -5047,36 +5047,60 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    /* ================== SUBMIT FORM ================== */
-    document.querySelectorAll('form').forEach(form => {
-        form.addEventListener('submit', async () => {
-            const year = form.querySelector('[name="year"]')?.value || new Date().getFullYear();
-            const city = form.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh';
+    /* ================== SUBMIT FORM (FIX HOÀN CHỈNH) ================== */
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', async (event) => {
 
-            const sourceUpdates = [];
+        /* 🔴 FIX 1: CHẶN RELOAD TRANG */
+        event.preventDefault();
 
-            form.querySelectorAll('.indicator-section[style*="block"]').forEach(section => {
-                const indicator = section.id.replace('section_', '');
+        const year = form.querySelector('[name="year"]')?.value || new Date().getFullYear();
+        const city = form.querySelector('[name="city"]')?.value || 'TP. Hồ Chí Minh';
 
-                section.querySelectorAll('[id^="view_source_"]').forEach(view => {
-                    const key = view.id.replace('view_source_', '');
-                    const text = document.getElementById(`text_source_${key}`)?.textContent.trim();
+        const sourceUpdates = [];
 
-                    if (text && text !== '(trống)' && text !== '-') {
-                        sourceUpdates.push({ indicator, param: key, source_text: text, year, city });
-                    }
-                });
+        /* 🔴 FIX 2: KHÔNG DÙNG style*="block" */
+        form.querySelectorAll('.indicator-section').forEach(section => {
+
+            /* Chỉ lấy indicator đang hiển thị */
+            if (section.style.display === 'none') return;
+
+            const indicator = section.id.replace('section_', '');
+
+            section.querySelectorAll('[id^="view_source_"]').forEach(view => {
+                const key = view.id.replace('view_source_', '');
+                const textEl = document.getElementById(`text_source_${key}`);
+                if (!textEl) return;
+
+                const text = textEl.textContent.trim();
+
+                if (text && text !== '(trống)' && text !== '-') {
+                    sourceUpdates.push({
+                        indicator,
+                        param: key,
+                        source_text: text,
+                        year,
+                        city
+                    });
+                }
             });
-
-            if (sourceUpdates.length) {
-                await fetch('/api/update-indicator-source', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(sourceUpdates)
-                });
-            }
         });
+
+        /* Debug nếu cần */
+        console.log('SOURCE UPDATES:', sourceUpdates);
+
+        if (sourceUpdates.length > 0) {
+            await fetch('/api/update-indicator-source', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(sourceUpdates)
+            });
+        }
+
+        /* Sau khi lưu xong → submit form như bình thường */
+        form.submit();
     });
+});
 
 });
 </script>
