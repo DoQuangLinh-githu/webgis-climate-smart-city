@@ -459,13 +459,22 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function switchTab(tabNum) {
-            document.getElementById('tab1').classList.toggle('active', tabNum === 1);
-            document.getElementById('tab2').classList.toggle('active', tabNum === 2);
-            document.getElementById('btn-tab1').classList.toggle('active', tabNum === 1);
-            document.getElementById('btn-tab2').classList.toggle('active', tabNum === 2);
-
-            if (tabNum === 2) loadMetadataList2();
-        }
+    // Xóa class active khỏi tất cả
+    document.getElementById('tab1').classList.remove('active');
+    document.getElementById('tab2').classList.remove('active');
+    document.getElementById('btn-tab1').classList.remove('active');
+    document.getElementById('btn-tab2').classList.remove('active');
+    
+    // Thêm vào tab được chọn
+    if (tabNum === 1) {
+        document.getElementById('tab1').classList.add('active');
+        document.getElementById('btn-tab1').classList.add('active');
+    } else if (tabNum === 2) {
+        document.getElementById('tab2').classList.add('active');
+        document.getElementById('btn-tab2').classList.add('active');
+        loadMetadataList2();
+    }
+}
 
         function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
         function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
