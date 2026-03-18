@@ -243,7 +243,7 @@
 <body>
 
     <!-- Mobile Menu Toggle -->
-    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg" onclick="toggleSidebar()">
         <i class="fas fa-bars fa-lg"></i>
     </button>
 
@@ -318,7 +318,7 @@
             </button>
         </div>
 
-        <!-- TAB 1 -->
+        <!-- TAB 1 CONTENT -->
         <div id="tab1" class="tab-content active">
             <div class="field-card">
                 <div class="field-header"><i class="fas fa-sliders-h me-2"></i>Bộ lọc</div>
@@ -388,7 +388,7 @@
             </div>
         </div>
 
-        <!-- TAB 2 -->
+        <!-- TAB 2 CONTENT -->
         <div id="tab2" class="tab-content">
             <div class="field-card">
                 <div class="field-header"><i class="fas fa-sliders-h me-2"></i>Bộ lọc</div>
@@ -458,7 +458,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // ====================== FUNCTIONS ======================
         function switchTab(tabNum) {
             document.getElementById('tab1').classList.toggle('active', tabNum === 1);
             document.getElementById('tab2').classList.toggle('active', tabNum === 2);
@@ -472,92 +471,60 @@
         function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
 
-        // Load filters
         async function loadFilterOptions() {
             try {
                 const res = await fetch('/api/metadata/filters');
+                if (!res.ok) throw new Error();
                 const { linhvuc, donvi } = await res.json();
-
-                ['donviFilter1','linhvucFilter1','donviFilter2','linhvucFilter2'].forEach(id => {
-                    const select = document.getElementById(id);
+                
+                ['donviFilter1', 'linhvucFilter1', 'donviFilter2', 'linhvucFilter2'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
                     const isLinhvuc = id.includes('linhvuc');
                     const data = isLinhvuc ? linhvuc : donvi;
                     data.forEach(v => {
                         const opt = new Option(v, v);
-                        select.appendChild(opt);
+                        el.appendChild(opt);
                     });
                 });
-            } catch (e) { console.error('Lỗi load filter:', e); }
-        }
-
-        // Load Table Tab 1
-        async function loadMetadataList1() {
-            const tbody = document.getElementById('metadataTableBody1');
-            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
-
-            try {
-                const donvi = document.getElementById('donviFilter1').value;
-                const linhvuc = document.getElementById('linhvucFilter1').value;
-                const res = await fetch(`/api/metadata/list?donvi=${donvi}&linhvuc=${linhvuc}`);
-                const data = await res.json();
-
-                document.getElementById('totalCount1').textContent = data.length;
-
-                if (!data.length) {
-                    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`;
-                    return;
-                }
-
-                tbody.innerHTML = data.map(item => `
-                    <tr>
-                        <td><input type="checkbox" class="form-check-input row-check1" value="${item.id}"></td>
-                        <td>${item.stt || '-'}</td>
-                        <td>${item.loai_so_lieu || '-'}</td>
-                        <td class="text-truncate" style="max-width:220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td>
-                        <td>${item.don_vi || '-'}</td>
-                        <td>${item.linh_vuc || '-'}</td>
-                        <td>${item.chi_so || '-'}</td>
-                        <td>${item.don_vi_cung_cap || '-'}</td>
-                        <td class="text-truncate" style="max-width:180px;" title="${item.luu_y || ''}">${item.luu_y || '-'}</td>
-                    </tr>
-                `).join('');
-                updateSelectedCount1();
             } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`;
+                console.error('Lỗi load filter:', e);
             }
         }
 
-        // Load Table Tab 2
+        async function loadMetadataList1() {
+            const tbody = document.getElementById('metadataTableBody1');
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
+            try {
+                const res = await fetch(`/api/metadata/list?donvi=${document.getElementById('donviFilter1').value}&linhvuc=${document.getElementById('linhvucFilter1').value}`);
+                const data = await res.json();
+                document.getElementById('totalCount1').textContent = data.length;
+                if (!data.length) { 
+                    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`; 
+                    return; 
+                }
+                tbody.innerHTML = data.map(item => `<tr><td><input type="checkbox" class="form-check-input row-check1" value="${item.id}"></td><td>${item.stt || '-'}</td><td>${item.loai_so_lieu || '-'}</td><td class="text-truncate" style="max-width:220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td><td>${item.don_vi || '-'}</td><td>${item.linh_vuc || '-'}</td><td>${item.chi_so || '-'}</td><td>${item.don_vi_cung_cap || '-'}</td><td class="text-truncate" style="max-width:180px;" title="${item.luu_y || ''}">${item.luu_y || '-'}</td></tr>`).join('');
+                updateSelectedCount1();
+            } catch (e) { 
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`; 
+            }
+        }
+
         async function loadMetadataList2() {
             const tbody = document.getElementById('metadataTableBody2');
             tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
-
             try {
-                const donvi = document.getElementById('donviFilter2').value;
-                const linhvuc = document.getElementById('linhvucFilter2').value;
-                const res = await fetch(`/api/metadata/list?donvi=${donvi}&linhvuc=${linhvuc}`);
+                const res = await fetch(`/api/metadata/list?donvi=${document.getElementById('donviFilter2').value}&linhvuc=${document.getElementById('linhvucFilter2').value}`);
                 const data = await res.json();
-
                 document.getElementById('totalCount2').textContent = data.length;
-
-                if (!data.length) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`;
-                    return;
+                if (!data.length) { 
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`; 
+                    return; 
                 }
-
-                tbody.innerHTML = data.map(item => `
-                    <tr>
-                        <td><input type="checkbox" class="form-check-input row-check2" value="${item.id}"></td>
-                        <td>${item.linh_vuc || '-'}</td>
-                        <td>${item.chi_so || '-'}</td>
-                        <td>${item.mo_ta || '-'}</td>
-                        <td style="color:var(--primary);">${item.diem || '-'}</td>
-                        <td>${item.cap_do || '-'}</td>
-                    </tr>
-                `).join('');
+                tbody.innerHTML = data.map(item => `<tr><td><input type="checkbox" class="form-check-input row-check2" value="${item.id}"></td><td>${item.linh_vuc || '-'}</td><td>${item.chi_so || '-'}</td><td>${item.mo_ta || '-'}</td><td style="color:var(--primary);">${item.diem || '-'}</td><td>${item.cap_do || '-'}</td></tr>`).join('');
                 updateSelectedCount2();
-            } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`;
+            } catch (e) { 
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`; 
             }
         }
 
@@ -565,24 +532,23 @@
             const checked = document.querySelectorAll('.row-check1:checked').length;
             const total = document.querySelectorAll('.row-check1').length;
             document.getElementById('selectedCount1').textContent = checked;
-            document.getElementById('masterCheckbox1').checked = (checked === total && total > 0);
+            document.getElementById('masterCheckbox1').checked = checked === total && total > 0;
         }
 
         function updateSelectedCount2() {
             const checked = document.querySelectorAll('.row-check2:checked').length;
             const total = document.querySelectorAll('.row-check2').length;
             document.getElementById('selectedCount2').textContent = checked;
-            document.getElementById('masterCheckbox2').checked = (checked === total && total > 0);
+            document.getElementById('masterCheckbox2').checked = checked === total && total > 0;
         }
 
         function getExportUrl(tab, format) {
             let url = `/export/metadata/${format}`;
-            const year = document.getElementById(`yearFilter${tab}`).value;
-            const selected = Array.from(document.querySelectorAll(`.row-check${tab === 1 ? '1' : '2'}:checked`))
-                                  .map(cb => cb.value).join(',');
-
             const params = new URLSearchParams();
+            const year = document.getElementById(`yearFilter${tab}`).value;
             if (year) params.append('year', year);
+
+            const selected = Array.from(document.querySelectorAll(`.row-check${tab===1 ? '1' : '2'}:checked`)).map(cb => cb.value).join(',');
             if (selected) params.append('selected', selected);
             else {
                 const donvi = document.getElementById(`donviFilter${tab}`).value;
@@ -590,24 +556,14 @@
                 if (donvi) params.append('donvi', donvi);
                 if (linhvuc) params.append('linhvuc', linhvuc);
             }
-
             return url + (params.toString() ? '?' + params.toString() : '');
         }
 
-        // ====================== INIT ======================
         document.addEventListener('DOMContentLoaded', () => {
             loadFilterOptions();
-            loadMetadataList1();                    // Chỉ load tab 1 khi vào trang
+            loadMetadataList1();   // Chỉ load Tab 1 khi vào trang
 
-            // Filter change
-            ['yearFilter1','donviFilter1','linhvucFilter1'].forEach(id => {
-                document.getElementById(id).addEventListener('change', loadMetadataList1);
-            });
-            ['yearFilter2','donviFilter2','linhvucFilter2'].forEach(id => {
-                document.getElementById(id).addEventListener('change', loadMetadataList2);
-            });
-
-            // Reset buttons
+            // Filter handlers
             document.getElementById('resetFilter1').onclick = () => {
                 document.getElementById('yearFilter1').value = '';
                 document.getElementById('donviFilter1').value = '';
@@ -621,7 +577,14 @@
                 loadMetadataList2();
             };
 
-            // Master checkbox & Select all
+            ['yearFilter1', 'donviFilter1', 'linhvucFilter1'].forEach(id => {
+                document.getElementById(id).onchange = loadMetadataList1;
+            });
+            ['yearFilter2', 'donviFilter2', 'linhvucFilter2'].forEach(id => {
+                document.getElementById(id).onchange = loadMetadataList2;
+            });
+
+            // Checkboxes
             document.getElementById('masterCheckbox1').onchange = function() {
                 document.querySelectorAll('.row-check1').forEach(cb => cb.checked = this.checked);
                 updateSelectedCount1();
@@ -636,26 +599,31 @@
             document.getElementById('selectAll2').onclick = () => { document.querySelectorAll('.row-check2').forEach(cb => cb.checked = true); updateSelectedCount2(); };
             document.getElementById('deselectAll2').onclick = () => { document.querySelectorAll('.row-check2').forEach(cb => cb.checked = false); updateSelectedCount2(); };
 
-            // Export
+            document.addEventListener('change', e => {
+                if (e.target.classList.contains('row-check1')) updateSelectedCount1();
+                if (e.target.classList.contains('row-check2')) updateSelectedCount2();
+            });
+
+            // Export buttons
             document.getElementById('exportMetaCsv1').onclick = () => {
                 showLoading();
                 window.location.href = getExportUrl(1, 'csv');
-                setTimeout(hideLoading, 1800);
+                setTimeout(hideLoading, 2000);
             };
             document.getElementById('exportMetaExcel1').onclick = () => {
                 showLoading();
                 window.location.href = getExportUrl(1, 'excel');
-                setTimeout(hideLoading, 1800);
+                setTimeout(hideLoading, 2000);
             };
             document.getElementById('exportMetaCsv2').onclick = () => {
                 showLoading();
                 window.location.href = getExportUrl(2, 'csv');
-                setTimeout(hideLoading, 1800);
+                setTimeout(hideLoading, 2000);
             };
             document.getElementById('exportMetaExcel2').onclick = () => {
                 showLoading();
                 window.location.href = getExportUrl(2, 'excel');
-                setTimeout(hideLoading, 1800);
+                setTimeout(hideLoading, 2000);
             };
         });
     </script>
