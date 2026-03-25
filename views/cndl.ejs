@@ -371,7 +371,7 @@
                         </div>
                     </div>
                 <!-- Indicator 1: ENI_RWE -->
-<div class="indicator-section" id="section_ENI_RWE" style="display: block;">
+<div class="indicator-section" id="section_ENI_RWE" style="display: block;" data-required="true">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 1: Tiêu thụ điện từ các nguồn năng lượng tái tạo</h5>
@@ -583,7 +583,7 @@
     </div>
 </div>
                 <!-- Indicator 2: SENIRE -->
-<div class="indicator-section" id="section_SENIRE" style="display: none;">
+<div class="indicator-section" id="section_SENIRE" style="display: none;" data-required="true">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 2: Năng lượng tái tạo trong tổng nguồn cung năng lượng sơ cấp</h5>
@@ -5261,43 +5261,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ================== PREVIEW CHỈ SỐ ================== */
     async function calculatePreview(indicatorCode) {
-        const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
-        const fieldCard = button.closest('.field-card');
-        const inputs = fieldCard.querySelectorAll(`[name^="${indicatorCode}[params]"]`);
+    const button = document.querySelector(`button[data-indicator="${indicatorCode}"]`);
+    const fieldCard = button.closest('.field-card');
 
-        const params = {};
-        let hasData = false;
-        let isValid = true;
+    const section = document.getElementById('section_' + indicatorCode);
+
+    const inputs = (fieldCard || section)
+        .querySelectorAll(`[name^="${indicatorCode}[params]"]`);
+
+    // ===== CHECK REQUIRED INDICATOR =====
+    const isRequiredIndicator = section?.dataset.required === "true";
+
+    if (isRequiredIndicator) {
+        let hasAnyValue = false;
 
         inputs.forEach(input => {
-            const paramName = input.name.match(/\[params\]\[(.+?)\]/)?.[1];
-            if (!paramName) return;
-
-            let displayValue = input.value.trim();
-            let normalized = displayValue.replace(/\./g, '').replace(/,/g, '.');
-
-            if (displayValue === '') {
-                params[paramName] = null;
-            } else {
-                hasData = true;
-                if (!isValidNumber(normalized)) {
-                    isValid = false;
-                    input.classList.add('is-invalid');
-                } else {
-                    input.classList.remove('is-invalid');
-                    params[paramName] = parseFloat(normalized);
-                }
+            if (input.value.trim() !== '') {
+                hasAnyValue = true;
             }
         });
 
-        if (!hasData) {
-            document.getElementById('previewValue').textContent = 'NULL';
-            document.getElementById('previewLevel').textContent = 'N/A';
-            document.getElementById('previewScore').textContent = 'N/A';
-            document.getElementById('previewDescription').textContent = 'Không có dữ liệu đầu vào';
-            new bootstrap.Modal(document.getElementById('previewModal')).show();
+        if (!hasAnyValue) {
+            alert("Chỉ số này bắt buộc nhập dữ liệu!");
             return;
         }
+    }
+
+    const params = {};
+    let hasData = false;
+    let isValid = true;
+
+    inputs.forEach(input => {
+        const paramName = input.name.match(/\[params\]\[(.+?)\]/)?.[1];
+        if (!paramName) return;
+
+        let displayValue = input.value.trim();
+        let normalized = displayValue.replace(/\./g, '').replace(/,/g, '.');
+
+        if (displayValue === '') {
+            params[paramName] = null;
+        } else {
+            hasData = true;
+            if (!isValidNumber(normalized)) {
+                isValid = false;
+                input.classList.add('is-invalid');
+            } else {
+                input.classList.remove('is-invalid');
+                params[paramName] = parseFloat(normalized);
+            }
+        }
+    });
+
+    if (!hasData) {
+        document.getElementById('previewValue').textContent = 'NULL';
+        document.getElementById('previewLevel').textContent = 'N/A';
+        document.getElementById('previewScore').textContent = 'N/A';
+        document.getElementById('previewDescription').textContent = 'Không có dữ liệu đầu vào';
+        new bootstrap.Modal(document.getElementById('previewModal')).show();
+        return;
+    }
 
         if (!isValid) {
             alert('Vui lòng sửa các trường được đánh dấu đỏ.');
