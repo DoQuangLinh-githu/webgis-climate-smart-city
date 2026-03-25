@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Tìm hiểu về Climate Smart City - Nền tảng quản lý và phân tích dữ liệu thành phố thông minh bền vững.">
-    <title>Giới Thiệu</title>
+    <title>Giới Thiệu - Climate Smart City</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <style>
         :root {
             --primary: #3b82f6;
@@ -18,6 +19,9 @@
             --info: #06b6d4;
             --dark: #0f172a;
             --light: #f8fafc;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(59, 130, 246, 0.3);
+            --text-muted: #94a3b8;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -27,42 +31,41 @@
             font-family: 'Inter', 'Segoe UI', sans-serif;
             color: #f8fafc;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* Sidebar - chuyển sang fixed dark mode */
+        /* Sidebar */
         .sidebar {
             position: fixed;
-            left: 0;
-            top: 0;
+            left: 0; top: 0;
             width: 280px;
             height: 100vh;
-            background: rgba(15, 23, 42, 0.98);
+            background: var(--glass);
             backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(59, 130, 246, 0.2);
-            padding: 20px;
+            border-right: 1px solid var(--border);
+            padding: 24px 20px;
             overflow-y: auto;
             z-index: 1000;
-            transition: transform 0.3s ease;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .sidebar-header {
             text-align: center;
             padding: 20px 0;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
-            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
         }
 
         .sidebar-header h5 {
             color: var(--primary);
             font-weight: 800;
-            font-size: 1.4rem;
-            margin-bottom: 5px;
+            font-size: 1.5rem;
         }
 
         .sidebar-logo img {
             max-width: 120px;
             border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
         }
 
         .nav-link {
@@ -75,39 +78,20 @@
             align-items: center;
             gap: 12px;
             transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
         }
 
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            width: 0;
+        .nav-link:hover, .nav-link.active {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.3s ease;
-            z-index: -1;
-        }
-
-        .nav-link:hover::before,
-        .nav-link.active::before {
-            width: 100%;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            color: white;
-            transform: translateX(5px);
+            color: white !important;
+            transform: translateX(6px);
         }
 
         .user-info {
-            margin-top: 20px;
+            margin-top: 30px;
             padding: 18px;
             background: rgba(59, 130, 246, 0.15);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
             text-align: center;
         }
 
@@ -116,15 +100,16 @@
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
-            border: 1px solid rgba(59, 130, 246, 0.4);
+            border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 35px;
+            padding: 40px;
             margin-bottom: 40px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             position: relative;
             overflow: hidden;
         }
@@ -132,10 +117,8 @@
         .page-header::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
+            top: 0; left: 0;
+            width: 100%; height: 5px;
             background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
 
@@ -148,20 +131,20 @@
             margin-bottom: 12px;
         }
 
-        /* About Cards - giữ cấu trúc nhưng đổi sang dark glassmorphism */
+        /* About Cards */
         .about-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: var(--glass);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 30px;
             margin-bottom: 30px;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s ease;
         }
 
         .about-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.3);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.25);
             border-color: var(--primary);
         }
 
@@ -181,10 +164,9 @@
         .feature-item {
             display: grid;
             grid-template-columns: 60px 1fr;
-            align-items: center;
             gap: 1.2rem;
             padding: 1.5rem;
-            background: rgba(30, 41, 59, 0.5);
+            background: rgba(30, 41, 59, 0.7);
             border-radius: 16px;
             margin-bottom: 1.2rem;
             transition: all 0.3s ease;
@@ -194,26 +176,12 @@
         .feature-item:hover {
             background: rgba(59, 130, 246, 0.15);
             border-color: var(--primary);
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.2);
+            transform: translateY(-4px);
         }
 
         .feature-item i {
-            font-size: 2rem;
+            font-size: 2.2rem;
             color: var(--primary);
-        }
-
-        .feature-item strong {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #f8fafc;
-        }
-
-        .feature-item p {
-            margin: 0;
-            color: #cbd5e1;
-            font-size: 1rem;
-            line-height: 1.6;
         }
 
         .btn-primary {
@@ -222,79 +190,100 @@
             border-radius: 30px;
             padding: 14px 32px;
             font-weight: 600;
-            font-size: 1.1rem;
             transition: all 0.3s ease;
-            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
         }
 
         .btn-primary:hover {
             transform: translateY(-4px);
-            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
         }
 
-        @media (max-width: 768px) {
-            .sidebar { 
-                transform: translateX(-100%); 
+        /* ==================== MOBILE RESPONSIVE ==================== */
+        .mobile-toggle {
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-toggle i {
+            transition: transform 0.4s ease;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
             }
-            .sidebar.active { 
-                transform: translateX(0); 
+            .sidebar.active {
+                transform: translateX(0);
             }
-            .main-content { 
-                margin-left: 0; 
-                padding: 20px; 
-            }
-            .about-header {
-                margin: -20px -20px 20px -20px;
-                border-radius: 12px 12px 0 0;
+            .main-content {
+                margin-left: 0 !important;
+                padding: 20px 15px;
             }
             .page-title {
-                font-size: 2.2rem;
+                font-size: 2.3rem;
+            }
+            .about-card {
+                padding: 22px;
+            }
+            .about-header {
+                margin: -22px -22px 22px -22px;
+                font-size: 1.35rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 15px 10px;
+            }
+            .feature-item {
+                grid-template-columns: 50px 1fr;
+                gap: 1rem;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Mobile toggle button -->
-    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg z-index-2000" onclick="toggleSidebar()">
-        <i class="fas fa-bars"></i>
+
+    <!-- Mobile Toggle Button -->
+    <button id="mobileToggleBtn" class="mobile-toggle d-lg-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg">
+        <i class="fas fa-bars fa-lg"></i>
     </button>
 
-    <!-- Sidebar - giữ nguyên cấu trúc, chỉ đổi style -->
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-logo text-center mb-3">
                 <img src="/images/1_Gemini_Generated_Image_d4hdoyd4hdoyd4hd.png" alt="Climate Smart City Logo" />
             </div>
             <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
-            <p>TP. Hồ Chí Minh</p>
+            <p class="text-muted">TP. Hồ Chí Minh</p>
         </div>
 
         <ul class="nav flex-column">
-            <li class="nav-item">
-                <a class="nav-link" href="/">
-                    <i class="fas fa-home"></i> Trang Chủ
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/login">
-                    <i class="fas fa-sign-in-alt"></i> Đăng Nhập
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/register">
-                    <i class="fas fa-user-plus"></i> Đăng Ký
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="/about">
-                    <i class="fas fa-info-circle"></i> Giới Thiệu
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/contact">
-                    <i class="fas fa-envelope"></i> Liên Hệ
-                </a>
-            </li>
+            <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Trang Chủ</a></li>
+            <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a></li>
+            <li class="nav-item"><a class="nav-link" href="/register"><i class="fas fa-user-plus"></i> Đăng Ký</a></li>
+            <li class="nav-item"><a class="nav-link active" href="/about"><i class="fas fa-info-circle"></i> Giới Thiệu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/contact"><i class="fas fa-envelope"></i> Liên Hệ</a></li>
         </ul>
 
         <div class="user-info">
@@ -303,14 +292,14 @@
         </div>
     </nav>
 
-    <!-- Nội dung chính -->
+    <!-- Main Content -->
     <main class="main-content">
         <div class="page-header">
-            <h1 class="page-title"><i class="fas fa-info-circle"></i> Giới Thiệu Về Climate Smart City</h1>
-            <p style="color: #cbd5e1; font-size: 1.2rem;">Khám phá nền tảng thông minh hỗ trợ phát triển bền vững</p>
+            <h1 class="page-title"><i class="fas fa-info-circle me-3"></i>Giới Thiệu Về Climate Smart City</h1>
+            <p style="color: #cbd5e1; font-size: 1.2rem;">Nền tảng thông minh hỗ trợ phát triển thành phố bền vững</p>
         </div>
 
-        <!-- GIỮ NGUYÊN toàn bộ about-card 1 -->
+        <!-- About Card 1 -->
         <div class="about-card">
             <div class="about-header">
                 <h5><i class="fas fa-info-circle me-2"></i>Về Dự Án</h5>
@@ -321,17 +310,17 @@
                 <p>Dự án Bộ Chỉ số Thành phố Thông minh với Khí hậu (Climate Smart City – CSC) gồm <strong>5 lĩnh vực</strong> và <strong>41 tiêu chí đánh giá</strong>. Mỗi tiêu chí được chuẩn hóa với công thức tính toán, tham số đầu vào, đơn vị đo lường và thang điểm từ 1 đến 5, giúp việc theo dõi, đánh giá và so sánh dữ liệu trở nên khoa học và minh bạch.</p>
                 <p><strong>5 lĩnh vực đánh giá chính bao gồm:</strong></p>
                 <ul>
-                    <li><strong>Năng lượng & Công trình xanh (8 tiêu chí):</strong> tiêu thụ năng lượng tái tạo, công trình xanh, chiếu sáng tiết kiệm…</li>
-                    <li><strong>Quy hoạch đô thị – Phủ xanh – Đa dạng sinh học (7 tiêu chí):</strong> diện tích phủ xanh, mặt nước, chỉ số đa dạng sinh học…</li>
-                    <li><strong>Giao thông đô thị & Chất lượng không khí (10 tiêu chí):</strong> phương tiện xanh, mức độ ô nhiễm không khí, hạ tầng giao thông thông minh…</li>
-                    <li><strong>Quản lý nước (8 tiêu chí):</strong> thất thoát nước, tái sử dụng nước thải, theo dõi ngập lụt…</li>
-                    <li><strong>Quản lý chất thải (8 tiêu chí):</strong> tỷ lệ tái chế, khí thải từ rác, hệ thống thu gom thông minh…</li>
+                    <li><strong>Năng lượng & Công trình xanh (8 tiêu chí)</strong></li>
+                    <li><strong>Quy hoạch đô thị – Phủ xanh – Đa dạng sinh học (7 tiêu chí)</strong></li>
+                    <li><strong>Giao thông đô thị & Chất lượng không khí (10 tiêu chí)</strong></li>
+                    <li><strong>Quản lý nước (8 tiêu chí)</strong></li>
+                    <li><strong>Quản lý chất thải (8 tiêu chí)</strong></li>
                 </ul>
-                <p>Mỗi tiêu chí trong 41 chỉ số đều đi kèm các <strong>thông số kỹ thuật</strong> như dữ liệu đầu vào, công thức tính, loại chỉ số (định lượng hoặc định tính), thang điểm và file minh chứng. Hệ thống cho phép quản lý toàn bộ dữ liệu này theo thời gian thực, trực quan hóa trên bản đồ và xuất báo cáo tự động, giúp các nhà quản lý đưa ra quyết định dựa trên dữ liệu chính xác.</p>
+                <p>Mỗi tiêu chí trong 41 chỉ số đều đi kèm các thông số kỹ thuật như dữ liệu đầu vào, công thức tính, loại chỉ số, thang điểm và file minh chứng. Hệ thống cho phép quản lý toàn bộ dữ liệu này theo thời gian thực, trực quan hóa trên bản đồ và xuất báo cáo tự động.</p>
             </div>
         </div>
 
-        <!-- GIỮ NGUYÊN about-card 2 - Các tính năng -->
+        <!-- About Card 2 - Tính năng -->
         <div class="about-card">
             <div class="about-header">
                 <h5><i class="fas fa-star me-2"></i>Các Tính Năng Chính</h5>
@@ -390,13 +379,13 @@
                     <i class="fas fa-file-export"></i>
                     <div>
                         <strong>Xuất Báo Cáo</strong>
-                        <p>Xuất dữ liệu dưới dạng báo cáo (CSV) để phân tích và chia sẻ.</p>
+                        <p>Xuất dữ liệu dưới dạng báo cáo (CSV, Excel) để phân tích và chia sẻ.</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- GIỮ NGUYÊN about-card 3 - Liên kết -->
+        <!-- About Card 3 - Liên kết -->
         <div class="about-card">
             <div class="about-header">
                 <h5><i class="fas fa-handshake me-2"></i>Liên Kết Với Chúng Tôi</h5>
@@ -410,10 +399,50 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script quản lý Sidebar Mobile -->
     <script>
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('active');
-        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+
+                const icon = mobileToggleBtn.querySelector('i');
+                if (sidebar.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                const icon = mobileToggleBtn.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+
+            if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', toggleSidebar);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 992) closeSidebar();
+            });
+
+            window.toggleSidebar = toggleSidebar;
+            window.closeSidebar = closeSidebar;
+        });
     </script>
 </body>
 </html>
