@@ -538,36 +538,45 @@
 
     <!-- Script quản lý Sidebar Mobile -->
     <script>
-        const mobileToggleBtn = document.getElementById('mobileToggleBtn');
-        const sidebar = document.getElementById('sidebar');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        // Đảm bảo DOM đã tải hoàn toàn
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-        // Mở/Đóng Sidebar
-        mobileToggleBtn.addEventListener('click', toggleSidebar);
-        sidebarOverlay.addEventListener('click', closeSidebar);
+            // Kiểm tra element tồn tại
+            if (!mobileToggleBtn || !sidebar || !sidebarOverlay) {
+                console.error('Các element sidebar không tồn tại');
+                return;
+            }
 
-        // Đóng sidebar khi click vào link
-        const navLinks = sidebar.querySelectorAll('.nav-link');
-        navLinks.forEach(link => {
-            link.addEventListener('click', closeSidebar);
-        });
+            // Mở/Đóng Sidebar
+            mobileToggleBtn.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
 
-        // Đóng sidebar khi resize lên desktop
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 768) {
-                closeSidebar();
+            // Đóng sidebar khi click vào link
+            const navLinks = sidebar.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            // Đóng sidebar khi resize lên desktop
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    closeSidebar();
+                }
+            });
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
             }
         });
-
-        function toggleSidebar() {
-            sidebar.classList.toggle('active');
-            sidebarOverlay.classList.toggle('active');
-        }
-
-        function closeSidebar() {
-            sidebar.classList.remove('active');
-            sidebarOverlay.classList.remove('active');
-        }
     </script>
 
     <!-- Script gửi dữ liệu đến iframe bản đồ -->
