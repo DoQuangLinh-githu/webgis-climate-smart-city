@@ -679,7 +679,7 @@
 </div>
 
               <!-- Indicator 3: R_CO2e -->
-<div class="indicator-section" id="section_R_CO2e" style="display: none;">
+<div class="indicator-section" id="section_R_CO2e" style="display: none;" data-required="true">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 3: Giảm phát thải CO₂ từ tiêu thụ nhiên liệu hóa thạch</h5>
@@ -819,7 +819,7 @@
 </div>
 
 <!-- Indicator 4: EI_Save -->
-<div class="indicator-section" id="section_EI_Save" style="display: none;">
+<div class="indicator-section" id="section_EI_Save" style="display: none;" data-required="true">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 4: Chỉ số tiết kiệm điện</h5>
@@ -917,7 +917,7 @@
 </div>
 
 <!-- Indicator 5: EI_LR -->
-<div class="indicator-section" id="section_EI_LR" style="display: none;">
+<div class="indicator-section" id="section_EI_LR" style="display: none;" data-required="false">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 5: Hiệu quả vận hành hệ thống điện thông minh</h5>
@@ -1015,7 +1015,7 @@
 </div>
 
                 <!-- Indicator 6: SLI -->
-<div class="indicator-section" id="section_SLI" style="display: none;">
+<div class="indicator-section" id="section_SLI" style="display: none;" data-required="true">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 6: Hệ thống chiếu sáng đường phố tiết kiệm năng lượng</h5>
@@ -1148,7 +1148,7 @@
 </div>
 
 <!-- Indicator 7: GBpromo -->
-<div class="indicator-section" id="section_GBpromo" style="display: none;">
+<div class="indicator-section" id="section_GBpromo" style="display: none;" data-required="false">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 7: Mức độ thúc đẩy các công trình xanh</h5>
@@ -1236,7 +1236,7 @@
 </div>
 
 <!-- Indicator 8: VNGBI -->
-<div class="indicator-section" id="section_VNGBI" style="display: none;">
+<div class="indicator-section" id="section_VNGBI" style="display: none;" data-required="false">
     <div class="field-card">
         <div class="field-header">
             <h5>Chỉ số 8: Xây dựng các công trình xanh</h5>
@@ -1483,7 +1483,7 @@
                 <!-- ==================== CHI TIẾT CÁC CHỈ SỐ ==================== -->
 
                 <!-- Indicator 9: R_S-water -->
-                <div class="indicator-section" id="section_R_S-water" style="display: none;">
+                <div class="indicator-section" id="section_R_S-water" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 9: Mức độ quy hoạch, bảo vệ và phát triển mặt nước & không gian mở</h5>
@@ -1656,106 +1656,94 @@
                     </div>
                 </div>
 
-                <!-- Indicator 11: Rland_p -->
-                <div class="indicator-section" id="section_Rland_p" style="display: none;">
+                <!-- Indicator 10: Rcover -->
+                <div class="indicator-section" id="section_Rcover" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
-                            <h5>Chỉ số 11: Tỷ lệ đất cây xanh đô thị trên tổng diện tích đất xây dựng đô thị</h5>
-                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" 
-                            title="Tính toán dựa trên diện tích đất cây xanh và tổng diện tích đất xây dựng."></i>
+                            <h5>Chỉ số 10: Tỷ lệ phủ xanh trong thành phố</h5>
+                            <i class="fas fa-info-circle tooltip-icon" data-bs-toggle="tooltip" title="Tính toán dựa trên diện tích cây xanh công cộng và dân số."></i>
                         </div>
                         <div class="card-body p-3">
 
-                            <!-- S_land_p -->
+                            <!-- S_pp -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_land_p_Rland_p" name="Rland_p[params][S_land_p]" 
-                                            class="form-control" step="any">
-                                        <label for="S_land_p_Rland_p">
-                                            Diện tích đất cây xanh đô thị (S_land_p, ha)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
-                                            title="Diện tích đất dành cho cây xanh trong đô thị"></i>
+                                        <input type="number" id="S_pp_Rcover" name="Rcover[params][S_pp]" class="form-control" step="any">
+                                        <label for="S_pp_Rcover">
+                                            Diện tích cây xanh công cộng (S_pp, m²)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Diện tích cây xanh công cộng (công viên, đường phố,...)"></i>
                                         </label>
                                     </div>
-
-                                    <div class="source-wrapper mt-2" data-key="S_land_p">
-                                        <div class="source-view">
-                                            <small class="text-white source-text d-block">
-                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 67 - Bảng: So sánh hiện trạng sử dụng đất TP Hồ Chí Minh năm 2019 và Quy hoạch sử dụng đất đến năm 2025
-                                            </small>
-                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
-                                                <i class="fas fa-edit"></i> Sửa
-                                            </button>
-                                        </div>
-                                        <div class="source-edit" style="display:none;">
-                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
-                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
-                                        </div>
-                                    </div>
                                 </div>
-                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1crs9H2HhYh3tp3nJds3FbotupOPG6Y_R" target="_blank" 
-                                    title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 text-end">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1UQ1Xlbuf63bbbTcFbrkQM2Bg9EULc7mT" target="_blank" title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5"></div>
+                                <div class="col-md-5 text-end">
+                                    <!-- VIEW MODE -->
+                                    <div id="view_source_S_pp">
+                                        <small class="text-white" id="text_source_S_pp">
+                                            Số Liệu: https://vneconomy.vn/tp-hcm-dat-540-so-voi-chi-tieu-trong-phat-trien-mang-xanh-cong-cong.htm
+                                        </small>
+                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('S_pp')">
+                                            <i class="fas fa-edit"></i> Sửa
+                                        </button>
+                                    </div>
+                                    <!-- EDIT MODE -->
+                                    <div id="edit_source_S_pp" style="display:none;">
+                                        <textarea class="form-control mb-2" id="input_source_S_pp" rows="2"></textarea>
+                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('S_pp')">Lưu</button>
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('S_pp')">Hủy</button>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- S_total_land -->
+                            <!-- P -->
                             <div class="row mb-3 align-items-end">
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <input type="number" id="S_total_land_Rland_p" name="Rland_p[params][S_total_land]" 
-                                            class="form-control" step="any">
-                                        <label for="S_total_land_Rland_p">
-                                            Tổng diện tích đất xây dựng đô thị (S_total_land, ha)
-                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" 
-                                            title="Tổng diện tích đất dành cho xây dựng đô thị"></i>
+                                        <input type="number" id="P_Rcover" name="Rcover[params][P]" class="form-control" step="any">
+                                        <label for="P_Rcover">
+                                            Tổng dân số (P, người)
+                                            <i class="fas fa-info-circle ms-1" data-bs-toggle="tooltip" title="Tổng dân số của thành phố"></i>
                                         </label>
                                     </div>
-
-                                    <div class="source-wrapper mt-2" data-key="S_total_land">
-                                        <div class="source-view">
-                                            <small class="text-white source-text d-block">
-                                                Số Liệu: T1.01. KGian 231227-HCM ĐCQHC.pdf - Trang 67 - Bảng: So sánh hiện trạng sử dụng đất TP Hồ Chí Minh năm 2019 và Quy hoạch sử dụng đất đến năm 2025
-                                            </small>
-                                            <button type="button" class="btn btn-sm btn-link text-warning p-0 btn-edit">
-                                                <i class="fas fa-edit"></i> Sửa
-                                            </button>
-                                        </div>
-                                        <div class="source-edit" style="display:none;">
-                                            <textarea class="form-control mb-2 source-input" rows="2"></textarea>
-                                            <button type="button" class="btn btn-sm btn-success btn-save">Lưu</button>
-                                            <button type="button" class="btn btn-sm btn-secondary btn-cancel">Hủy</button>
-                                        </div>
-                                    </div>
                                 </div>
-                                <div class="col-md-1 d-flex align-items-start justify-content-end pt-2">
-                                    <a href="https://drive.google.com/drive/u/0/folders/1snk4ut3Nrfa9hOrUVZkTzMS6Gbd4cbuT" target="_blank" 
-                                    title="Xem tài liệu hỗ trợ">
+                                <div class="col-md-1 text-end">
+                                    <a href="https://drive.google.com/drive/u/0/folders/1LDas125Y17oLVtdavfYfnh6PvPhLFHx9" target="_blank" title="Xem tài liệu hỗ trợ">
                                         <i class="fas fa-paperclip fa-lg text-primary" style="cursor: pointer;"></i>
                                     </a>
                                 </div>
-                                <div class="col-md-5"></div>
+                                <div class="col-md-5 text-end">
+                                    <!-- VIEW MODE -->
+                                    <div id="view_source_P">
+                                        <small class="text-white" id="text_source_P">
+                                            Số Liệu: 04. Dan so TPHCM 2023.pdf
+                                        </small>
+                                        <button type="button" class="btn btn-sm btn-link text-warning" onclick="editSource('P')">
+                                            <i class="fas fa-edit"></i> Sửa
+                                        </button>
+                                    </div>
+                                    <!-- EDIT MODE -->
+                                    <div id="edit_source_P" style="display:none;">
+                                        <textarea class="form-control mb-2" id="input_source_P" rows="2"></textarea>
+                                        <button type="button" class="btn btn-sm btn-success" onclick="saveSource('P')">Lưu</button>
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit('P')">Hủy</button>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Nút xem trước và biểu đồ -->
-                            <div class="mt-4">
-                                <button type="button" class="btn preview-btn" data-indicator="Rland_p">Xem trước kết quả</button>
+                            <button type="button" class="btn preview-btn" data-indicator="Rcover">Xem trước kết quả</button>
+                            <div class="chart-container" id="chart_Rcover">
+                                <canvas id="rcoverChart"></canvas>
                             </div>
-                            <div class="chart-container mt-4" id="chart_Rland_p" style="display: none;">
-                                <canvas id="rlandpChart"></canvas>
-                            </div>
-
                         </div>
                     </div>
                 </div>
-
                 <!-- Indicator 11: Rland_p -->
-                <div class="indicator-section" id="section_Rland_p" style="display: none;">
+                <div class="indicator-section" id="section_Rland_p" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 11: Tỷ lệ đất cây xanh đô thị trên tổng diện tích đất xây dựng đô thị</h5>
@@ -1842,7 +1830,7 @@
                 </div>
 
                 <!-- Indicator 12: UBI_PNRA -->
-                <div class="indicator-section" id="section_UBI_PNRA" style="display: none;">
+                <div class="indicator-section" id="section_UBI_PNRA" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 12: Đa dạng sinh học đô thị</h5>
@@ -1978,7 +1966,7 @@
                 </div>
 
                 <!-- Indicator 13: GISapp -->
-                <div class="indicator-section" id="section_GISapp" style="display: none;">
+                <div class="indicator-section" id="section_GISapp" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 13: Ứng dụng GIS và dữ liệu số trong quy hoạch đô thị</h5>
@@ -2066,7 +2054,7 @@
                 </div>
 
                 <!-- Indicator 14: DISaster -->
-                <div class="indicator-section" id="section_DISaster" style="display: none;">
+                <div class="indicator-section" id="section_DISaster" style="display: none;" data-required="true">
                     <div class="field-cssssssard">
                         <div class="field-header">
                             <h5>Chỉ số 14: Hệ thống cảnh báo & quản lý thiên tai thông minh</h5>
@@ -2154,7 +2142,7 @@
                 </div>
 
                 <!-- Indicator 15: ClimateAct -->
-                <div class="indicator-section" id="section_ClimateAct" style="display: none;">
+                <div class="indicator-section" id="section_ClimateAct" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 15: Kế hoạch hành động về khí hậu</h5>
@@ -2340,7 +2328,7 @@
                 <!-- ==================== CHI TIẾT CÁC CHỈ SỐ ==================== -->
 
                 <!-- Indicator 16: NMT -->
-                <div class="indicator-section" id="section_NMT" style="display: none;">
+                <div class="indicator-section" id="section_NMT" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 16: Tỷ lệ bao phủ mạng lưới giao thông phi cơ giới</h5>
@@ -2436,7 +2424,7 @@
                 </div>
 
                 <!-- Indicator 17: PT_c -->
-                <div class="indicator-section" id="section_PT_c" style="display: none;">
+                <div class="indicator-section" id="section_PT_c" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 17: Tỷ lệ phương tiện công cộng ứng dụng công nghệ sạch</h5>
@@ -2532,7 +2520,7 @@
                 </div>
 
                 <!-- Indicator 18: PT1000 -->
-                <div class="indicator-section" id="section_PT1000" style="display: none;">
+                <div class="indicator-section" id="section_PT1000" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 18: Mức độ dễ tiếp cận phương tiện công cộng</h5>
@@ -2628,7 +2616,7 @@
                 </div>
 
                 <!-- Indicator 19: STL -->
-                <div class="indicator-section" id="section_STL" style="display: none;">
+                <div class="indicator-section" id="section_STL" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 19: Tỷ lệ hệ thống đèn tín hiệu giao thông thông minh</h5>
@@ -2724,7 +2712,7 @@
                 </div>
 
                 <!-- Indicator 20: SRRW -->
-                <div class="indicator-section" id="section_SRRW" style="display: none;">
+                <div class="indicator-section" id="section_SRRW" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 20: Tỷ lệ đường phố tích hợp cảnh báo & thông tin giao thông trực tuyến</h5>
@@ -2820,7 +2808,7 @@
                 </div>
 
                 <!-- Indicator 21: RoadCap -->
-                <div class="indicator-section" id="section_RoadCap" style="display: none;">
+                <div class="indicator-section" id="section_RoadCap" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 21: Khả năng thông hành và mức phục vụ của đường phố</h5>
@@ -2908,7 +2896,7 @@
                 </div>
 
                 <!-- Indicator 22: AQstation -->
-                <div class="indicator-section" id="section_AQstation" style="display: none;">
+                <div class="indicator-section" id="section_AQstation" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 22: Mật độ trạm quan trắc không khí tự động, liên tục</h5>
@@ -2996,7 +2984,7 @@
                 </div>
 
                 <!-- Indicator 23: AQdata -->
-                <div class="indicator-section" id="section_AQdata" style="display: none;">
+                <div class="indicator-section" id="section_AQdata" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 23: Khả năng cung cấp dữ liệu & cảnh báo AQI thời gian thực</h5>
@@ -3084,7 +3072,7 @@
                 </div>
 
                 <!-- Indicator 24: CleanAirPlan -->
-                <div class="indicator-section" id="section_CleanAirPlan" style="display: none;">
+                <div class="indicator-section" id="section_CleanAirPlan" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 24: Kế hoạch hành động vì không khí sạch</h5>
@@ -3172,7 +3160,7 @@
                 </div>
 
                 <!-- Indicator 25: AQI_TDE -->
-                <div class="indicator-section" id="section_AQI_TDE" style="display: none;">
+                <div class="indicator-section" id="section_AQI_TDE" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 25: Mức độ ô nhiễm không khí (số ngày AQI vượt ngưỡng)</h5>
@@ -3395,7 +3383,7 @@
                 <!-- ==================== CHI TIẾT CÁC CHỈ SỐ ==================== -->
 
                 <!-- Indicator 26: WImanage -->
-                <div class="indicator-section" id="section_WImanage" style="display: none;">
+                <div class="indicator-section" id="section_WImanage" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 26: Đánh giá mức độ quản lý tài nguyên nước</h5>
@@ -3483,7 +3471,7 @@
                 </div>
 
                 <!-- Indicator 27: WI_loss -->
-                <div class="indicator-section" id="section_WI_loss" style="display: none;">
+                <div class="indicator-section" id="section_WI_loss" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 27: Chỉ số giảm thất thoát nguồn nước</h5>
@@ -3579,7 +3567,7 @@
                 </div>
 
                 <!-- Indicator 28: WI_rr -->
-                <div class="indicator-section" id="section_WI_rr" style="display: none;">
+                <div class="indicator-section" id="section_WI_rr" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 28: Chỉ số tái sử dụng nước thải</h5>
@@ -3675,7 +3663,7 @@
                 </div>
 
                 <!-- Indicator 29: FloodRisk -->
-                <div class="indicator-section" id="section_FloodRisk" style="display: none;">
+                <div class="indicator-section" id="section_FloodRisk" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 29: Quản lý rủi ro ngập lụt đô thị</h5>
@@ -3763,7 +3751,7 @@
                 </div>
 
                 <!-- Indicator 30: Ewater -->
-                <div class="indicator-section" id="section_Ewater" style="display: none;">
+                <div class="indicator-section" id="section_Ewater" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 30: Hệ thống cấp nước sạch tiết kiệm năng lượng</h5>
@@ -3851,7 +3839,7 @@
                 </div>
 
                 <!-- Indicator 31: Ewwater -->
-                <div class="indicator-section" id="section_Ewwater" style="display: none;">
+                <div class="indicator-section" id="section_Ewwater" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 31: Hệ thống quản lý nước thải tiết kiệm năng lượng</h5>
@@ -3939,7 +3927,7 @@
                 </div>
 
                 <!-- Indicator 32: DigWater -->
-                <div class="indicator-section" id="section_DigWater" style="display: none;">
+                <div class="indicator-section" id="section_DigWater" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 32: Ứng dụng công nghệ số trong quản lý nước</h5>
@@ -4027,7 +4015,7 @@
                 </div>
 
                 <!-- Indicator 33: R_USWA -->
-                <div class="indicator-section" id="section_R_USWA" style="display: none;">
+                <div class="indicator-section" id="section_R_USWA" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 33: Tỷ lệ tiếp cận nước sạch đô thị</h5>
@@ -4178,7 +4166,7 @@
                 <!-- ==================== CHI TIẾT CÁC CHỈ SỐ ==================== -->
 
                 <!-- Indicator 34: WasteInit -->
-                <div class="indicator-section" id="section_WasteInit" style="display: none;">
+                <div class="indicator-section" id="section_WasteInit" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 34: Các sáng kiến giảm thiểu chất thải</h5>
@@ -4266,7 +4254,7 @@
                 </div>
 
                 <!-- Indicator 35: R_USWA_waste -->
-                <div class="indicator-section" id="section_R_USWA_waste" style="display: none;">
+                <div class="indicator-section" id="section_R_USWA_waste" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 35: Tỷ lệ chôn lấp rác thải sinh hoạt</h5>
@@ -4364,7 +4352,7 @@
                 </div>
 
                 <!-- Indicator 36: RRWI -->
-                <div class="indicator-section" id="section_RRWI" style="display: none;">
+                <div class="indicator-section" id="section_RRWI" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 36: Mức độ rác thải khô được thu hồi và tái chế</h5>
@@ -4497,7 +4485,7 @@
                 </div>
 
                 <!-- Indicator 37: ConsWaste -->
-                <div class="indicator-section" id="section_ConsWaste" style="display: none;">
+                <div class="indicator-section" id="section_ConsWaste" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 37: Quản lý chất thải xây dựng</h5>
@@ -4595,7 +4583,7 @@
                 </div>
 
                 <!-- Indicator 38: WWT_I -->
-                <div class="indicator-section" id="section_WWT_I" style="display: none;">
+                <div class="indicator-section" id="section_WWT_I" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 38: Mức độ xử lý chất thải ướt</h5>
@@ -4691,7 +4679,7 @@
                 </div>
 
                 <!-- Indicator 39: DigWaste -->
-                <div class="indicator-section" id="section_DigWaste" style="display: none;">
+                <div class="indicator-section" id="section_DigWaste" style="display: none;" data-required="false">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 39: Chỉ số chuyển đổi số trong quản lý chất thải</h5>
@@ -4778,7 +4766,7 @@
                 </div>
 
                 <!-- Indicator 40: LandfillEff -->
-                <div class="indicator-section" id="section_LandfillEff" style="display: none;">
+                <div class="indicator-section" id="section_LandfillEff" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 40: Hiệu quả vận hành bãi chôn lấp</h5>
@@ -4864,7 +4852,7 @@
                 </div>
 
                 <!-- Indicator 41: GHGIs -->
-                <div class="indicator-section" id="section_GHGIs" style="display: none;">
+                <div class="indicator-section" id="section_GHGIs" style="display: none;" data-required="true">
                     <div class="field-card">
                         <div class="field-header">
                             <h5>Chỉ số 41: Cải thiện phát thải khí nhà kính trong quản lý chất thải</h5>
