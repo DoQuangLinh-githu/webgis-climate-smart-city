@@ -30,9 +30,10 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #f8fafc;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* ================ SIDEBAR - ĐÃ CHỈNH GIỐNG HÌNH ================ */
+        /* ================ SIDEBAR RESPONSIVE ================ */
         .sidebar {
             position: fixed;
             left: 0;
@@ -42,8 +43,9 @@
             background: #0f172a;
             padding: 32px 24px;
             overflow-y: auto;
-            z-index: 1000;
-            transition: transform 0.3s ease;
+            z-index: 1050;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.3);
         }
 
         .sidebar-header {
@@ -118,13 +120,72 @@
             border: 1px solid rgba(59, 130, 246, 0.3);
         }
 
-        /* ================ MAIN CONTENT ================ */
+        /* Mobile Overlay */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1040;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Toggle Button */
+        .mobile-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1100;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.95);
+            color: white;
+            border: none;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .mobile-toggle {
+                display: flex;
+            }
+        }
+
+        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
+            transition: margin-left 0.4s ease;
         }
 
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0 !important;
+                padding: 20px 15px;
+            }
+        }
+
+        /* ================ PAGE HEADER ================ */
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(59, 130, 246, 0.4);
@@ -235,34 +296,17 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* Mobile responsive */
-        @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.active { transform: translateX(0); }
-            .main-content { margin-left: 0; padding: 20px; }
-            .page-title { font-size: 2.2rem; }
-            .stats { grid-template-columns: 1fr 1fr; }
-        }
-
-        .mobile-toggle {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 999;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            font-size: 1.5rem;
-        }
-
         .text-muted { color: #94a3b8 !important; }
         .lead, p, h1, h2, h3, h4, h5, h6, strong { color: #f8fafc !important; }
     </style>
 </head>
 <body>
 
-    <!-- Mobile Toggle -->
-    <button class="d-md-none position-fixed mobile-toggle btn btn-primary shadow-lg" onclick="document.getElementById('sidebar').classList.toggle('active')">
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle d-md-none" id="mobileToggle" onclick="toggleSidebar()">
         <i class="fas fa-bars"></i>
     </button>
 
@@ -300,7 +344,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content" id="mainContent">
         <!-- Page Header -->
         <div class="page-header animate__animated animate__fadeIn">
             <h1 class="page-title"><i class="fas fa-cloud-sun-rain me-3"></i>TRANG CHỦ</h1>
@@ -370,7 +414,7 @@
             <% } %>
         </div>
 
-        <!-- PHẦN BẢN ĐỒ MỚI ĐƯỢC THÊM VÀO ĐÂY -->
+        <!-- Bản đồ -->
         <div class="animate__animated animate__fadeInUp">
             <div style="margin: 3rem 0; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); background: var(--glass); backdrop-filter: blur(10px); border: 1px solid rgba(59,130,246,0.3);">
                 <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 2.2rem 1.5rem; text-align: center; color: white;">
@@ -386,7 +430,7 @@
                 </iframe>
             </div>
 
-            <!-- Thống kê dưới bản đồ (giữ nguyên như cũ) -->
+            <!-- Thống kê dưới bản đồ -->
             <div class="stats row g-4 mt-5">
                 <div class="col-md-3"><div class="card"><h2>1.650</h2><p>nghìn tỷ VND<br>GRDP ước tính 2025</p></div></div>
                 <div class="col-md-3"><div class="card"><h2>9,8</h2><p>triệu<br>Dân số</p></div></div>
@@ -410,47 +454,67 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script gửi dữ liệu đến iframe bản đồ -->
+    <!-- Script điều khiển Sidebar trên Mobile -->
     <script>
-    // Gửi dữ liệu đến iframe bản đồ khi trang load và sau mỗi lần cập nhật
-    function sendDataToMapIframe() {
-        const iframe = document.getElementById('map-dashboard-iframe');
-        if (!iframe || !iframe.contentWindow) return;
-        function getLevel(score) {
-            if (score >= 81) return 5;
-            if (score >= 61) return 4;
-            if (score >= 41) return 3;
-            if (score >= 21) return 2;
-            return 1;
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            const mainContent = document.getElementById('mainContent');
+
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+
+            if (sidebar.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
         }
-        const domainScores = [0, <%= domainScores[1] || 0 %>, <%= domainScores[2] || 0 %>, <%= domainScores[3] || 0 %>, <%= domainScores[4] || 0 %>, <%= domainScores[5] || 0 %>];
-        const energyLevels = [], planningLevels = [], transportLevels = [], waterLevels = [], wastewaterLevels = [];
-        <% assessments.forEach(ass => { %>
-            if (<%= ass.domain_id %> === 1) energyLevels.push(<%= ass.level || 3 %>);
-            if (<%= ass.domain_id %> === 2) planningLevels.push(<%= ass.level || 3 %>);
-            if (<%= ass.domain_id %> === 3) transportLevels.push(<%= ass.level || 3 %>);
-            if (<%= ass.domain_id %> === 4) waterLevels.push(<%= ass.level || 3 %>);
-            if (<%= ass.domain_id %> === 5) wastewaterLevels.push(<%= ass.level || 3 %>);
-        <% }); %>
-        const data = {
-            totalScore: <%= totalScore || 50 %>,
-            energyScore: domainScores[1],
-            planningScore: domainScores[2],
-            transportScore: domainScores[3],
-            waterScore: domainScores[4],
-            wastewaterScore: domainScores[5],
-            energyCriteriaLevels: energyLevels,
-            planningCriteriaLevels: planningLevels,
-            transportCriteriaLevels: transportLevels,
-            waterCriteriaLevels: waterLevels,
-            wastewaterCriteriaLevels: wastewaterLevels
-        };
-        iframe.contentWindow.postMessage({ type: 'UPDATE_MAP_DATA', data }, '*');
-    }
-    // Gửi dữ liệu khi trang load xong
-    window.addEventListener('load', () => {
-        setTimeout(sendDataToMapIframe, 1500);
-    });
+
+        // Đóng menu khi click vào link (trên mobile)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    const sidebar = document.getElementById('sidebar');
+                    const overlay = document.getElementById('mobileOverlay');
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+
+        // Đóng menu khi thay đổi kích thước màn hình
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('mobileOverlay');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Gửi dữ liệu đến iframe bản đồ
+        function sendDataToMapIframe() {
+            const iframe = document.getElementById('map-dashboard-iframe');
+            if (!iframe || !iframe.contentWindow) return;
+
+            const domainScores = [0, <%= domainScores[1] || 0 %>, <%= domainScores[2] || 0 %>, <%= domainScores[3] || 0 %>, <%= domainScores[4] || 0 %>, <%= domainScores[5] || 0 %>];
+            const data = {
+                totalScore: <%= totalScore || 50 %>,
+                energyScore: domainScores[1],
+                planningScore: domainScores[2],
+                transportScore: domainScores[3],
+                waterScore: domainScores[4],
+                wastewaterScore: domainScores[5]
+            };
+            iframe.contentWindow.postMessage({ type: 'UPDATE_MAP_DATA', data }, '*');
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(sendDataToMapIframe, 1500);
+        });
     </script>
 </body>
 </html>
