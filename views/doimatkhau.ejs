@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -20,30 +21,33 @@
             --dark: #0f172a;
             --light: #f8fafc;
             --text-muted: #94a3b8;
-            --glass: rgba(15, 23, 42, 0.65);
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(59, 130, 246, 0.3);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
             color: #f8fafc;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* ================ SIDEBAR ================ */
+        /* Sidebar */
         .sidebar {
             position: fixed;
-            left: 0;
-            top: 0;
+            left: 0; top: 0;
             width: 280px;
             height: 100vh;
-            background: #0f172a;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
             padding: 32px 24px;
             overflow-y: auto;
             z-index: 1000;
-            transition: transform 0.3s ease;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .sidebar h5 {
@@ -54,50 +58,46 @@
             margin-bottom: 8px;
         }
 
-        .sidebar hr {
-            border-color: rgba(59, 130, 246, 0.25);
-            margin: 28px 0;
-        }
-
         .nav-link {
             color: var(--text-muted);
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin: 4px 0;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 6px 0;
             font-weight: 500;
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: all 0.25s ease;
+            transition: all 0.3s ease;
         }
 
         .nav-link.active {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white !important;
             box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-            font-weight: 600;
         }
 
         .nav-link:hover:not(.active) {
             color: white;
             background: rgba(59, 130, 246, 0.12);
-            transform: translateX(4px);
+            transform: translateX(6px);
         }
 
-        /* ================ MAIN CONTENT ================ */
+        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
-            border: 1px solid rgba(59, 130, 246, 0.4);
+            border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 35px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(10px);
+            padding: 40px;
+            margin-bottom: 35px;
+            backdrop-filter: blur(12px);
+            text-align: center;
         }
 
         .page-title {
@@ -110,11 +110,17 @@
 
         .field-card {
             background: var(--glass);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 35px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+        }
+
+        .field-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.25);
         }
 
         .field-header {
@@ -126,11 +132,11 @@
             font-weight: 700;
         }
 
-        .form-floating > .form-control,
-        .form-floating > .form-control-plaintext {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(59,130,246,0.4);
+        .form-floating > .form-control {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid var(--border);
             color: #f8fafc;
+            border-radius: 12px;
         }
 
         .form-floating > label {
@@ -138,9 +144,9 @@
         }
 
         .form-control:focus {
-            background: rgba(255,255,255,0.12);
+            background: rgba(30, 41, 59, 1);
             border-color: var(--primary);
-            box-shadow: 0 0 0 0.25rem rgba(59,130,246,0.25);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
             color: #f8fafc;
         }
 
@@ -152,45 +158,77 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             border: none;
             border-radius: 50px;
-            padding: 12px 40px;
+            padding: 14px 40px;
             font-weight: 600;
             transition: all 0.3s ease;
         }
 
         .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(59,130,246,0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
         }
 
-        /* Mobile responsive */
-        @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.active { transform: translateX(0); }
-            .main-content { margin-left: 0; padding: 20px; }
-            .page-title { font-size: 2.2rem; }
-        }
-
+        /* ==================== MOBILE RESPONSIVE ==================== */
         .mobile-toggle {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 999;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            font-size: 1.5rem;
+            z-index: 1001;
+            transition: all 0.3s ease;
         }
 
-        .text-muted { color: var(--text-muted) !important; }
+        .mobile-toggle i {
+            transition: transform 0.4s ease;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 20px 15px;
+            }
+            .page-title {
+                font-size: 2.3rem;
+            }
+            .field-card {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 15px 10px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Mobile Toggle -->
-    <button class="d-md-none position-fixed mobile-toggle btn btn-primary shadow-lg" 
-            onclick="document.getElementById('sidebar').classList.toggle('active')">
-        <i class="fas fa-bars"></i>
+    <!-- Mobile Toggle Button -->
+    <button id="mobileToggleBtn" class="mobile-toggle d-lg-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg">
+        <i class="fas fa-bars fa-lg"></i>
     </button>
+
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
@@ -238,11 +276,9 @@
         <% } %>
 
         <% if (!user) { %>
-            <div class="field-card animate__animated animate__fadeInUp text-center">
-                <div class="py-5">
-                    <h4 class="mb-4">Vui lòng đăng nhập để đổi mật khẩu!</h4>
-                    <a href="/" class="btn btn-primary btn-lg">Đăng Nhập Ngay</a>
-                </div>
+            <div class="field-card animate__animated animate__fadeInUp text-center py-5">
+                <h4 class="mb-4">Vui lòng đăng nhập để đổi mật khẩu!</h4>
+                <a href="/login" class="btn btn-primary btn-lg">Đăng Nhập Ngay</a>
             </div>
         <% } else { %>
             <div class="field-card animate__animated animate__fadeInUp">
@@ -253,19 +289,18 @@
                     <div class="form-floating mb-4">
                         <input type="password" class="form-control" id="oldPassword" name="oldPassword" required>
                         <label for="oldPassword">Mật khẩu cũ</label>
-                        <div class="form-text">Vui lòng nhập mật khẩu cũ</div>
                     </div>
 
                     <div class="form-floating mb-4">
                         <input type="password" class="form-control" id="newPassword" name="newPassword" required>
                         <label for="newPassword">Mật khẩu mới</label>
-                        <div class="form-text">Mật khẩu phải có ≥8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt</div>
+                        <div class="form-text">Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</div>
                     </div>
 
                     <div class="form-floating mb-5">
                         <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
                         <label for="confirmPassword">Xác nhận mật khẩu mới</label>
-                        <div class="form-text">Mật khẩu xác nhận phải khớp với mật khẩu mới</div>
+                        <div class="form-text">Mật khẩu xác nhận phải khớp với mật khẩu mới.</div>
                     </div>
 
                     <div class="text-center">
@@ -279,5 +314,50 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script quản lý Sidebar Mobile -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+
+                const icon = mobileToggleBtn.querySelector('i');
+                if (sidebar.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                const icon = mobileToggleBtn.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+
+            if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', toggleSidebar);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 992) closeSidebar();
+            });
+
+            window.toggleSidebar = toggleSidebar;
+            window.closeSidebar = closeSidebar;
+        });
+    </script>
 </body>
 </html>

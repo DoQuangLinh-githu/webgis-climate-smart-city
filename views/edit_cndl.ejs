@@ -26,6 +26,7 @@
             font-family: 'Inter', 'Segoe UI', sans-serif;
             color: #f8fafc;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
         /* Sidebar */
@@ -37,11 +38,20 @@
             height: 100vh;
             background: rgba(15, 23, 42, 0.98);
             backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            border-right: 1px solid rgba(59, 130, 246, 0.25);
             padding: 20px;
             overflow-y: auto;
             z-index: 1000;
-            transition: transform 0.3s ease;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
         }
 
         .sidebar-header {
@@ -54,7 +64,7 @@
         .sidebar-header h5 {
             color: var(--primary);
             font-weight: 800;
-            font-size: 1.4rem;
+            font-size: 1.45rem;
             margin-bottom: 5px;
         }
 
@@ -92,16 +102,36 @@
         .nav-link:hover,
         .nav-link.active {
             color: white;
-            transform: translateX(5px);
+            transform: translateX(6px);
         }
 
         .user-info {
-            margin-top: 20px;
+            margin-top: 30px;
             padding: 18px;
             background: rgba(59, 130, 246, 0.15);
             border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
+            border-radius: 16px;
             text-align: center;
+        }
+
+        /* Overlay */
+        #sidebarOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #sidebarOverlay.active {
+            opacity: 1;
+            visibility: visible;
         }
 
         /* Main Content */
@@ -109,6 +139,14 @@
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
+            transition: margin-left 0.4s ease;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
         }
 
         .page-header {
@@ -117,7 +155,7 @@
             border-radius: 24px;
             padding: 35px;
             margin-bottom: 30px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             position: relative;
             overflow: hidden;
         }
@@ -140,22 +178,23 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* Form Cards */
+        /* Form Cards - Glassmorphism */
         .form-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(59, 130, 246, 0.35);
             border-radius: 20px;
-            padding: 30px;
+            padding: 32px;
             margin-bottom: 30px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
 
         .section-title {
-            font-size: 1.4rem;
+            font-size: 1.45rem;
             font-weight: 700;
             color: #f8fafc;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
+            margin-bottom: 22px;
+            padding-bottom: 12px;
             border-bottom: 2px solid var(--primary);
             display: inline-block;
         }
@@ -167,30 +206,32 @@
         }
 
         .form-control, .form-select {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(59, 130, 246, 0.4);
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.45);
             color: #f8fafc;
             border-radius: 12px;
-            padding: 12px 16px;
+            padding: 13px 16px;
+            transition: all 0.3s ease;
         }
 
         .form-control:focus, .form-select:focus {
             background: rgba(30, 41, 59, 0.95);
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+            transform: translateY(-1px);
         }
 
         .form-control[readonly] {
-            background: rgba(15, 23, 42, 0.8);
+            background: rgba(15, 23, 42, 0.85);
             color: #94a3b8;
         }
 
         /* File Upload */
         .file-upload-area {
-            background: rgba(30, 41, 59, 0.5);
-            border: 2px dashed rgba(59, 130, 246, 0.4);
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px dashed rgba(59, 130, 246, 0.5);
             border-radius: 16px;
-            padding: 30px;
+            padding: 32px;
             text-align: center;
             transition: all 0.3s ease;
             cursor: pointer;
@@ -198,13 +239,14 @@
 
         .file-upload-area:hover {
             border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.15);
+            background: rgba(59, 130, 246, 0.18);
+            transform: translateY(-3px);
         }
 
         .file-info {
             margin-top: 15px;
-            padding: 15px;
-            background: rgba(59, 130, 246, 0.1);
+            padding: 16px;
+            background: rgba(59, 130, 246, 0.12);
             border-radius: 12px;
             border: 1px solid rgba(59, 130, 246, 0.3);
         }
@@ -212,48 +254,53 @@
         .btn-primary {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             border: none;
-            padding: 14px 32px;
+            padding: 14px 36px;
             font-weight: 600;
             border-radius: 12px;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
         }
 
         .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.45);
         }
 
-        @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.active { transform: translateX(0); }
-            .main-content { margin-left: 0; padding: 20px; }
+        .btn-outline-light {
+            border-width: 2px;
         }
     </style>
 </head>
 <body>
-    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg" onclick="toggleSidebar()">
+
+    <!-- Mobile Toggle Button -->
+    <button id="mobileToggleBtn" class="mobile-toggle d-lg-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg z-3">
         <i class="fas fa-bars"></i>
     </button>
 
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h5><i class="fas fa-cloud-sun-rain"></i> Climate Smart City</h5>
             <p>TP. Hồ Chí Minh</p>
         </div>
         <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link active" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="/motadulieu"><i class="fas fa-info-circle"></i> Mô Tả Dữ Liệu</a></li>
-                <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-edit"></i> Cập Nhật Dữ Liệu</a></li>
-                <% if (user && user.role === 'admin') { %>
-                <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-database"></i> Quản Lý Dữ Liệu</a></li>
-                <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user-circle"></i> Hồ Sơ</a></li>
-                <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
-                <% } %>
-                <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-star"></i> Đồ Thị Suy Đoán</a></li>
-                <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
-                <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
-                <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
-            </ul>
+            <li class="nav-item"><a class="nav-link active" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/motadulieu"><i class="fas fa-info-circle"></i> Mô Tả Dữ Liệu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/cndl"><i class="fas fa-edit"></i> Cập Nhật Dữ Liệu</a></li>
+            <% if (user && user.role === 'admin') { %>
+            <li class="nav-item"><a class="nav-link" href="/qldl"><i class="fas fa-database"></i> Quản Lý Dữ Liệu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/hsnd"><i class="fas fa-user-circle"></i> Hồ Sơ</a></li>
+            <li class="nav-item"><a class="nav-link" href="/lichsu"><i class="fas fa-history"></i> Lịch Sử</a></li>
+            <% } %>
+            <li class="nav-item"><a class="nav-link" href="/total-score"><i class="fas fa-star"></i> Đồ Thị Suy Đoán</a></li>
+            <li class="nav-item"><a class="nav-link" href="/doimatkhau"><i class="fas fa-key"></i> Đổi Mật Khẩu</a></li>
+            <li class="nav-item"><a class="nav-link" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
+            <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
+        </ul>
         <div class="user-info">
             <p class="mb-2"><strong><%= user ? user.username : 'Guest' %></strong></p>
             <p style="font-size: 0.85rem; color: #94a3b8;"><%= user ? user.email || '' : '' %></p>
@@ -370,8 +417,54 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('active');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const icon = document.querySelector('#mobileToggleBtn i');
+
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+
+            if (sidebar.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
         }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const icon = document.querySelector('#mobileToggleBtn i');
+
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            icon.classList.remove('fa-times');
+            icon.classList.add('fa-bars');
+        }
+
+        // Khởi tạo sự kiện
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', toggleSidebar);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+            // Đóng sidebar khi click vào link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            // Tự động đóng sidebar khi resize lên desktop
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 992) closeSidebar();
+            });
+
+            // Gán hàm cho onclick cũ (nếu có)
+            window.toggleSidebar = toggleSidebar;
+        });
 
         function updateFileDisplay(input, key) {
             const display = document.getElementById(`fileDisplay_${key}`);
