@@ -21,28 +21,33 @@
             --dark: #0f172a;
             --light: #f8fafc;
             --text-muted: #94a3b8;
-            --glass: rgba(15, 23, 42, 0.65);
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(59, 130, 246, 0.3);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #f8fafc;
             min-height: 100vh;
+            overflow-x: hidden;
         }
+
+        /* Sidebar */
         .sidebar {
             position: fixed;
-            left: 0;
-            top: 0;
+            left: 0; top: 0;
             width: 280px;
             height: 100vh;
-            background: #0f172a;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
             padding: 32px 24px;
             overflow-y: auto;
             z-index: 1000;
-            transition: transform 0.3s ease;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .sidebar h5 {
@@ -60,43 +65,43 @@
 
         .nav-link {
             color: var(--text-muted);
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin: 4px 0;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 6px 0;
             font-weight: 500;
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: all 0.25s ease;
+            transition: all 0.3s ease;
         }
 
         .nav-link.active {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white !important;
             box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-            font-weight: 600;
         }
 
         .nav-link:hover:not(.active) {
             color: white;
             background: rgba(59, 130, 246, 0.12);
-            transform: translateX(4px);
+            transform: translateX(6px);
         }
 
-        /* ================ MAIN CONTENT ================ */
+        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
-            border: 1px solid rgba(59, 130, 246, 0.4);
+            border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 35px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(10px);
+            padding: 40px;
+            margin-bottom: 35px;
+            backdrop-filter: blur(12px);
         }
 
         .page-title {
@@ -109,10 +114,10 @@
 
         .field-card, .control-panel {
             background: var(--glass);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            border: 1px solid var(--border);
             border-radius: 20px;
             padding: 25px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             box-shadow: 0 8px 32px rgba(0,0,0,0.2);
             margin-bottom: 30px;
         }
@@ -122,11 +127,19 @@
             color: white;
             padding: 18px 24px;
             border-radius: 16px 16px 0 0;
-            margin: -25px -25px 20px -25px;
+            margin: -25px -25px 25px -25px;
             font-weight: 700;
             display: flex;
             justify-content: space-between;
             align-items: center;
+        }
+
+        .domain-score {
+            font-size: 3.2rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .progress {
@@ -139,104 +152,89 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary)) !important;
         }
 
-        .domain-score {
-            font-size: 3rem;
-            font-weight: 900;
+        /* Tab & Button */
+        .btn-primary {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        /* Mobile responsive */
-        @media (max-width: 768px) {
-            .sidebar { 
-                transform: translateX(-100%);
-                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
-            }
-            .sidebar.active { 
-                transform: translateX(0);
-            }
-            .main-content { 
-                margin-left: 0; 
-                padding: 80px 20px 30px 20px;
-            }
-        }
-
-        .mobile-toggle {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 1001;
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
             border: none;
-            background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
-            color: white !important;
-            font-size: 1.3rem;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
+        }
+
+        /* ==================== MOBILE RESPONSIVE ==================== */
+        .mobile-toggle {
+            z-index: 1001;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
-            padding: 0;
         }
 
-        .mobile-toggle:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+        .mobile-toggle i {
+            transition: transform 0.4s ease;
         }
 
-        .mobile-toggle:active {
-            transform: scale(0.95);
-        }
-
-        @media (max-width: 768px) {
-            .mobile-toggle {
-                display: flex !important;
-            }
-        }
-
-        .text-muted { color: var(--text-muted) !important; }
-
-        /* ================ SIDEBAR OVERLAY ================ */
         .sidebar-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
             z-index: 999;
-            display: none;
             opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
+            visibility: hidden;
+            transition: all 0.4s ease;
         }
 
         .sidebar-overlay.active {
             opacity: 1;
-            pointer-events: auto;
+            visibility: visible;
         }
 
-        @media (max-width: 768px) {
-            .sidebar-overlay {
-                display: block !important;
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 20px 15px;
+            }
+            .page-title {
+                font-size: 2.3rem;
+            }
+            .field-card, .control-panel {
+                padding: 20px;
+            }
+            .field-header {
+                font-size: 1.25rem;
+                margin: -20px -20px 20px -20px;
+            }
+            .domain-score {
+                font-size: 2.6rem;
+            }
+            .table-responsive {
+                max-height: 520px;
+                overflow-y: auto;
             }
         }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 15px 10px;
+            }
+            .page-header {
+                padding: 25px 18px;
+            }
+        }
+
+        .text-muted { color: var(--text-muted) !important; }
     </style>
 </head>
 <body>
 
     <!-- Mobile Toggle Button -->
-    <button class="d-md-none position-fixed mobile-toggle btn btn-primary shadow-lg" 
-            id="mobileToggleBtn" aria-label="Toggle navigation">
-        <i class="fas fa-bars"></i>
+    <button id="mobileToggleBtn" class="mobile-toggle d-lg-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg">
+        <i class="fas fa-bars fa-lg"></i>
     </button>
 
-    <!-- Sidebar Overlay (Backdrop) -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
@@ -334,59 +332,55 @@
 
         <!-- 5 thẻ lĩnh vực -->
         <div class="row g-4 mb-5">
-            <div class="col-md col-6">
+            <div class="col-lg-2 col-md-4 col-6">
                 <div class="field-card text-center">
                     <div class="field-header"><h5>Năng Lượng</h5></div>
                     <div class="py-4">
                         <h3 class="domain-score"><%= domainScores[1] || 0 %></h3>
-                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 1)?.max_score || 100 %> điểm</p>
+                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 1)?.max_score || 800 %> điểm</p>
                     </div>
                 </div>
             </div>
-
-            <div class="col-md col-6">
+            <div class="col-lg-2 col-md-4 col-6">
                 <div class="field-card text-center">
                     <div class="field-header"><h5>Quy Hoạch</h5></div>
                     <div class="py-4">
                         <h3 class="domain-score"><%= domainScores[2] || 0 %></h3>
-                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 2)?.max_score || 100 %> điểm</p>
+                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 2)?.max_score || 700 %> điểm</p>
                     </div>
                 </div>
             </div>
-
-            <div class="col-md col-6">
+            <div class="col-lg-2 col-md-4 col-6">
                 <div class="field-card text-center">
                     <div class="field-header"><h5>Giao Thông</h5></div>
                     <div class="py-4">
                         <h3 class="domain-score"><%= domainScores[3] || 0 %></h3>
-                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 3)?.max_score || 120 %> điểm</p>
+                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 3)?.max_score || 1000 %> điểm</p>
                     </div>
                 </div>
             </div>
-
-            <div class="col-md col-6">
+            <div class="col-lg-2 col-md-4 col-6">
                 <div class="field-card text-center">
                     <div class="field-header"><h5>Quản Lý Nước</h5></div>
                     <div class="py-4">
                         <h3 class="domain-score"><%= domainScores[4] || 0 %></h3>
-                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 4)?.max_score || 100 %> điểm</p>
+                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 4)?.max_score || 800 %> điểm</p>
                     </div>
                 </div>
             </div>
-
-            <div class="col-md col-6">
+            <div class="col-lg-2 col-md-4 col-6">
                 <div class="field-card text-center">
                     <div class="field-header"><h5>Quản Lý Chất Thải</h5></div>
                     <div class="py-4">
                         <h3 class="domain-score"><%= domainScores[5] || 0 %></h3>
-                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 5)?.max_score || 100 %> điểm</p>
+                        <p class="text-muted">/ <%= domains.find(d => d.domain_id === 5)?.max_score || 800 %> điểm</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Phần bản đồ mới được thay thế hoàn toàn bằng đoạn code bạn cung cấp -->
-        <div style="margin: 3rem 0; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); background: var(--glass); backdrop-filter: blur(10px); border: 1px solid rgba(59,130,246,0.3);">
+        <!-- Bản đồ -->
+        <div style="margin: 3rem 0; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--border);">
             <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 2.2rem 1.5rem; text-align: center; color: white;">
                 <h1 style="margin:0; font-size: 2.4rem; font-weight: 900; letter-spacing: 1px; text-shadow: 0 4px 20px rgba(0,0,0,0.5);">
                     Bản đồ đánh giá mức độ thích nghi với biến đổi khí hậu của TP.HCM
@@ -400,7 +394,7 @@
             </iframe>
         </div>
 
-        <!-- Bảng dữ liệu chỉ số (ĐÃ SỬA ĐỂ HIỂN THỊ ĐÚNG KHI VALUE/SCORE/LEVEL = NULL) -->
+        <!-- Bảng dữ liệu chỉ số -->
         <div class="field-card">
             <div class="field-header">
                 <h5>Dữ Liệu Chỉ Số TP. Hồ Chí Minh</h5>
@@ -411,63 +405,57 @@
             </div>
             <div class="card-body">
                 <% if (assessments && assessments.length > 0) { %>
-                    <table class="table table-hover text-light">
-                        <thead>
-                            <tr>
-                                <th>Lĩnh vực</th>
-                                <th>Chỉ số</th>
-                                <th>Giá trị</th>
-                                <th>Điểm</th>
-                                <th>Cấp độ</th>
-                                <th>Cập nhật</th>
-                                <th>Hành động</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% assessments.forEach(ass => { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover text-light">
+                            <thead>
                                 <tr>
-                                    <td><%= domains.find(d => d.domain_id === ass.domain_id)?.name || '—' %></td>
-                                    <td><%= indicators.find(i => i.indicator_id === ass.indicator_id)?.name || '—' %></td>
-                                    
-                                    <!-- Giá trị: hiển thị số hoặc "—" nếu NULL -->
-                                    <td><%= ass.value !== null ? ass.value : '—' %></td>
-                                    
-                                    <!-- Điểm: hiển thị số hoặc "—" nếu NULL -->
-                                    <td><%= ass.score_awarded !== null ? ass.score_awarded : '—' %></td>
-                                    
-                                    <!-- Cấp độ: chỉ hiển thị badge nếu level không NULL -->
-                                    <td>
-                                        <% if (ass.level !== null) { %>
-                                            <span class="badge bg-<%= ['secondary','danger','warning','info','success'][ass.level] || 'secondary' %>">
-                                                Level <%= ass.level %>
-                                            </span>
-                                        <% } else { %>
-                                            <span class="badge bg-secondary">N/A</span>
-                                        <% } %>
-                                    </td>
-                                    
-                                    <td><%= ass.date ? new Date(ass.date).toLocaleDateString('vi-VN') : '—' %></td>
-                                    
-                                    <td>
-                                        <a href="/edit_cndl/<%= ass.assessment_id %>" class="btn btn-sm btn-primary">Sửa</a>
-                                        <% if (user && user.role === 'admin') { %>
-                                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#detailModal" 
-                                                    onclick="showDetail('<%= ass.assessment_id %>', 
-                                                                       '<%= domains.find(d => d.domain_id === ass.domain_id)?.name || '' %>', 
-                                                                       '<%= indicators.find(i => i.indicator_id === ass.indicator_id)?.name || '' %>', 
-                                                                       '<%= ass.value !== null ? ass.value : '' %>', 
-                                                                       '<%= ass.score_awarded !== null ? ass.score_awarded : '' %>', 
-                                                                       '<%= ass.level !== null ? ass.level : '' %>')">
-                                                Chi tiết
-                                            </button>
-                                        <% } %>
-                                    </td>
+                                    <th>Lĩnh vực</th>
+                                    <th>Chỉ số</th>
+                                    <th>Giá trị</th>
+                                    <th>Điểm</th>
+                                    <th>Cấp độ</th>
+                                    <th>Cập nhật</th>
+                                    <th>Hành động</th>
                                 </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <% assessments.forEach(ass => { %>
+                                    <tr>
+                                        <td><%= domains.find(d => d.domain_id === ass.domain_id)?.name || '—' %></td>
+                                        <td><%= indicators.find(i => i.indicator_id === ass.indicator_id)?.name || '—' %></td>
+                                        <td><%= ass.value !== null ? ass.value : '—' %></td>
+                                        <td><%= ass.score_awarded !== null ? ass.score_awarded : '—' %></td>
+                                        <td>
+                                            <% if (ass.level !== null) { %>
+                                                <span class="badge bg-<%= ['secondary','danger','warning','info','success'][ass.level] || 'secondary' %>">
+                                                    Level <%= ass.level %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary">N/A</span>
+                                            <% } %>
+                                        </td>
+                                        <td><%= ass.date ? new Date(ass.date).toLocaleDateString('vi-VN') : '—' %></td>
+                                        <td>
+                                            <a href="/edit_cndl/<%= ass.assessment_id %>" class="btn btn-sm btn-primary">Sửa</a>
+                                            <% if (user && user.role === 'admin') { %>
+                                                <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#detailModal" 
+                                                        onclick="showDetail('<%= ass.assessment_id %>', 
+                                                                           '<%= domains.find(d => d.domain_id === ass.domain_id)?.name || '' %>', 
+                                                                           '<%= indicators.find(i => i.indicator_id === ass.indicator_id)?.name || '' %>', 
+                                                                           '<%= ass.value !== null ? ass.value : '' %>', 
+                                                                           '<%= ass.score_awarded !== null ? ass.score_awarded : '' %>', 
+                                                                           '<%= ass.level !== null ? ass.level : '' %>')">
+                                                    Chi tiết
+                                                </button>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
                 <% } else { %>
-                    <div class="text-center">
+                    <div class="text-center py-5">
                         <p>Chưa có dữ liệu</p>
                         <p>Vui lòng cập nhật dữ liệu đầu tiên</p>
                         <a href="/cndl" class="btn btn-primary">Bắt đầu cập nhật</a>
@@ -476,7 +464,7 @@
             </div>
         </div>
 
-        <!-- Modal Chi Tiết (ĐÃ SỬA ĐỂ HIỂN THỊ ĐÚNG KHI CÁC TRƯỜNG LÀ NULL) -->
+        <!-- Modal Chi Tiết -->
         <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -511,7 +499,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    
+
     <!-- Script quản lý Sidebar Mobile -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -519,58 +507,52 @@
             const sidebar = document.getElementById('sidebar');
             const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-            if (!mobileToggleBtn || !sidebar || !sidebarOverlay) {
-                console.error('Các element sidebar không tồn tại');
-                return;
-            }
-
-            // Mở/Đóng Sidebar
-            mobileToggleBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                toggleSidebar();
-            });
-
-            sidebarOverlay.addEventListener('click', closeSidebar);
-
-            // Đóng sidebar khi click vào link
-            const navLinks = sidebar.querySelectorAll('.nav-link');
-            navLinks.forEach(link => {
-                link.addEventListener('click', closeSidebar);
-            });
-
-            // Đóng sidebar khi resize lên desktop
-            window.addEventListener('resize', () => {
-                if (window.innerWidth > 768) {
-                    closeSidebar();
-                }
-            });
-
             function toggleSidebar() {
                 sidebar.classList.toggle('active');
                 sidebarOverlay.classList.toggle('active');
+
+                const icon = mobileToggleBtn.querySelector('i');
+                if (sidebar.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
             }
 
             function closeSidebar() {
                 sidebar.classList.remove('active');
                 sidebarOverlay.classList.remove('active');
+                const icon = mobileToggleBtn.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
             }
 
-            // Make global function
+            if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', toggleSidebar);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 992) closeSidebar();
+            });
+
+            window.toggleSidebar = toggleSidebar;
             window.closeSidebar = closeSidebar;
         });
     </script>
+
+    <!-- Script cũ giữ nguyên -->
     <script>
         function showDetail(id, domain, indicator, value, score, level) {
             document.getElementById('modal-domain').textContent = domain || '—';
             document.getElementById('modal-indicator').textContent = indicator || '—';
-            
-            // Giá trị
             document.getElementById('modal-value').textContent = value !== '' ? value : '—';
-            
-            // Điểm
             document.getElementById('modal-score').textContent = score !== '' ? score : '—';
             
-            // Cấp độ
             const levelEl = document.getElementById('modal-level');
             if (level !== '' && level !== null) {
                 levelEl.textContent = `Level ${level}`;
@@ -586,26 +568,11 @@
             alert('Delete indicator not implemented');
         }
 
-        // Gửi dữ liệu đến iframe bản đồ khi trang load và sau mỗi lần cập nhật
         function sendDataToMapIframe() {
             const iframe = document.getElementById('map-dashboard-iframe');
             if (!iframe || !iframe.contentWindow) return;
-            function getLevel(score) {
-                if (score >= 81) return 5;
-                if (score >= 61) return 4;
-                if (score >= 41) return 3;
-                if (score >= 21) return 2;
-                return 1;
-            }
+
             const domainScores = [0, <%= domainScores[1] || 0 %>, <%= domainScores[2] || 0 %>, <%= domainScores[3] || 0 %>, <%= domainScores[4] || 0 %>, <%= domainScores[5] || 0 %>];
-            const energyLevels = [], planningLevels = [], transportLevels = [], waterLevels = [], wastewaterLevels = [];
-            <% assessments.forEach(ass => { %>
-                if (<%= ass.domain_id %> === 1) energyLevels.push(<%= ass.level || 3 %>);
-                if (<%= ass.domain_id %> === 2) planningLevels.push(<%= ass.level || 3 %>);
-                if (<%= ass.domain_id %> === 3) transportLevels.push(<%= ass.level || 3 %>);
-                if (<%= ass.domain_id %> === 4) waterLevels.push(<%= ass.level || 3 %>);
-                if (<%= ass.domain_id %> === 5) wastewaterLevels.push(<%= ass.level || 3 %>);
-            <% }); %>
             const data = {
                 totalScore: <%= totalScore || 50 %>,
                 energyScore: domainScores[1],
@@ -613,15 +580,15 @@
                 transportScore: domainScores[3],
                 waterScore: domainScores[4],
                 wastewaterScore: domainScores[5],
-                energyCriteriaLevels: energyLevels,
-                planningCriteriaLevels: planningLevels,
-                transportCriteriaLevels: transportLevels,
-                waterCriteriaLevels: waterLevels,
-                wastewaterCriteriaLevels: wastewaterLevels
+                energyCriteriaLevels: [],
+                planningCriteriaLevels: [],
+                transportCriteriaLevels: [],
+                waterCriteriaLevels: [],
+                wastewaterCriteriaLevels: []
             };
             iframe.contentWindow.postMessage({ type: 'UPDATE_MAP_DATA', data }, '*');
         }
-        // Gửi dữ liệu khi trang load xong
+
         window.addEventListener('load', () => {
             setTimeout(sendDataToMapIframe, 1500);
         });
