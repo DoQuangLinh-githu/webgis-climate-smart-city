@@ -30,10 +30,9 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #f8fafc;
             min-height: 100vh;
-            overflow-x: hidden;
         }
 
-        /* ================ SIDEBAR RESPONSIVE ================ */
+        /* ================ SIDEBAR - RESPONSIVE ================ */
         .sidebar {
             position: fixed;
             left: 0;
@@ -43,9 +42,22 @@
             background: #0f172a;
             padding: 32px 24px;
             overflow-y: auto;
-            z-index: 1050;
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        /* Mobile: Sidebar ẩn mặc định */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+            }
+
+            /* Sidebar hiển thị khi active */
+            .sidebar.active {
+                transform: translateX(0);
+            }
         }
 
         .sidebar-header {
@@ -85,6 +97,7 @@
             align-items: center;
             gap: 12px;
             transition: all 0.25s ease;
+            cursor: pointer;
         }
 
         .nav-link.active {
@@ -120,72 +133,82 @@
             border: 1px solid rgba(59, 130, 246, 0.3);
         }
 
-        /* Mobile Overlay */
-        .mobile-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1040;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .mobile-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        /* Mobile Toggle Button */
+        /* ================ MOBILE TOGGLE BUTTON ================ */
         .mobile-toggle {
             position: fixed;
             top: 20px;
-            right: 20px;
-            z-index: 1100;
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            background: rgba(59, 130, 246, 0.95);
-            color: white;
+            left: 20px;
+            z-index: 1001;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
             border: none;
-            font-size: 1.6rem;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+            color: white !important;
+            font-size: 1.3rem;
             display: none;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .mobile-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+        }
+
+        .mobile-toggle:active {
+            transform: scale(0.95);
         }
 
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.active {
-                transform: translateX(0);
-            }
             .mobile-toggle {
                 display: flex;
             }
         }
 
-        /* Main Content */
+        /* ================ BACKDROP/OVERLAY ================ */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-overlay {
+                display: block !important;
+            }
+        }
+
+        /* ================ MAIN CONTENT - RESPONSIVE ================ */
         .main-content {
             margin-left: 280px;
             padding: 30px;
             min-height: 100vh;
-            transition: margin-left 0.4s ease;
+            transition: margin-left 0.3s ease;
         }
 
         @media (max-width: 768px) {
             .main-content {
-                margin-left: 0 !important;
-                padding: 20px 15px;
+                margin-left: 0;
+                padding: 80px 20px 30px 20px;
             }
         }
 
-        /* ================ PAGE HEADER ================ */
         .page-header {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(59, 130, 246, 0.4);
@@ -195,6 +218,13 @@
             backdrop-filter: blur(10px);
             position: relative;
             overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 20px;
+                border-radius: 16px;
+            }
         }
 
         .page-header::before {
@@ -216,6 +246,12 @@
             margin-bottom: 10px;
         }
 
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+        }
+
         .control-panel, .field-card, .qr-section {
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(59, 130, 246, 0.3);
@@ -226,6 +262,13 @@
             box-shadow: 0 8px 32px rgba(0,0,0,0.2);
         }
 
+        @media (max-width: 768px) {
+            .control-panel, .field-card, .qr-section {
+                padding: 15px;
+                border-radius: 16px;
+            }
+        }
+
         .field-header {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
@@ -233,6 +276,14 @@
             border-radius: 16px 16px 0 0;
             margin: -25px -25px 20px -25px;
             font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .field-header {
+                padding: 12px 15px;
+                margin: -15px -15px 15px -15px;
+                font-size: 0.95rem;
+            }
         }
 
         .progress {
@@ -257,58 +308,89 @@
 
         .stats .card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 12px 30px rgba(59,130,246,0.3);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
         }
 
         .stats .card h2 {
-            font-size: 2.2rem;
-            font-weight: 900;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .stats .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .stats .card {
+                padding: 15px;
+            }
+
+            .stats .card h2 {
+                font-size: 1.5rem;
+            }
+
+            .stats .card p {
+                font-size: 0.85rem;
+            }
         }
 
         .qr-section {
-            max-width: 700px;
-            margin: 60px auto;
             text-align: center;
-            padding: 50px 40px;
+            padding: 50px 25px;
         }
 
         .qr-section img {
-            width: 240px;
-            height: 240px;
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
-            margin: 25px 0;
-            transition: transform 0.4s;
-        }
-
-        .qr-section img:hover {
-            transform: scale(1.08);
+            max-width: 250px;
+            width: 100%;
+            height: auto;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
         }
 
         .qr-title {
-            font-size: 2.4rem;
-            font-weight: 900;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 15px 0;
         }
 
-        .text-muted { color: #94a3b8 !important; }
         .lead, p, h1, h2, h3, h4, h5, h6, strong { color: #f8fafc !important; }
+
+        /* ================ SCROLLBAR STYLING ================ */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.8);
+        }
     </style>
 </head>
 <body>
 
-    <!-- Mobile Overlay -->
-    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
-
     <!-- Mobile Toggle Button -->
-    <button class="mobile-toggle d-md-none" id="mobileToggle" onclick="toggleSidebar()">
+    <button class="mobile-toggle btn btn-primary shadow-lg" id="mobileToggleBtn" aria-label="Toggle navigation">
         <i class="fas fa-bars"></i>
     </button>
+
+    <!-- Sidebar Overlay (Backdrop) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
@@ -319,19 +401,19 @@
 
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link active" href="/"><i class="fas fa-home"></i> Trang Chủ</a>
+                <a class="nav-link active" href="/" onclick="closeSidebar()"><i class="fas fa-home"></i> Trang Chủ</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a>
+                <a class="nav-link" href="/login" onclick="closeSidebar()"><i class="fas fa-sign-in-alt"></i> Đăng Nhập</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/register"><i class="fas fa-user-plus"></i> Đăng Ký</a>
+                <a class="nav-link" href="/register" onclick="closeSidebar()"><i class="fas fa-user-plus"></i> Đăng Ký</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/about"><i class="fas fa-info-circle"></i> Giới Thiệu</a>
+                <a class="nav-link" href="/about" onclick="closeSidebar()"><i class="fas fa-info-circle"></i> Giới Thiệu</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/contact"><i class="fas fa-envelope"></i> Liên Hệ</a>
+                <a class="nav-link" href="/contact" onclick="closeSidebar()"><i class="fas fa-envelope"></i> Liên Hệ</a>
             </li>
         </ul>
 
@@ -344,7 +426,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="main-content" id="mainContent">
+    <main class="main-content">
         <!-- Page Header -->
         <div class="page-header animate__animated animate__fadeIn">
             <h1 class="page-title"><i class="fas fa-cloud-sun-rain me-3"></i>TRANG CHỦ</h1>
@@ -414,7 +496,7 @@
             <% } %>
         </div>
 
-        <!-- Bản đồ -->
+        <!-- PHẦN BẢN ĐỒ -->
         <div class="animate__animated animate__fadeInUp">
             <div style="margin: 3rem 0; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); background: var(--glass); backdrop-filter: blur(10px); border: 1px solid rgba(59,130,246,0.3);">
                 <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 2.2rem 1.5rem; text-align: center; color: white;">
@@ -454,64 +536,82 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script điều khiển Sidebar trên Mobile -->
+    <!-- Script quản lý Sidebar Mobile -->
     <script>
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('mobileOverlay');
-            const mainContent = document.getElementById('mainContent');
+        const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-            sidebar.classList.toggle('active');
-            overlay.classList.toggle('active');
+        // Mở/Đóng Sidebar
+        mobileToggleBtn.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
 
-            if (sidebar.classList.contains('active')) {
-                document.body.style.overflow = 'hidden';
-            } else {
-                document.body.style.overflow = '';
-            }
-        }
-
-        // Đóng menu khi click vào link (trên mobile)
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                if (window.innerWidth <= 768) {
-                    const sidebar = document.getElementById('sidebar');
-                    const overlay = document.getElementById('mobileOverlay');
-                    sidebar.classList.remove('active');
-                    overlay.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            });
+        // Đóng sidebar khi click vào link
+        const navLinks = sidebar.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', closeSidebar);
         });
 
-        // Đóng menu khi thay đổi kích thước màn hình
+        // Đóng sidebar khi resize lên desktop
         window.addEventListener('resize', () => {
             if (window.innerWidth > 768) {
-                const sidebar = document.getElementById('sidebar');
-                const overlay = document.getElementById('mobileOverlay');
-                sidebar.classList.remove('active');
-                overlay.classList.remove('active');
-                document.body.style.overflow = '';
+                closeSidebar();
             }
         });
 
-        // Gửi dữ liệu đến iframe bản đồ
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        }
+    </script>
+
+    <!-- Script gửi dữ liệu đến iframe bản đồ -->
+    <script>
         function sendDataToMapIframe() {
             const iframe = document.getElementById('map-dashboard-iframe');
             if (!iframe || !iframe.contentWindow) return;
+            
+            function getLevel(score) {
+                if (score >= 81) return 5;
+                if (score >= 61) return 4;
+                if (score >= 41) return 3;
+                if (score >= 21) return 2;
+                return 1;
+            }
 
             const domainScores = [0, <%= domainScores[1] || 0 %>, <%= domainScores[2] || 0 %>, <%= domainScores[3] || 0 %>, <%= domainScores[4] || 0 %>, <%= domainScores[5] || 0 %>];
+            const energyLevels = [], planningLevels = [], transportLevels = [], waterLevels = [], wastewaterLevels = [];
+            
+            <% assessments.forEach(ass => { %>
+                if (<%= ass.domain_id %> === 1) energyLevels.push(<%= ass.level || 3 %>);
+                if (<%= ass.domain_id %> === 2) planningLevels.push(<%= ass.level || 3 %>);
+                if (<%= ass.domain_id %> === 3) transportLevels.push(<%= ass.level || 3 %>);
+                if (<%= ass.domain_id %> === 4) waterLevels.push(<%= ass.level || 3 %>);
+                if (<%= ass.domain_id %> === 5) wastewaterLevels.push(<%= ass.level || 3 %>);
+            <% }); %>
+            
             const data = {
                 totalScore: <%= totalScore || 50 %>,
                 energyScore: domainScores[1],
                 planningScore: domainScores[2],
                 transportScore: domainScores[3],
                 waterScore: domainScores[4],
-                wastewaterScore: domainScores[5]
+                wastewaterScore: domainScores[5],
+                energyCriteriaLevels: energyLevels,
+                planningCriteriaLevels: planningLevels,
+                transportCriteriaLevels: transportLevels,
+                waterCriteriaLevels: waterLevels,
+                wastewaterCriteriaLevels: wastewaterLevels
             };
             iframe.contentWindow.postMessage({ type: 'UPDATE_MAP_DATA', data }, '*');
         }
 
+        // Gửi dữ liệu khi trang load xong
         window.addEventListener('load', () => {
             setTimeout(sendDataToMapIframe, 1500);
         });
