@@ -596,11 +596,21 @@
 
         // ==================== NÚT XUẤT BÁO CÁO TỔNG HỢP (Tab 2) ====================
         document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
+            // Chuyển sang tab 2 trước
+            switchTab(2);
+
+            // Sau đó xuất báo cáo
             const selectedYears = Array.from(document.getElementById('yearFilter3').selectedOptions)
                                        .map(opt => opt.value)
                                        .join(',');
 
             const linhvuc = document.getElementById('linhvucFilter3').value || '';
+
+            // Kiểm tra xem người dùng có chọn năm không
+            if (!selectedYears) {
+                alert('Vui lòng chọn ít nhất một năm để xuất báo cáo!');
+                return;
+            }
 
             showLoading();
             const url = `/export/comprehensive?year=${encodeURIComponent(selectedYears)}&linhvuc=${encodeURIComponent(linhvuc)}`;
