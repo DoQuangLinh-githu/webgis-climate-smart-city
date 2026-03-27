@@ -2888,7 +2888,7 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (FIX CỘT indicator_code + AN TOÀN) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (PHIÊN BẢN CUỐI - KHỚP VỚI CẤU TRÚC BẢNG) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
@@ -2899,7 +2899,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const city = 'TP. Hồ Chí Minh';
 
-    // 1. Lấy dữ liệu assessments để tính điểm
+    // 1. Lấy dữ liệu tính điểm theo lĩnh vực
     const assessmentsRes = await pool.query(`
       SELECT 
         a.domain_id,
@@ -2915,7 +2915,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const assessments = assessmentsRes.rows || [];
 
-    // 2. Tính điểm từng lĩnh vực
+    // 2. Tính điểm từng lĩnh vực và tổng điểm
     const domainScores = {};
     const domainMaxScores = {};
 
@@ -2930,19 +2930,19 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
 
-    // 3. Lấy chi tiết chỉ số (sửa bỏ indicator_code)
+    // 3. Lấy chi tiết chỉ số (dùng đúng cột có trong bảng Indicators)
     const detailRes = await pool.query(`
       SELECT 
-        a.indicator_id::text AS stt,                    -- dùng indicator_id thay vì indicator_code
+        a.indicator_id::text AS stt,
         d.name AS linh_vuc,
         i.name AS chi_so,
-        COALESCE(i.description, a.description, '') AS mo_ta_chi_so,
+        COALESCE(i.recipe_description, a.description, '') AS mo_ta_chi_so,   -- dùng recipe_description
         a.value AS gia_tri_thuc_te,
         a.unit_code AS don_vi,
         a.score_awarded AS diem_dat_duoc,
         a.level AS cap_do,
         '' AS don_vi_cung_cap,
-        COALESCE(a.description, '') AS luu_y
+        COALESCE(a.description, i.recipe_description, '') AS luu_y
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       LEFT JOIN Indicators i ON a.indicator_id = i.indicator_id
