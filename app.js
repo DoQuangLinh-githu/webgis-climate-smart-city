@@ -3209,6 +3209,126 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     res.status(500).send('Lỗi khi xuất báo cáo: ' + err.message);
   }
 });
+// ==================== XUẤT BÁO CÁO TỔNG HỢP - EXCEL (ĐẸP & ĐẦY ĐỦ) ====================
+app.get('/export/comprehensive/excel', authenticateToken, async (req, res) => {
+  try {
+    const yearsParam = req.query.year || new Date().getFullYear().toString();
+    const linhvucFilter = req.query.linhvuc || '';
+    let years = yearsParam.split(',').map(y => parseInt(y.trim())).filter(y => !isNaN(y));
+
+    if (years.length === 0) years.push(new Date().getFullYear());
+
+    const city = 'TP. Hồ Chí Minh';
+    const year = years[0];
+
+    const metrics = await calculateClimateSmartScores(pool, city, year);
+    const { totalScore, domainScores, overallLevel, overallDescription, domains } = metrics;
+
+    const domainNames = {};
+    domains.forEach(d => {
+      domainNames[d.domain_id] = d.name || `Lĩnh vực ${d.domain_id}`;
+    });
+
+    const ExcelJS = require('exceljs');
+    const workbook = new ExcelJS.Workbook();
+
+    // ==================== SHEET 1: TRANG BÌA ====================
+    const cover = workbook.addWorksheet('Trang Bìa');
+    cover.mergeCells('A1:H25');
+    const titleCell = cover.getCell('A1');
+    titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
+    titleCell.font = { name: 'Calibri', size: 24, bold: true, color: { argb: 'FF1E40AF' } };
+    titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+    cover.getCell('A28').value = `Năm đánh giá: ${year}`;
+    cover.getCell('A28').font = { name: 'Calibri', size: 14, bold: true };
+
+    cover.getCell('A30').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
+    cover.getCell('A30').font = { name: 'Calibri', size: 13 };
+
+    // ==================== SHEET 2: TỔNG QUAN ====================
+    const summary = workbook.addWorksheet('Tổng Quan');
+    summary.columns = [
+      { width: 35 }, 
+      { width: 20 }, 
+      { width: 20 }, 
+      { width: 18 }
+    ];
+
+    summary.addRow(['BÁO CÁO ĐÁNH GIÁ CLIMATE SMART CITY']).font = { name: 'Calibri', size: 16, bold: true };
+    summary.mergeCells('A1:D1');
+
+    summary.addRow(['']);
+    const totalRow = summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 100', `${totalScore}%`]);
+    totalRow.getCell(2).font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF166534' } };
+
+    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`]);
+    const descRow = summary.addRow(['ĐÁNH GIÁ', overallDescription]);
+    descRow.getCell(2).alignment = { wrapText: true };
+
+    summary.addRow(['']);
+    summary.addRow(['ĐIỂM CHI TIẾT THEO 5 LĨNH VỰC']);
+
+    const headerRow = summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Tỷ lệ (%)']);
+    headerRow.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+
+    for (let i = 1; i <= 5; i++) {
+      const score = domainScores[i] || 0;
+      const name = domainNames[i] || `Lĩnh vực ${i}`;
+      summary.addRow([name, score.toFixed(2), `${totalScore}%`]);
+    }
+
+    // ==================== SHEET 3: CHI TIẾT CHỈ SỐ ====================
+    const detailRes = await pool.query(`
+      SELECT m.stt, m.loai_so_lieu, m.linh_vuc, m.chi_so, m.mo_ta AS mo_ta_chi_so,
+             m.don_vi, m.don_vi_cung_cap, m.luu_y,
+             a.value AS gia_tri_thuc_te, a.score_awarded AS diem_dat_duoc, a.level AS cap_do
+      FROM metadata_chi_so m
+      LEFT JOIN Assessments_Template a 
+        ON m.id = a.indicator_id 
+        AND a.city = $1 AND a.year = $2
+      WHERE ($3 = '' OR m.linh_vuc = $3)
+      ORDER BY m.linh_vuc, m.stt
+    `, [city, year, linhvucFilter]);
+
+    const detailData = detailRes.rows || [];
+
+    if (detailData.length > 0) {
+      const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
+      detailSheet.columns = [
+        { header: 'STT', key: 'stt', width: 8 },
+        { header: 'Loại số liệu', key: 'loai_so_lieu', width: 20 },
+        { header: 'Lĩnh vực', key: 'linh_vuc', width: 25 },
+        { header: 'Chỉ số', key: 'chi_so', width: 40 },
+        { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 70 },
+        { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
+        { header: 'Đơn vị', key: 'don_vi', width: 15 },
+        { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 },
+        { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
+        { header: 'Cấp độ', key: 'cap_do', width: 12 },
+        { header: 'Lưu ý', key: 'luu_y', width: 45 }
+      ];
+
+      const header = detailSheet.getRow(1);
+      header.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+      header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+
+      detailData.forEach(row => detailSheet.addRow(row));
+    }
+
+    // Gửi file
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=Baocao_ClimateSmart_${year}_Excel_${Date.now()}.xlsx`);
+
+    await workbook.xlsx.write(res);
+    res.end();
+
+  } catch (err) {
+    console.error('Lỗi xuất báo cáo Excel:', err.message);
+    res.status(500).send('Lỗi khi xuất báo cáo Excel: ' + err.message);
+  }
+});
 // Tuyến đường GET /lichsu
 app.get('/lichsu', authenticateToken, async (req, res) => {
   try {

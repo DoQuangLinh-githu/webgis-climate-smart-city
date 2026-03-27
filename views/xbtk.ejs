@@ -106,9 +106,17 @@
             text-align: center;
         }
 
-        .btn-primary { background: linear-gradient(90deg, var(--primary), var(--secondary)); border: none; border-radius: 30px; padding: 14px 32px; font-weight: 600; }
-        .btn-success { background-color: #10b981; border: none; }
-        .btn-info { background-color: #06b6d4; border: none; }
+        .btn-export {
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
 
         .loading-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.85);
@@ -178,20 +186,13 @@
             <p class="lead">Xuất báo cáo tổng hợp và mô tả chỉ số Climate Smart City TP. Hồ Chí Minh</p>
         </div>
 
-        <% if (error) { %>
-            <div class="alert alert-danger alert-dismissible fade show"><%= error %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-        <% } %>
-        <% if (success) { %>
-            <div class="alert alert-success alert-dismissible fade show"><%= success %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-        <% } %>
-
-        <!-- === BÁO CÁO TỔNG HỢP (WORD) === -->
+        <!-- BÁO CÁO TỔNG HỢP -->
         <div class="field-card">
             <div class="field-header">
-                <i class="fas fa-file-word me-2"></i>Báo Cáo Tổng Hợp (Word)
+                <i class="fas fa-file-export me-2"></i>Báo Cáo Tổng Hợp
             </div>
             <div class="p-4">
-                <div class="row g-4">
+                <div class="row g-4 align-items-end">
                     <div class="col-md-5">
                         <label class="form-label fw-semibold">Năm đánh giá</label>
                         <select id="yearFilter3" class="form-select" multiple style="height: 160px;">
@@ -207,16 +208,21 @@
                             <option value="">Tất cả lĩnh vực</option>
                         </select>
                     </div>
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button id="exportComprehensiveBtn" class="btn btn-primary w-100 py-3">
-                            <i class="fas fa-file-export me-2"></i>Xuất Báo Cáo Word
-                        </button>
+                    <div class="col-md-2">
+                        <div class="d-grid gap-2">
+                            <button id="exportWordBtn" class="btn btn-primary btn-export">
+                                <i class="fas fa-file-word me-2"></i>Xuất Word
+                            </button>
+                            <button id="exportExcelBtn" class="btn btn-success btn-export">
+                                <i class="fas fa-file-excel me-2"></i>Xuất Excel
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- === XUẤT MÔ TẢ CHỈ SỐ (Tab 1) === -->
+        <!-- XUẤT MÔ TẢ CHỈ SỐ -->
         <div class="field-card">
             <div class="field-header">
                 <i class="fas fa-list me-2"></i>Xuất Mô Tả Chỉ Số
@@ -280,10 +286,10 @@
 
                 <!-- Nút xuất -->
                 <div class="mt-4 pt-4 border-top d-flex flex-wrap gap-3 justify-content-end">
-                    <button id="exportMetaCsv1" class="btn btn-info">
+                    <button id="exportMetaCsv1" class="btn btn-info btn-export">
                         <i class="fas fa-file-csv fa-lg me-2"></i>Xuất CSV
                     </button>
-                    <button id="exportMetaExcel1" class="btn btn-success">
+                    <button id="exportMetaExcel1" class="btn btn-success btn-export">
                         <i class="fas fa-file-excel fa-lg me-2"></i>Xuất Excel
                     </button>
                 </div>
@@ -293,10 +299,17 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
-        function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        function showLoading() { 
+            document.getElementById('loadingOverlay').classList.add('show'); 
+        }
+        function hideLoading() { 
+            document.getElementById('loadingOverlay').classList.remove('show'); 
+        }
+        function toggleSidebar() { 
+            document.getElementById('sidebar').classList.toggle('active'); 
+        }
 
+        // Load filter options
         async function loadFilterOptions() {
             try {
                 const res = await fetch('/api/metadata/filters');
@@ -306,7 +319,7 @@
                 const linhvuc3 = document.getElementById('linhvucFilter3');
                 linhvuc.forEach(v => { if (v) linhvuc3.appendChild(new Option(v, v)); });
 
-                // Load cho Tab 1
+                // Load cho Xuất Mô Tả Chỉ Số
                 ['donviFilter1', 'linhvucFilter1'].forEach(id => {
                     const el = document.getElementById(id);
                     if (!el) return;
@@ -356,7 +369,8 @@
         }
 
         // ====================== XỬ LÝ NÚT XUẤT ======================
-        document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
+        // Xuất Word
+        document.getElementById('exportWordBtn').addEventListener('click', () => {
             const years = Array.from(document.getElementById('yearFilter3').selectedOptions)
                                .map(opt => opt.value).join(',');
             const linhvuc = document.getElementById('linhvucFilter3').value || '';
@@ -366,6 +380,18 @@
             setTimeout(hideLoading, 4000);
         });
 
+        // Xuất Excel cho Báo cáo Tổng Hợp
+        document.getElementById('exportExcelBtn').addEventListener('click', () => {
+            const years = Array.from(document.getElementById('yearFilter3').selectedOptions)
+                               .map(opt => opt.value).join(',');
+            const linhvuc = document.getElementById('linhvucFilter3').value || '';
+
+            showLoading();
+            window.location.href = `/export/comprehensive/excel?year=${encodeURIComponent(years)}&linhvuc=${encodeURIComponent(linhvuc)}`;
+            setTimeout(hideLoading, 4000);
+        });
+
+        // Xuất CSV & Excel cho Mô Tả Chỉ Số
         document.getElementById('exportMetaCsv1').addEventListener('click', () => {
             showLoading();
             window.location.href = `/export/metadata/csv`;
