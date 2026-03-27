@@ -2996,7 +2996,7 @@ async function calculateClimateSmartScores(pool, city, year) {
     client.release();
   }
 }
-// ==================== XUẤT BÁO CÁO TỔNG HỢP - PHIÊN BẢN ĐẸP (Calibri 13) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP DẠNG WORD - CALIBRI 13 ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
@@ -3008,113 +3008,160 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     const city = 'TP. Hồ Chí Minh';
     const year = years[0];
 
-    // Gọi hàm chung (đã có từ lần trước)
+    // Gọi hàm tính điểm chung (đã có từ trước)
     const metrics = await calculateClimateSmartScores(pool, city, year);
     const { totalScore, domainScores, overallLevel, overallDescription, domains } = metrics;
 
     const domainNames = {};
-    domains.forEach(d => domainNames[d.domain_id] = d.name);
-
-    const ExcelJS = require('exceljs');
-    const workbook = new ExcelJS.Workbook();
-
-    // ====================== SHEET 1: TRANG BÌA (Đẹp & Chuyên nghiệp) ======================
-    const cover = workbook.addWorksheet('Trang Bìa');
-
-    // Set font mặc định Calibri 13 cho toàn workbook
-    workbook.properties.defaultFont = {
-      name: 'Calibri',
-      size: 13,
-      color: { argb: 'FF1F2328' }
-    };
-
-    cover.mergeCells('A1:H30');
-    const titleCell = cover.getCell('A1');
-    titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
-    titleCell.font = { name: 'Calibri', size: 26, bold: true, color: { argb: 'FF1E3A8A' } };
-    titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-
-    cover.getCell('A32').value = `Năm đánh giá: ${year}`;
-    cover.getCell('A32').font = { name: 'Calibri', size: 14, bold: true };
-
-    cover.getCell('A34').value = `Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
-    cover.getCell('A34').font = { name: 'Calibri', size: 13 };
-
-    // Thêm logo hoặc dòng phân cách (nếu có logo, bạn có thể insert image sau)
-
-    // ====================== SHEET 2: TỔNG QUAN (Trang trí đẹp) ======================
-    const summary = workbook.addWorksheet('Tổng Quan');
-
-    // Căn chỉnh cột
-    summary.columns = [
-      { width: 35 }, 
-      { width: 20 }, 
-      { width: 20 }, 
-      { width: 18 }
-    ];
-
-    // Tiêu đề chính
-    const header1 = summary.addRow(['BÁO CÁO ĐÁNH GIÁ CLIMATE SMART CITY']);
-    header1.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FF1E3A8A' } };
-    header1.alignment = { horizontal: 'center' };
-    summary.mergeCells('A1:D1');
-
-    summary.addRow(['']);
-
-    // Điểm tổng hợp
-    const totalRow = summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 100', `${totalScore}%`]);
-    totalRow.getCell(1).font = { name: 'Calibri', size: 14, bold: true };
-    totalRow.getCell(2).font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF15803D' } };
-    totalRow.getCell(4).font = { name: 'Calibri', size: 14, bold: true };
-
-    summary.addRow(['']);
-
-    // Cấp độ & Đánh giá
-    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`]);
-    const descRow = summary.addRow(['ĐÁNH GIÁ', overallDescription]);
-    descRow.getCell(2).alignment = { wrapText: true };
-    descRow.getCell(2).font = { name: 'Calibri', size: 13 };
-
-    summary.addRow(['']);
-
-    // Bảng điểm 5 lĩnh vực
-    const tableHeader = summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
-    tableHeader.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
-    tableHeader.eachCell(cell => {
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
-      cell.alignment = { horizontal: 'center' };
-      cell.border = {
-        top: { style: 'thin' },
-        left: { style: 'thin' },
-        bottom: { style: 'thin' },
-        right: { style: 'thin' }
-      };
+    domains.forEach(d => {
+      domainNames[d.domain_id] = d.name || `Lĩnh vực ${d.domain_id}`;
     });
 
-    for (let i = 1; i <= 5; i++) {
-      const score = domainScores[i] || 0;
-      const domainName = domainNames[i] || `Lĩnh vực ${i}`;
-      const percent = 100; // vì tổng đã được nhân trọng số
+    // ====================== TẠO DOCUMENT WORD ======================
+    const {
+      Document, Paragraph, TextRun, Table, TableRow, TableCell,
+      HeadingLevel, AlignmentType, BorderStyle, WidthType,
+      Packer
+    } = require('docx');
 
-      const row = summary.addRow([domainName, score.toFixed(2), '100', `${totalScore}%`]);
-      row.eachCell(cell => {
-        cell.border = {
-          top: { style: 'thin' },
-          left: { style: 'thin' },
-          bottom: { style: 'thin' },
-          right: { style: 'thin' }
-        };
-        cell.font = { name: 'Calibri', size: 13 };
-      });
-    }
+    const doc = new Document({
+      styles: {
+        paragraphStyles: [
+          {
+            id: "Normal",
+            name: "Normal",
+            run: { font: "Calibri", size: 26 }   // 13pt = 26 half-points
+          }
+        ]
+      }
+    });
 
-    // ====================== SHEET 3: CHI TIẾT CHỈ SỐ (Đẹp hơn) ======================
+    // ------------------- Trang bìa -------------------
+    doc.addSection({
+      children: [
+        new Paragraph({
+          text: "BÁO CÁO TỔNG HỢP ĐÁNH GIÁ",
+          heading: HeadingLevel.HEADING_1,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 200 }
+        }),
+        new Paragraph({
+          text: "CLIMATE SMART CITY",
+          heading: HeadingLevel.HEADING_1,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 100 }
+        }),
+        new Paragraph({
+          text: "TP. HỒ CHÍ MINH",
+          heading: HeadingLevel.HEADING_1,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        }),
+
+        new Paragraph({
+          text: `Năm đánh giá: ${year}`,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 100 }
+        }),
+        new Paragraph({
+          text: `Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN', {
+            day: '2-digit', month: '2-digit', year: 'numeric'
+          })}`,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 300 }
+        }),
+      ]
+    });
+
+    // ------------------- Phần Tổng Quan -------------------
+    doc.addSection({
+      children: [
+        new Paragraph({
+          text: "TỔNG QUAN ĐÁNH GIÁ",
+          heading: HeadingLevel.HEADING_2,
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 300, after: 200 }
+        }),
+
+        // Điểm tổng hợp
+        new Paragraph({
+          children: [
+            new TextRun({ text: "ĐIỂM TỔNG HỢP: ", bold: true, size: 28 }),
+            new TextRun({ text: `${totalScore}`, bold: true, size: 36, color: "15803D" }),
+            new TextRun({ text: " / 100 điểm", size: 28 })
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 200 }
+        }),
+
+        // Cấp độ
+        new Paragraph({
+          children: [
+            new TextRun({ text: "CẤP ĐỘ: ", bold: true, size: 28 }),
+            new TextRun({ text: `Level ${overallLevel}`, bold: true, size: 28, color: "1E40AF" })
+          ],
+          spacing: { after: 150 }
+        }),
+
+        // Mô tả đánh giá
+        new Paragraph({
+          text: overallDescription,
+          alignment: AlignmentType.JUSTIFIED,
+          spacing: { after: 300 }
+        }),
+
+        // Bảng điểm 5 lĩnh vực
+        new Paragraph({
+          text: "ĐIỂM CHI TIẾT THEO 5 LĨNH VỰC",
+          heading: HeadingLevel.HEADING_3,
+          spacing: { before: 300, after: 150 }
+        }),
+
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: { 
+            top: { style: BorderStyle.SINGLE, size: 1 },
+            bottom: { style: BorderStyle.SINGLE, size: 1 },
+            left: { style: BorderStyle.SINGLE, size: 1 },
+            right: { style: BorderStyle.SINGLE, size: 1 },
+            insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
+            insideVertical: { style: BorderStyle.SINGLE, size: 1 }
+          },
+          rows: [
+            // Header
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph({ text: "Lĩnh vực", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "Điểm đạt được", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "Tỷ lệ (%)", alignment: AlignmentType.CENTER })] }),
+              ]
+            }),
+            // 5 lĩnh vực
+            ...Array.from({ length: 5 }, (_, i) => {
+              const idx = i + 1;
+              const score = (domainScores[idx] || 0).toFixed(2);
+              const name = domainNames[idx] || `Lĩnh vực ${idx}`;
+              return new TableRow({
+                children: [
+                  new TableCell({ children: [new Paragraph({ text: name })] }),
+                  new TableCell({ children: [new Paragraph({ text: score, alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: `${totalScore}%`, alignment: AlignmentType.CENTER })] }),
+                ]
+              });
+            })
+          ]
+        })
+      ]
+    });
+
+    // ------------------- Phần Chi Tiết Chỉ Số -------------------
+    // Lấy dữ liệu chi tiết
     const detailRes = await pool.query(`
       SELECT 
         m.stt, m.loai_so_lieu, m.mo_ta AS mo_ta_chi_so, m.don_vi,
         m.linh_vuc, m.chi_so, m.don_vi_cung_cap, m.luu_y,
         a.value AS gia_tri_thuc_te, a.score_awarded AS diem_dat_duoc,
-        a.level AS cap_do, a.year
+        a.level AS cap_do
       FROM metadata_chi_so m
       LEFT JOIN Assessments_Template a 
         ON m.id = a.indicator_id 
@@ -3125,43 +3172,66 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const detailData = detailRes.rows || [];
 
-    const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
+    if (detailData.length > 0) {
+      doc.addSection({
+        children: [
+          new Paragraph({
+            text: "CHI TIẾT CÁC CHỈ SỐ",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 400, after: 200 }
+          }),
 
-    detailSheet.columns = [
-      { header: 'STT', key: 'stt', width: 8 },
-      { header: 'Loại số liệu', key: 'loai_so_lieu', width: 22 },
-      { header: 'Lĩnh vực', key: 'linh_vuc', width: 25 },
-      { header: 'Chỉ số', key: 'chi_so', width: 40 },
-      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 70 },
-      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
-      { header: 'Đơn vị', key: 'don_vi', width: 15 },
-      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 },
-      { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
-      { header: 'Cấp độ', key: 'cap_do', width: 12 },
-      { header: 'Lưu ý', key: 'luu_y', width: 45 }
-    ];
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: { 
+              top: { style: BorderStyle.SINGLE, size: 1 },
+              bottom: { style: BorderStyle.SINGLE, size: 1 },
+              left: { style: BorderStyle.SINGLE, size: 1 },
+              right: { style: BorderStyle.SINGLE, size: 1 },
+              insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
+              insideVertical: { style: BorderStyle.SINGLE, size: 1 }
+            },
+            rows: [
+              // Header
+              new TableRow({
+                children: [
+                  new TableCell({ children: [new Paragraph({ text: "STT", alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: "Lĩnh vực" })] }),
+                  new TableCell({ children: [new Paragraph({ text: "Chỉ số" })] }),
+                  new TableCell({ children: [new Paragraph({ text: "Mô tả chỉ số" })] }),
+                  new TableCell({ children: [new Paragraph({ text: "Giá trị thực tế", alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: "Điểm đạt", alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: "Cấp độ", alignment: AlignmentType.CENTER })] }),
+                ]
+              }),
+              // Data rows
+              ...detailData.map(row => new TableRow({
+                children: [
+                  new TableCell({ children: [new Paragraph({ text: row.stt?.toString() || "" })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.linh_vuc || "" })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.chi_so || "" })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.mo_ta_chi_so || "" })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.gia_tri_thuc_te?.toString() || "", alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.diem_dat_duoc?.toString() || "", alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.cap_do ? `Level ${row.cap_do}` : "", alignment: AlignmentType.CENTER })] }),
+                ]
+              }))
+            ]
+          })
+        ]
+      });
+    }
 
-    // Header đẹp
-    const detailHeader = detailSheet.getRow(1);
-    detailHeader.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
-    detailHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
-    detailHeader.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    // ====================== GỬI FILE WORD ======================
+    const buffer = await Packer.toBuffer(doc);
 
-    detailData.forEach(row => {
-      const newRow = detailSheet.addRow(row);
-      newRow.font = { name: 'Calibri', size: 13 };
-      newRow.alignment = { wrapText: true, vertical: 'middle' };
-    });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.setHeader('Content-Disposition', `attachment; filename=Baocao_ClimateSmart_${year}_${Date.now()}.docx`);
 
-    // Gửi file
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=Baocao_ClimateSmart_${year}_${Date.now()}.xlsx`);
-
-    await workbook.xlsx.write(res);
-    res.end();
+    res.send(buffer);
 
   } catch (err) {
-    console.error('Lỗi xuất báo cáo tổng hợp:', err.message);
+    console.error('Lỗi xuất báo cáo Word:', err.message);
     res.status(500).send('Lỗi khi xuất báo cáo: ' + err.message);
   }
 });
