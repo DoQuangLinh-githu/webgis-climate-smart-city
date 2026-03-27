@@ -2888,7 +2888,7 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (PHIÊN BẢN CUỐI - KHỚP VỚI CẤU TRÚC BẢNG) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (PHIÊN BẢN NÂNG CẤP - STYLING ĐẸP) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
@@ -2918,17 +2918,21 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     // 2. Tính điểm từng lĩnh vực và tổng điểm
     const domainScores = {};
     const domainMaxScores = {};
+    const domainNames = {};
 
     assessments.forEach(row => {
       const did = row.domain_id;
       if (!domainScores[did]) {
         domainScores[did] = 0;
         domainMaxScores[did] = row.max_score;
+        domainNames[did] = row.linh_vuc;
       }
       domainScores[did] += Number(row.score_awarded) || 0;
     });
 
     const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
+    const totalMaxScore = Object.values(domainMaxScores).reduce((sum, score) => sum + score, 0);
+    const totalPercent = totalMaxScore > 0 ? Math.round((totalScore / totalMaxScore) * 100) : 0;
 
     // 3. Lấy chi tiết chỉ số (dùng đúng cột có trong bảng Indicators)
     const detailRes = await pool.query(`
@@ -2936,7 +2940,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
         a.indicator_id::text AS stt,
         d.name AS linh_vuc,
         i.name AS chi_so,
-        COALESCE(i.recipe_description, a.description, '') AS mo_ta_chi_so,   -- dùng recipe_description
+        COALESCE(i.recipe_description, a.description, '') AS mo_ta_chi_so,
         a.value AS gia_tri_thuc_te,
         a.unit_code AS don_vi,
         a.score_awarded AS diem_dat_duoc,
@@ -2953,63 +2957,274 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const detailData = detailRes.rows || [];
 
+    // ====================== DEFINE COLORS ======================
+    const COLORS = {
+      primary: 'FF3B82F6',      // Xanh chính
+      secondary: 'FF8B5CF6',    // Tím phụ
+      success: 'FF10B981',      // Xanh lá
+      warning: 'FFF59E0B',      // Cam
+      danger: 'FFEF4444',       // Đỏ
+      dark: 'FF0F172A',         // Đen đậm
+      light: 'FFF8FAFC',        // Xám nhẹ
+      white: 'FFFFFFFF',        // Trắng
+      border: 'FFE5E7EB'        // Viền xám
+    };
+
     // ====================== TẠO EXCEL ======================
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'Climate Smart City System';
+    workbook.lastModifiedBy = 'Climate Smart City System';
+    workbook.created = new Date();
 
-    // Sheet 1: Trang bìa
-    const cover = workbook.addWorksheet('Trang Bìa');
-    cover.mergeCells('A1:H20');
-    const titleCell = cover.getCell('A1');
+    // ==================== Sheet 1: Trang Bìa ====================
+    const cover = workbook.addWorksheet('Trang Bìa', { pageSetup: { paperSize: 9, orientation: 'portrait' } });
+    cover.pageSetup.margins = { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75 };
+    cover.columns = [{ width: 20 }, { width: 20 }, { width: 20 }, { width: 20 }];
+
+    // Logo / Title
+    cover.mergeCells('A4:D15');
+    const titleCell = cover.getCell('A4');
     titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
-    titleCell.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
+    titleCell.font = { size: 28, bold: true, color: { argb: COLORS.primary }, name: 'Calibri' };
     titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.light } };
 
-    cover.getCell('A23').value = `Năm: ${years.join(' - ')}`;
-    cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
+    // Thông tin báo cáo
+    cover.mergeCells('A17:D20');
+    const infoCell = cover.getCell('A17');
+    infoCell.value = `📅 Năm: ${years.join(' - ')}\n📊 Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}\n👤 Thành phố: ${city}`;
+    infoCell.font = { size: 12, name: 'Calibri', color: { argb: COLORS.dark } };
+    infoCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
-    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực
-    const summary = workbook.addWorksheet('Tổng Quan');
-    summary.columns = [{ width: 28 }, { width: 18 }, { width: 18 }, { width: 15 }];
+    // ==================== Sheet 2: Tổng Quan ====================
+    const summary = workbook.addWorksheet('Tổng Quan', { pageSetup: { paperSize: 9, orientation: 'portrait' } });
+    summary.pageSetup.margins = { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75 };
+    summary.columns = [
+      { width: 30 },
+      { width: 18 },
+      { width: 18 },
+      { width: 18 }
+    ];
 
-    summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 4100', `${Math.round((totalScore / 4100) * 100)}%`]);
+    // Header tổng điểm
+    const headerRow1 = summary.addRow(['ĐIỂM TỔNG HỢP', totalScore.toFixed(0), `/ ${totalMaxScore}`, `${totalPercent}%`]);
+    headerRow1.font = { size: 14, bold: true, color: { argb: COLORS.white }, name: 'Calibri' };
+    headerRow1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.primary } };
+    headerRow1.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    headerRow1.height = 30;
+    ['A1', 'B1', 'C1', 'D1'].forEach(cell => {
+      summary.getCell(cell).border = {
+        top: { style: 'medium', color: { argb: COLORS.primary } },
+        bottom: { style: 'medium', color: { argb: COLORS.primary } },
+        left: { style: 'thin', color: { argb: COLORS.border } },
+        right: { style: 'thin', color: { argb: COLORS.border } }
+      };
+    });
+
+    // Dòng trống
     summary.addRow(['']);
 
-    summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
+    // Header chi tiết
+    const headerRow3 = summary.addRow(['Lĩnh vực', 'Điểm đạt', 'Điểm tối đa', 'Tỷ lệ (%)']);
+    headerRow3.font = { size: 11, bold: true, color: { argb: COLORS.white }, name: 'Calibri' };
+    headerRow3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.secondary } };
+    headerRow3.alignment = { horizontal: 'center', vertical: 'middle' };
+    headerRow3.height = 24;
 
+    // Chi tiết từng lĩnh vực
     for (let i = 1; i <= 5; i++) {
       const score = domainScores[i] || 0;
       const maxScore = domainMaxScores[i] || 800;
       const percent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
-      const domainName = assessments.find(a => a.domain_id === i)?.linh_vuc || `Lĩnh vực ${i}`;
-      summary.addRow([domainName, score, maxScore, percent]);
+      const domainName = domainNames[i] || `Lĩnh vực ${i}`;
+
+      const row = summary.addRow([domainName, score.toFixed(0), maxScore, `${percent}%`]);
+      row.font = { size: 11, name: 'Calibri' };
+      row.alignment = { horizontal: 'center', vertical: 'middle' };
+      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: percent >= 80 ? COLORS.success + '33' : COLORS.warning + '33' } };
+      row.height = 22;
+
+      // Border
+      const rowNum = summary.lastRow.number;
+      ['A', 'B', 'C', 'D'].forEach(col => {
+        summary.getCell(`${col}${rowNum}`).border = {
+          top: { style: 'thin', color: { argb: COLORS.border } },
+          bottom: { style: 'thin', color: { argb: COLORS.border } },
+          left: { style: 'thin', color: { argb: COLORS.border } },
+          right: { style: 'thin', color: { argb: COLORS.border } }
+        };
+      });
     }
 
-    // Sheet 3: Chi tiết chỉ số
-    const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
+    // ==================== Sheet 3: Chi Tiết Chỉ Số ====================
+    const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số', { pageSetup: { paperSize: 9, orientation: 'landscape' } });
+    detailSheet.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.75, bottom: 0.75 };
+    
+    // Set column widths
     detailSheet.columns = [
-      { header: 'STT', key: 'stt', width: 10 },
-      { header: 'Lĩnh vực', key: 'linh_vuc', width: 22 },
-      { header: 'Chỉ số', key: 'chi_so', width: 40 },
-      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 60 },
-      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
-      { header: 'Đơn vị', key: 'don_vi', width: 12 },
-      { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
-      { header: 'Cấp độ', key: 'cap_do', width: 12 },
-      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 25 },
-      { header: 'Lưu ý', key: 'luu_y', width: 40 }
+      { width: 8 },      // STT
+      { width: 20 },     // Lĩnh vực
+      { width: 35 },     // Chỉ số
+      { width: 40 },     // Mô tả
+      { width: 15 },     // Giá trị
+      { width: 10 },     // Đơn vị
+      { width: 12 },     // Điểm
+      { width: 10 },     // Cấp độ
+      { width: 20 },     // Đơn vị cung cấp
+      { width: 35 }      // Lưu ý
     ];
 
-    detailData.forEach(row => detailSheet.addRow(row));
+    // Header row
+    const detailHeader = detailSheet.addRow([
+      'STT',
+      'Lĩnh vực',
+      'Chỉ số',
+      'Mô tả chỉ số',
+      'Giá trị',
+      'Đơn vị',
+      'Điểm',
+      'Cấp độ',
+      'Đơn vị cung cấp',
+      'Lưu ý'
+    ]);
 
-    // Style header
-    const headerRow = detailSheet.getRow(1);
-    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
+    detailHeader.font = { bold: true, color: { argb: COLORS.white }, size: 10, name: 'Calibri' };
+    detailHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.primary } };
+    detailHeader.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+    detailHeader.height = 28;
 
-    // Gửi file
+    // Freeze header
+    detailSheet.views = [{ state: 'frozen', ySplit: 1 }];
+
+    // Add data rows
+    detailData.forEach((row, index) => {
+      const dataRow = detailSheet.addRow([
+        row.stt || '',
+        row.linh_vuc || '',
+        row.chi_so || '',
+        row.mo_ta_chi_so || '',
+        row.gia_tri_thuc_te || '',
+        row.don_vi || '',
+        row.diem_dat_duoc || '',
+        row.cap_do || '',
+        row.don_vi_cung_cap || '',
+        row.luu_y || ''
+      ]);
+
+      // Alternating row colors
+      const bgColor = index % 2 === 0 ? COLORS.light : COLORS.white;
+      dataRow.font = { size: 9, name: 'Calibri' };
+      dataRow.alignment = { vertical: 'top', wrapText: true };
+      dataRow.height = 24;
+
+      // Apply colors
+      const rowNum = dataRow.number;
+      ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].forEach((col, idx) => {
+        const cell = detailSheet.getCell(`${col}${rowNum}`);
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
+        cell.border = {
+          top: { style: 'thin', color: { argb: COLORS.border } },
+          bottom: { style: 'thin', color: { argb: COLORS.border } },
+          left: { style: 'thin', color: { argb: COLORS.border } },
+          right: { style: 'thin', color: { argb: COLORS.border } }
+        };
+
+        // Center alignment cho cột số
+        if (idx === 0 || idx === 5 || idx === 6 || idx === 7) {
+          cell.alignment = { horizontal: 'center', vertical: 'top', wrapText: true };
+        }
+      });
+    });
+
+    // ==================== Sheet 4: Chỉ Số Theo Lĩnh Vực ====================
+    const byDomain = workbook.addWorksheet('Chỉ Số Theo Lĩnh Vực', { pageSetup: { paperSize: 9, orientation: 'landscape' } });
+    byDomain.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.75, bottom: 0.75 };
+
+    // Group data by domain
+    const groupedByDomain = {};
+    detailData.forEach(row => {
+      const domain = row.linh_vuc;
+      if (!groupedByDomain[domain]) {
+        groupedByDomain[domain] = [];
+      }
+      groupedByDomain[domain].push(row);
+    });
+
+    byDomain.columns = [
+      { width: 5 },
+      { width: 35 },
+      { width: 40 },
+      { width: 15 },
+      { width: 12 },
+      { width: 35 }
+    ];
+
+    let currentRow = 1;
+    Object.entries(groupedByDomain).forEach(([domain, items]) => {
+      // Domain header
+      const domainHeaderRow = byDomain.addRow([
+        '',
+        domain.toUpperCase(),
+        '',
+        '',
+        '',
+        ''
+      ]);
+      domainHeaderRow.font = { bold: true, size: 12, color: { argb: COLORS.white }, name: 'Calibri' };
+      domainHeaderRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.secondary } };
+      domainHeaderRow.height = 24;
+      byDomain.mergeCells(`A${currentRow}:F${currentRow}`);
+      currentRow++;
+
+      // Sub header
+      const subHeader = byDomain.addRow(['#', 'Chỉ số', 'Mô tả', 'Giá trị', 'Điểm', 'Lưu ý']);
+      subHeader.font = { bold: true, size: 10, color: { argb: COLORS.white }, name: 'Calibri' };
+      subHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.primary } };
+      subHeader.height = 20;
+      currentRow++;
+
+      // Data rows
+      items.forEach((item, idx) => {
+        const itemRow = byDomain.addRow([
+          idx + 1,
+          item.chi_so || '',
+          item.mo_ta_chi_so || '',
+          item.gia_tri_thuc_te || '',
+          item.diem_dat_duoc || '',
+          item.luu_y || ''
+        ]);
+
+        itemRow.font = { size: 9, name: 'Calibri' };
+        itemRow.alignment = { vertical: 'top', wrapText: true };
+        itemRow.height = 22;
+
+        const bgColor = idx % 2 === 0 ? COLORS.light : COLORS.white;
+        const rowNum = itemRow.number;
+        ['A', 'B', 'C', 'D', 'E', 'F'].forEach((col, colIdx) => {
+          const cell = byDomain.getCell(`${col}${rowNum}`);
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
+          cell.border = {
+            top: { style: 'thin', color: { argb: COLORS.border } },
+            bottom: { style: 'thin', color: { argb: COLORS.border } },
+            left: { style: 'thin', color: { argb: COLORS.border } },
+            right: { style: 'thin', color: { argb: COLORS.border } }
+          };
+          if (colIdx === 0 || colIdx === 4) {
+            cell.alignment = { horizontal: 'center', vertical: 'top', wrapText: true };
+          }
+        });
+        currentRow++;
+      });
+
+      // Add blank row
+      byDomain.addRow(['']);
+      currentRow++;
+    });
+
+    // ====================== GỬI FILE ======================
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_${years.join('-')}_${Date.now()}.xlsx`);
+    res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_${city.replace(/\s+/g, '_')}_${years.join('-')}_${Date.now()}.xlsx`);
 
     await workbook.xlsx.write(res);
     res.end();
