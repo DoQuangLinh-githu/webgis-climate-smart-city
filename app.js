@@ -3021,132 +3021,86 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     const docx = require('docx');
     const { 
       Document, Paragraph, TextRun, Table, TableRow, TableCell,
-      HeadingLevel, AlignmentType, BorderStyle, WidthType, 
-      Packer, VerticalAlign 
+      HeadingLevel, AlignmentType, BorderStyle, WidthType, Packer 
     } = docx;
 
-    // Tạo Document với sections đúng cách
-    const doc = new Document({
-      sections: [
-        // ==================== SECTION 1: TRANG BÌA ====================
-        {
-          properties: {},
-          children: [
-            new Paragraph({
-              text: "BÁO CÁO TỔNG HỢP ĐÁNH GIÁ",
-              heading: HeadingLevel.HEADING_1,
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 200 }
-            }),
-            new Paragraph({
-              text: "CLIMATE SMART CITY",
-              heading: HeadingLevel.HEADING_1,
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 100 }
-            }),
-            new Paragraph({
-              text: "TP. HỒ CHÍ MINH",
-              heading: HeadingLevel.HEADING_1,
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 400 }
-            }),
-            new Paragraph({
-              text: `Năm đánh giá: ${year}`,
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 100 }
-            }),
-            new Paragraph({
-              text: `Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN', { 
-                day: '2-digit', month: '2-digit', year: 'numeric' 
-              })}`,
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 300 }
-            }),
-          ]
-        },
+    // Thu thập tất cả sections trước
+    const sections = [];
 
-        // ==================== SECTION 2: TỔNG QUAN ====================
-        {
-          properties: {},
-          children: [
-            new Paragraph({
-              text: "TỔNG QUAN ĐÁNH GIÁ",
-              heading: HeadingLevel.HEADING_2,
-              alignment: AlignmentType.CENTER,
-              spacing: { before: 300, after: 200 }
-            }),
-
-            new Paragraph({
-              children: [
-                new TextRun({ text: "ĐIỂM TỔNG HỢP: ", bold: true, size: 28 }),
-                new TextRun({ text: `${totalScore}`, bold: true, size: 36, color: "15803D" }),
-                new TextRun({ text: " / 100 điểm", size: 28 })
-              ],
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 200 }
-            }),
-
-            new Paragraph({
-              children: [
-                new TextRun({ text: "CẤP ĐỘ: ", bold: true, size: 28 }),
-                new TextRun({ text: `Level ${overallLevel}`, bold: true, size: 28, color: "1E40AF" })
-              ],
-              spacing: { after: 150 }
-            }),
-
-            new Paragraph({
-              text: overallDescription,
-              alignment: AlignmentType.JUSTIFIED,
-              spacing: { after: 300 }
-            }),
-
-            new Paragraph({
-              text: "ĐIỂM CHI TIẾT THEO 5 LĨNH VỰC",
-              heading: HeadingLevel.HEADING_3,
-              spacing: { before: 300, after: 150 }
-            }),
-
-            // Bảng 5 lĩnh vực
-            new Table({
-              width: { size: 100, type: WidthType.PERCENTAGE },
-              borders: {
-                top: { style: BorderStyle.SINGLE, size: 2, color: "1E40AF" },
-                bottom: { style: BorderStyle.SINGLE, size: 2, color: "1E40AF" },
-                left: { style: BorderStyle.SINGLE, size: 1 },
-                right: { style: BorderStyle.SINGLE, size: 1 },
-                insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
-                insideVertical: { style: BorderStyle.SINGLE, size: 1 }
-              },
-              rows: [
-                new TableRow({
-                  children: [
-                    new TableCell({ children: [new Paragraph({ text: "Lĩnh vực", alignment: AlignmentType.CENTER })] }),
-                    new TableCell({ children: [new Paragraph({ text: "Điểm đạt được", alignment: AlignmentType.CENTER })] }),
-                    new TableCell({ children: [new Paragraph({ text: "Tỷ lệ (%)", alignment: AlignmentType.CENTER })] }),
-                  ]
-                }),
-                ...Array.from({ length: 5 }, (_, i) => {
-                  const idx = i + 1;
-                  const score = (domainScores[idx] || 0).toFixed(2);
-                  const name = domainNames[idx];
-                  return new TableRow({
-                    children: [
-                      new TableCell({ children: [new Paragraph({ text: name })] }),
-                      new TableCell({ children: [new Paragraph({ text: score, alignment: AlignmentType.CENTER })] }),
-                      new TableCell({ children: [new Paragraph({ text: `${totalScore}%`, alignment: AlignmentType.CENTER })] }),
-                    ]
-                  });
-                })
-              ]
-            })
-          ]
-        },
-
-        // ==================== SECTION 3: CHI TIẾT CHỈ SỐ (nếu có dữ liệu) ====================
+    // ==================== SECTION 1: TRANG BÌA ====================
+    sections.push({
+      properties: {},
+      children: [
+        new Paragraph({ text: "BÁO CÁO TỔNG HỢP ĐÁNH GIÁ", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 200 } }),
+        new Paragraph({ text: "CLIMATE SMART CITY", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 100 } }),
+        new Paragraph({ text: "TP. HỒ CHÍ MINH", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+        new Paragraph({ text: `Năm đánh giá: ${year}`, alignment: AlignmentType.CENTER, spacing: { after: 100 } }),
+        new Paragraph({ 
+          text: `Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, 
+          alignment: AlignmentType.CENTER 
+        }),
       ]
     });
 
-    // Lấy dữ liệu chi tiết và thêm section thứ 3 nếu cần
+    // ==================== SECTION 2: TỔNG QUAN ====================
+    sections.push({
+      properties: {},
+      children: [
+        new Paragraph({ text: "TỔNG QUAN ĐÁNH GIÁ", heading: HeadingLevel.HEADING_2, alignment: AlignmentType.CENTER, spacing: { before: 300, after: 200 } }),
+
+        new Paragraph({
+          children: [
+            new TextRun({ text: "ĐIỂM TỔNG HỢP: ", bold: true, size: 28 }),
+            new TextRun({ text: `${totalScore}`, bold: true, size: 36, color: "15803D" }),
+            new TextRun({ text: " / 100 điểm", size: 28 })
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 200 }
+        }),
+
+        new Paragraph({
+          children: [
+            new TextRun({ text: "CẤP ĐỘ: ", bold: true, size: 28 }),
+            new TextRun({ text: `Level ${overallLevel}`, bold: true, size: 28, color: "1E40AF" })
+          ],
+          spacing: { after: 150 }
+        }),
+
+        new Paragraph({
+          text: overallDescription,
+          alignment: AlignmentType.JUSTIFIED,
+          spacing: { after: 300 }
+        }),
+
+        new Paragraph({ text: "ĐIỂM CHI TIẾT THEO 5 LĨNH VỰC", heading: HeadingLevel.HEADING_3, spacing: { before: 300, after: 150 } }),
+
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: { top: { style: BorderStyle.SINGLE, size: 2 }, bottom: { style: BorderStyle.SINGLE, size: 2 }, insideHorizontal: { style: BorderStyle.SINGLE }, insideVertical: { style: BorderStyle.SINGLE } },
+          rows: [
+            new TableRow({ children: [
+              new TableCell({ children: [new Paragraph({ text: "Lĩnh vực", alignment: AlignmentType.CENTER })] }),
+              new TableCell({ children: [new Paragraph({ text: "Điểm đạt được", alignment: AlignmentType.CENTER })] }),
+              new TableCell({ children: [new Paragraph({ text: "Tỷ lệ (%)", alignment: AlignmentType.CENTER })] })
+            ]}),
+            ...Array.from({ length: 5 }, (_, i) => {
+              const idx = i + 1;
+              const score = (domainScores[idx] || 0).toFixed(2);
+              const name = domainNames[idx];
+              return new TableRow({
+                children: [
+                  new TableCell({ children: [new Paragraph({ text: name })] }),
+                  new TableCell({ children: [new Paragraph({ text: score, alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: `${totalScore}%`, alignment: AlignmentType.CENTER })] })
+                ]
+              });
+            })
+          ]
+        })
+      ]
+    });
+
+    // ==================== SECTION 3: CHI TIẾT CHỈ SỐ ====================
     const detailRes = await pool.query(`
       SELECT m.stt, m.loai_so_lieu, m.mo_ta AS mo_ta_chi_so, m.don_vi,
              m.linh_vuc, m.chi_so, m.don_vi_cung_cap, m.luu_y,
@@ -3163,45 +3117,33 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     const detailData = detailRes.rows || [];
 
     if (detailData.length > 0) {
-      doc.sections.push({
+      sections.push({
         properties: {},
         children: [
-          new Paragraph({
-            text: "CHI TIẾT CÁC CHỈ SỐ",
-            heading: HeadingLevel.HEADING_2,
-            spacing: { before: 400, after: 200 }
-          }),
+          new Paragraph({ text: "CHI TIẾT CÁC CHỈ SỐ", heading: HeadingLevel.HEADING_2, spacing: { before: 400, after: 200 } }),
+
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
-            borders: {
-              top: { style: BorderStyle.SINGLE, size: 2 },
-              bottom: { style: BorderStyle.SINGLE, size: 2 },
-              left: { style: BorderStyle.SINGLE, size: 1 },
-              right: { style: BorderStyle.SINGLE, size: 1 },
-              insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
-              insideVertical: { style: BorderStyle.SINGLE, size: 1 }
-            },
+            borders: { top: { style: BorderStyle.SINGLE, size: 2 }, bottom: { style: BorderStyle.SINGLE, size: 2 }, insideHorizontal: { style: BorderStyle.SINGLE }, insideVertical: { style: BorderStyle.SINGLE } },
             rows: [
-              new TableRow({
-                children: [
-                  new TableCell({ children: [new Paragraph({ text: "STT", alignment: AlignmentType.CENTER })] }),
-                  new TableCell({ children: [new Paragraph({ text: "Lĩnh vực" })] }),
-                  new TableCell({ children: [new Paragraph({ text: "Chỉ số" })] }),
-                  new TableCell({ children: [new Paragraph({ text: "Mô tả chỉ số" })] }),
-                  new TableCell({ children: [new Paragraph({ text: "Giá trị thực tế", alignment: AlignmentType.CENTER })] }),
-                  new TableCell({ children: [new Paragraph({ text: "Điểm đạt", alignment: AlignmentType.CENTER })] }),
-                  new TableCell({ children: [new Paragraph({ text: "Cấp độ", alignment: AlignmentType.CENTER })] }),
-                ]
-              }),
+              new TableRow({ children: [
+                new TableCell({ children: [new Paragraph({ text: "STT", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "Lĩnh vực" })] }),
+                new TableCell({ children: [new Paragraph({ text: "Chỉ số" })] }),
+                new TableCell({ children: [new Paragraph({ text: "Mô tả chỉ số" })] }),
+                new TableCell({ children: [new Paragraph({ text: "Giá trị thực tế", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "Điểm đạt", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "Cấp độ", alignment: AlignmentType.CENTER })] })
+              ]}),
               ...detailData.map(row => new TableRow({
                 children: [
-                  new TableCell({ children: [new Paragraph({ text: (row.stt || "").toString() })] }),
+                  new TableCell({ children: [new Paragraph({ text: String(row.stt || "") })] }),
                   new TableCell({ children: [new Paragraph({ text: row.linh_vuc || "" })] }),
                   new TableCell({ children: [new Paragraph({ text: row.chi_so || "" })] }),
                   new TableCell({ children: [new Paragraph({ text: row.mo_ta_chi_so || "" })] }),
-                  new TableCell({ children: [new Paragraph({ text: (row.gia_tri_thuc_te || "").toString(), alignment: AlignmentType.CENTER })] }),
-                  new TableCell({ children: [new Paragraph({ text: (row.diem_dat_duoc || "").toString(), alignment: AlignmentType.CENTER })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.cap_do ? `Level ${row.cap_do}` : "", alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: String(row.gia_tri_thuc_te || ""), alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: String(row.diem_dat_duoc || ""), alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.cap_do ? `Level ${row.cap_do}` : "", alignment: AlignmentType.CENTER })] })
                 ]
               }))
             ]
@@ -3209,6 +3151,9 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
         ]
       });
     }
+
+    // Tạo Document từ mảng sections
+    const doc = new Document({ sections: sections });
 
     // ====================== GỬI FILE ======================
     const buffer = await Packer.toBuffer(doc);
