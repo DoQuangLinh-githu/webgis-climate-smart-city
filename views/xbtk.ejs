@@ -104,14 +104,6 @@
             overflow: hidden;
         }
 
-        .page-header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 5px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-        }
-
         .page-title {
             font-size: 2.8rem;
             font-weight: 900;
@@ -129,12 +121,6 @@
             margin-bottom: 30px;
             backdrop-filter: blur(12px);
             transition: all 0.4s ease;
-        }
-
-        .field-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.25);
-            border-color: var(--primary);
         }
 
         .field-header {
@@ -177,20 +163,6 @@
             box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
         }
 
-        .table-dark {
-            background: transparent;
-        }
-
-        .table-dark thead th {
-            background: rgba(59, 130, 246, 0.2);
-            border-bottom: 2px solid var(--primary);
-            font-weight: 600;
-        }
-
-        .table-dark tbody tr:hover {
-            background: rgba(59, 130, 246, 0.12);
-        }
-
         .loading-overlay {
             position: fixed;
             inset: 0;
@@ -204,32 +176,6 @@
 
         .loading-overlay.show {
             display: flex;
-        }
-
-        /* Tab Button */
-        .btn-tab {
-            border: none;
-            background: transparent;
-            color: #f8fafc;
-            padding: 15px 30px;
-            font-weight: 600;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-            font-size: 1rem;
-            margin-right: 20px;
-        }
-        .btn-tab:hover { color: #00d9ff; }
-        .btn-tab.active {
-            color: #00d9ff;
-            border-bottom: 3px solid #00d9ff;
-        }
-
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
         }
 
         @media (max-width: 768px) {
@@ -292,7 +238,7 @@
     <main class="main-content">
         <div class="page-header">
             <h1 class="page-title"><i class="fas fa-file-export me-3"></i>Xuất Báo Cáo</h1>
-            <p class="lead">Xuất mô tả chỉ số và báo cáo tổng hợp Climate Smart City TP.HCM</p>
+            <p class="lead">Báo cáo tổng hợp đánh giá Climate Smart City TP. Hồ Chí Minh</p>
         </div>
 
         <% if (error) { %>
@@ -308,113 +254,37 @@
             </div>
         <% } %>
 
-        <!-- TAB BUTTONS - CHỈ 2 TAB -->
-        <div style="margin-bottom: 30px; border-bottom: 2px solid rgba(0,217,255,0.3); padding-bottom: 0;">
-            <button id="btn-tab1" class="btn-tab active" onclick="switchTab(1)">
-                <i class="fas fa-list me-2"></i>Chọn chỉ số để xuất
-            </button>
-            <button id="btn-tab2" class="btn-tab" onclick="switchTab(2)">
+        <!-- CHỈ CÒN 1 TAB -->
+        <div class="field-card">
+            <div class="field-header">
                 <i class="fas fa-file-alt me-2"></i>Báo Cáo Tổng Hợp
-            </button>
-        </div>
-
-        <!-- TAB 1: Chọn chỉ số để xuất (giữ nguyên) -->
-        <div id="tab1" class="tab-content active">
-            <div class="field-card">
-                <div class="field-header"><i class="fas fa-sliders-h me-2"></i>Bộ lọc</div>
-                <div class="p-4" style="border-bottom: 1px solid rgba(0,217,255,0.2); margin-bottom: 20px;">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold"><i class="fas fa-calendar me-2"></i>Năm</label>
-                            <select id="yearFilter1" class="form-select">
-                                <option value="">Tất cả năm</option>
-                                <% years.forEach(y => { %>
-                                    <option value="<%= y %>" <%= y === defaultYear ? 'selected' : '' %>><%= y %></option>
-                                <% }) %>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold"><i class="fas fa-building me-2"></i>Đơn vị cung cấp</label>
-                            <select id="donviFilter1" class="form-select"><option value="">Tất cả</option></select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-semibold"><i class="fas fa-tags me-2"></i>Lĩnh vực</label>
-                            <select id="linhvucFilter1" class="form-select"><option value="">Tất cả</option></select>
-                        </div>
-                        <div class="col-md-1">
-                            <button id="resetFilter1" class="btn btn-outline-light w-100"><i class="fas fa-redo"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="field-header" style="border-top: none; padding-top: 0;">Chọn chỉ số để xuất (Mô tả dữ liệu)</div>
-                <div class="p-4">
-                    <div class="d-flex justify-content-between mb-4 flex-wrap gap-3">
-                        <div class="btn-group btn-group-sm">
-                            <button id="selectAll1" class="btn btn-outline-primary"><i class="fas fa-check-double"></i> Tất cả</button>
-                            <button id="deselectAll1" class="btn btn-outline-secondary"><i class="fas fa-times"></i> Bỏ chọn</button>
-                        </div>
-                        <div class="text-end fw-semibold">
-                            <span class="text-primary" id="selectedCount1">0</span> / <span id="totalCount1">0</span> chỉ số
-                        </div>
-                    </div>
-
-                    <div class="table-responsive" style="max-height: 580px; overflow-y: auto;">
-                        <table class="table table-hover table-dark align-middle">
-                            <thead class="sticky-top">
-                                <tr>
-                                    <th width="50"><input type="checkbox" id="masterCheckbox1"></th>
-                                    <th>STT</th>
-                                    <th>Loại số liệu</th>
-                                    <th>Mô tả</th>
-                                    <th>Đơn vị</th>
-                                    <th>Lĩnh vực</th>
-                                    <th>Chỉ số</th>
-                                    <th>Đơn vị cung cấp</th>
-                                    <th>Lưu ý</th>
-                                </tr>
-                            </thead>
-                            <tbody id="metadataTableBody1">
-                                <tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="mt-4 pt-4 border-top d-flex flex-wrap gap-3 justify-content-end">
-                        <button id="exportMetaCsv1" class="btn btn-primary"><i class="fas fa-file-csv fa-lg me-2"></i>CSV</button>
-                        <button id="exportMetaExcel1" class="btn btn-success"><i class="fas fa-file-excel fa-lg me-2"></i>Excel</button>
-                    </div>
-                </div>
             </div>
-        </div>
-
-        <!-- TAB 2: BÁO CÁO TỔNG HỢP -->
-        <div id="tab2" class="tab-content">
-            <div class="field-card">
-                <div class="field-header"><i class="fas fa-sliders-h me-2"></i>Bộ lọc cho Báo cáo Tổng hợp</div>
-                <div class="p-4">
-                    <div class="row g-4">
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold"><i class="fas fa-calendar me-2"></i>Năm đánh giá</label>
-                            <select id="yearFilter3" class="form-select" multiple style="height: 160px;">
-                                <% years.forEach(y => { %>
-                                    <option value="<%= y %>" <%= y === defaultYear ? 'selected' : '' %>><%= y %></option>
-                                <% }) %>
-                            </select>
-                            <small class="text-muted">Giữ Ctrl để chọn nhiều năm (để so sánh)</small>
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold"><i class="fas fa-tags me-2"></i>Lĩnh vực</label>
-                            <select id="linhvucFilter3" class="form-select">
-                                <option value="">Tất cả lĩnh vực</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button id="exportComprehensiveBtn" class="btn btn-primary w-100 py-3 fw-semibold">
-                                <i class="fas fa-file-export me-2"></i>
-                                Xuất Báo Cáo Tổng Hợp
-                            </button>
-                        </div>
+            <div class="p-4">
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">
+                            <i class="fas fa-calendar me-2"></i>Năm đánh giá
+                        </label>
+                        <select id="yearFilter3" class="form-select" multiple style="height: 160px;">
+                            <% years.forEach(y => { %>
+                                <option value="<%= y %>" <%= y === defaultYear ? 'selected' : '' %>><%= y %></option>
+                            <% }) %>
+                        </select>
+                        <small class="text-muted">Giữ Ctrl để chọn nhiều năm (so sánh)</small>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">
+                            <i class="fas fa-tags me-2"></i>Lĩnh vực
+                        </label>
+                        <select id="linhvucFilter3" class="form-select">
+                            <option value="">Tất cả lĩnh vực</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button id="exportComprehensiveBtn" class="btn btn-primary w-100 py-3 fw-semibold">
+                            <i class="fas fa-file-export me-2"></i>
+                            Xuất Báo Cáo Tổng Hợp
+                        </button>
                     </div>
                 </div>
             </div>
@@ -422,168 +292,50 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // ==================== CHUYỂN TAB ====================
-    function switchTab(tabNum) {
-        // Xóa active tất cả
-        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-        document.querySelectorAll('.btn-tab').forEach(btn => btn.classList.remove('active'));
-
-        if (tabNum === 1) {
-            document.getElementById('tab1').classList.add('active');
-            document.getElementById('btn-tab1').classList.add('active');
-        } else if (tabNum === 2) {
-            document.getElementById('tab2').classList.add('active');
-            document.getElementById('btn-tab2').classList.add('active');
+    <script>
+        function showLoading() { 
+            document.getElementById('loadingOverlay').classList.add('show'); 
         }
-    }
-
-    function showLoading() {
-        document.getElementById('loadingOverlay').classList.add('show');
-    }
-
-    function hideLoading() {
-        document.getElementById('loadingOverlay').classList.remove('show');
-    }
-
-    function toggleSidebar() {
-        document.getElementById('sidebar').classList.toggle('active');
-    }
-
-    // Load filter options
-    async function loadFilterOptions() {
-        try {
-            const res = await fetch('/api/metadata/filters');
-            if (!res.ok) throw new Error();
-            const { linhvuc, donvi } = await res.json();
-
-            const donvi1 = document.getElementById('donviFilter1');
-            const linhvuc1 = document.getElementById('linhvucFilter1');
-            const linhvuc3 = document.getElementById('linhvucFilter3');
-
-            donvi.forEach(v => { if (v) donvi1.appendChild(new Option(v, v)); });
-            linhvuc.forEach(v => { 
-                if (v) {
-                    linhvuc1.appendChild(new Option(v, v));
-                    linhvuc3.appendChild(new Option(v, v));
-                }
-            });
-        } catch (e) {
-            console.error('Lỗi load filter:', e);
+        function hideLoading() { 
+            document.getElementById('loadingOverlay').classList.remove('show'); 
         }
-    }
+        function toggleSidebar() { 
+            document.getElementById('sidebar').classList.toggle('active'); 
+        }
 
-    // Load bảng Tab 1
-    async function loadMetadataList1() {
-        const tbody = document.getElementById('metadataTableBody1');
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
+        // Load filter options cho Tab Tổng hợp
+        async function loadFilterOptions() {
+            try {
+                const res = await fetch('/api/metadata/filters');
+                if (!res.ok) throw new Error();
+                const { linhvuc } = await res.json();
 
-        try {
-            const donvi = document.getElementById('donviFilter1').value || '';
-            const linhvuc = document.getElementById('linhvucFilter1').value || '';
-
-            const res = await fetch(`/api/metadata/list?donvi=${encodeURIComponent(donvi)}&linhvuc=${encodeURIComponent(linhvuc)}`);
-            const data = await res.json();
-
-            document.getElementById('totalCount1').textContent = data.length;
-
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`;
-                return;
+                const linhvuc3 = document.getElementById('linhvucFilter3');
+                linhvuc.forEach(v => {
+                    if (v) linhvuc3.appendChild(new Option(v, v));
+                });
+            } catch (e) {
+                console.error('Lỗi load filter:', e);
             }
-
-            tbody.innerHTML = data.map(item => `
-                <tr>
-                    <td><input type="checkbox" class="form-check-input row-check1" value="${item.id}"></td>
-                    <td>${item.stt || '-'}</td>
-                    <td>${item.loai_so_lieu || '-'}</td>
-                    <td class="text-truncate" style="max-width:220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td>
-                    <td>${item.don_vi || '-'}</td>
-                    <td>${item.linh_vuc || '-'}</td>
-                    <td>${item.chi_so || '-'}</td>
-                    <td>${item.don_vi_cung_cap || '-'}</td>
-                    <td class="text-truncate" style="max-width:180px;" title="${item.luu_y || ''}">${item.luu_y || '-'}</td>
-                </tr>
-            `).join('');
-
-            updateSelectedCount1();
-        } catch (e) {
-            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`;
         }
-    }
 
-    function updateSelectedCount1() {
-        const checked = document.querySelectorAll('.row-check1:checked').length;
-        const total = document.querySelectorAll('.row-check1').length;
-        document.getElementById('selectedCount1').textContent = checked;
-        document.getElementById('masterCheckbox1').checked = (checked === total && total > 0);
-    }
+        // Nút xuất báo cáo tổng hợp
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFilterOptions();
 
-    // ==================== KHỞI TẠO ====================
-    document.addEventListener('DOMContentLoaded', () => {
-        loadFilterOptions();
-        loadMetadataList1();
+            document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
+                const selectedYears = Array.from(document.getElementById('yearFilter3').selectedOptions)
+                                           .map(opt => opt.value)
+                                           .join(',');
 
-        // Filter Tab 1
-        document.getElementById('resetFilter1').onclick = () => {
-            document.getElementById('yearFilter1').value = '';
-            document.getElementById('donviFilter1').value = '';
-            document.getElementById('linhvucFilter1').value = '';
-            loadMetadataList1();
-        };
+                const linhvuc = document.getElementById('linhvucFilter3').value || '';
 
-        ['yearFilter1', 'donviFilter1', 'linhvucFilter1'].forEach(id => {
-            document.getElementById(id).addEventListener('change', loadMetadataList1);
+                showLoading();
+                const url = `/export/comprehensive?year=${encodeURIComponent(selectedYears)}&linhvuc=${encodeURIComponent(linhvuc)}`;
+                window.location.href = url;
+                setTimeout(hideLoading, 3000);
+            });
         });
-
-        // Checkbox Tab 1
-        document.getElementById('masterCheckbox1').onchange = function() {
-            document.querySelectorAll('.row-check1').forEach(cb => cb.checked = this.checked);
-            updateSelectedCount1();
-        };
-
-        document.getElementById('selectAll1').onclick = () => { 
-            document.querySelectorAll('.row-check1').forEach(cb => cb.checked = true); 
-            updateSelectedCount1(); 
-        };
-        document.getElementById('deselectAll1').onclick = () => { 
-            document.querySelectorAll('.row-check1').forEach(cb => cb.checked = false); 
-            updateSelectedCount1(); 
-        };
-
-        // Export Tab 1
-        document.getElementById('exportMetaCsv1').onclick = () => {
-            showLoading();
-            window.location.href = `/export/metadata/csv?${new URLSearchParams({
-                donvi: document.getElementById('donviFilter1').value,
-                linhvuc: document.getElementById('linhvucFilter1').value
-            }).toString()}`;
-            setTimeout(hideLoading, 2000);
-        };
-
-        document.getElementById('exportMetaExcel1').onclick = () => {
-            showLoading();
-            window.location.href = `/export/metadata/excel?${new URLSearchParams({
-                donvi: document.getElementById('donviFilter1').value,
-                linhvuc: document.getElementById('linhvucFilter1').value
-            }).toString()}`;
-            setTimeout(hideLoading, 2000);
-        };
-
-        // ==================== TAB 2 - BÁO CÁO TỔNG HỢP ====================
-        document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
-            const years = Array.from(document.getElementById('yearFilter3').selectedOptions)
-                              .map(opt => opt.value)
-                              .join(',');
-
-            const linhvuc = document.getElementById('linhvucFilter3').value || '';
-
-            showLoading();
-            const url = `/export/comprehensive?year=${encodeURIComponent(years)}&linhvuc=${encodeURIComponent(linhvuc)}`;
-            window.location.href = url;
-            setTimeout(hideLoading, 3000);
-        });
-    });
-</script>
+    </script>
 </body>
 </html>
