@@ -2888,64 +2888,48 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (TÍNH ĐIỂM ĐÚNG NHƯ DASHBOARD) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (FIX LỖI ITERABLE + AN TOÀN) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
     const linhvucFilter = req.query.linhvuc || '';
     const years = yearsParam.split(',').map(y => parseInt(y.trim())).filter(y => !isNaN(y));
+
     if (years.length === 0) years.push(new Date().getFullYear());
 
     const city = 'TP. Hồ Chí Minh';
 
     // ====================== 1. LẤY DỮ LIỆU ======================
-    const [assessmentsRes] = await pool.query(`
+    const assessmentsRes = await pool.query(`
       SELECT 
         a.domain_id,
         a.score_awarded,
         d.name AS linh_vuc,
-        d.max_score
+        COALESCE(d.max_score, 800) AS max_score
       FROM Assessments_Template a
       JOIN Domains d ON a.domain_id = d.domain_id
       WHERE a.city = $1 
         AND a.year = ANY($2)
         AND a.score_awarded IS NOT NULL
-      ORDER BY a.domain_id
     `, [city, years]);
 
     const assessments = assessmentsRes.rows || [];
 
     // ====================== 2. TÍNH ĐIỂM TỪNG LĨNH VỰC ======================
     const domainScores = {};
-    const domainMax = {};
+    const domainMaxScores = {};
 
-    // Group theo lĩnh vực
-    const grouped = {};
     assessments.forEach(row => {
-      if (!grouped[row.domain_id]) grouped[row.domain_id] = [];
-      grouped[row.domain_id].push(row);
-      domainMax[row.domain_id] = row.max_score || 800; // fallback
-    });
-
-    Object.keys(grouped).forEach(domainId => {
-      const items = grouped[domainId];
-      const validScores = items
-        .map(item => parseFloat(item.score_awarded))
-        .filter(s => !isNaN(s) && s !== null);
-
-      if (validScores.length === 0) {
-        domainScores[domainId] = 0;
-      } else {
-        // Tính trung bình hoặc tổng (tùy logic của anh). Hiện tại dùng SUM
-        domainScores[domainId] = validScores.reduce((sum, s) => sum + s, 0);
+      const did = row.domain_id;
+      if (!domainScores[did]) {
+        domainScores[did] = 0;
+        domainMaxScores[did] = row.max_score;
       }
+      domainScores[did] += Number(row.score_awarded) || 0;
     });
 
-    // ====================== 3. TÍNH ĐIỂM TỔNG HỢP ======================
-    let totalScore = 0;
-    Object.keys(domainScores).forEach(domainId => {
-      totalScore += domainScores[domainId];
-    });
+    // ====================== 3. TÍNH TỔNG ĐIỂM ======================
+    const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
 
     // ====================== 4. TẠO EXCEL ======================
     const ExcelJS = require('exceljs');
@@ -2962,7 +2946,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     cover.getCell('A23').value = `Năm: ${years.join(' - ')}`;
     cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
 
-    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực
+    // Sheet 2: Tổng quan + 5 lĩnh vực
     const summary = workbook.addWorksheet('Tổng Quan');
     summary.columns = [{ width: 28 }, { width: 18 }, { width: 18 }, { width: 15 }];
 
@@ -2971,32 +2955,17 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
 
-    // Thêm 5 lĩnh vực (giả sử domain_id từ 1 đến 5)
+    // Thêm 5 lĩnh vực (domain_id thường là 1 đến 5)
     for (let i = 1; i <= 5; i++) {
       const score = domainScores[i] || 0;
-      const max = domainMax[i] || 800;
-      const percent = max > 0 ? Math.round((score / max) * 100) : 0;
+      const maxScore = domainMaxScores[i] || 800;
+      const percent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
       const domainName = assessments.find(a => a.domain_id === i)?.linh_vuc || `Lĩnh vực ${i}`;
-      summary.addRow([domainName, score, max, percent]);
+      summary.addRow([domainName, score, maxScore, percent]);
     }
 
-    // Sheet 3: Chi tiết tất cả chỉ số
-    const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
-    detailSheet.columns = [
-      { header: 'STT', key: 'stt', width: 10 },
-      { header: 'Lĩnh vực', key: 'linh_vuc', width: 22 },
-      { header: 'Chỉ số', key: 'chi_so', width: 40 },
-      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 60 },
-      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
-      { header: 'Đơn vị', key: 'don_vi', width: 12 },
-      { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
-      { header: 'Cấp độ', key: 'cap_do', width: 12 },
-      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 25 },
-      { header: 'Lưu ý', key: 'luu_y', width: 40 }
-    ];
-
-    // Lấy chi tiết đầy đủ (có thể join thêm Indicators nếu cần)
-    const { rows: detailData } = await pool.query(`
+    // Sheet 3: Chi tiết chỉ số
+    const detailRes = await pool.query(`
       SELECT 
         COALESCE(i.indicator_code, a.indicator_id::text) as stt,
         d.name as linh_vuc,
@@ -3015,6 +2984,22 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
       ORDER BY d.domain_id, a.indicator_id
     `, [city, years]);
 
+    const detailData = detailRes.rows || [];
+
+    const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
+    detailSheet.columns = [
+      { header: 'STT', key: 'stt', width: 10 },
+      { header: 'Lĩnh vực', key: 'linh_vuc', width: 22 },
+      { header: 'Chỉ số', key: 'chi_so', width: 40 },
+      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 60 },
+      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
+      { header: 'Đơn vị', key: 'don_vi', width: 12 },
+      { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
+      { header: 'Cấp độ', key: 'cap_do', width: 12 },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 25 },
+      { header: 'Lưu ý', key: 'luu_y', width: 40 }
+    ];
+
     detailData.forEach(row => detailSheet.addRow(row));
 
     // Style header
@@ -3031,6 +3016,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
   } catch (err) {
     console.error('Lỗi xuất báo cáo tổng hợp:', err.message);
+    console.error(err.stack);   // in stack để debug dễ hơn
     res.status(500).send('Lỗi khi xuất báo cáo: ' + err.message);
   }
 });
