@@ -2888,69 +2888,172 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (ĐẦY ĐỦ - LẤY TỪ DASHBOARD + METADATA) ====================
+// ====================== HÀM TÍNH ĐIỂM CHUNG (ĐỒNG BỘ DASHBOARD & EXPORT) ======================
+// Đặt hàm này ở đầu file app.js, trước các app.get / app.post
+async function calculateClimateSmartScores(pool, city, year) {
+  const client = await pool.connect();
+  try {
+    // Lấy Domains
+    const domainsRes = await client.query('SELECT * FROM Domains ORDER BY domain_id');
+    const domains = domainsRes.rows || [];
+
+    // Lấy Assessments + trọng số chỉ số (giống dashboard)
+    const assessmentsRes = await client.query(`
+      SELECT 
+        a.domain_id,
+        a.score_awarded,
+        iw.weight_within_domain
+      FROM Assessments_Template a
+      LEFT JOIN indicatorweights iw 
+        ON a.indicator_id = iw.indicator_id 
+       AND a.domain_id = iw.domain_id
+      WHERE a.city = $1 AND a.year = $2
+    `, [city, year]);
+
+    const assessments = assessmentsRes.rows || [];
+
+    // Lấy trọng số lĩnh vực
+    const domainWeightsRes = await client.query('SELECT domain_id, weight FROM domainweights');
+    const domainWeights = {};
+    domainWeightsRes.rows.forEach(row => {
+      domainWeights[row.domain_id] = Number(row.weight) || 0;
+    });
+
+    // TÍNH ĐIỂM TỪNG LĨNH VỰC (copy chính xác logic từ dashboard)
+    const domainScores = {};
+
+    domains.forEach(domain => {
+      const domainAssessments = assessments.filter(a => a.domain_id === domain.domain_id);
+
+      const validAssessments = domainAssessments.filter(a =>
+        a.score_awarded !== null &&
+        a.score_awarded !== undefined &&
+        a.score_awarded !== '-' &&
+        !isNaN(a.score_awarded)
+      );
+
+      if (validAssessments.length === 0) {
+        domainScores[domain.domain_id] = 0;
+        return;
+      }
+
+      const totalValidWeight = validAssessments.reduce(
+        (sum, a) => sum + (Number(a.weight_within_domain) || 0), 0
+      );
+
+      if (totalValidWeight === 0) {
+        domainScores[domain.domain_id] = 0;
+        return;
+      }
+
+      const score = validAssessments.reduce((sum, a) => {
+        const Zi = Number(a.score_awarded);
+        const wi = Number(a.weight_within_domain) || 0;
+        const normalizedWeight = wi / totalValidWeight;
+        return sum + normalizedWeight * Zi;
+      }, 0);
+
+      domainScores[domain.domain_id] = Number(score.toFixed(3));
+    });
+
+    // Tính tổng điểm (có trọng số lĩnh vực)
+    const totalScoreRaw = Object.keys(domainScores).reduce((sum, domainId) => {
+      const score = domainScores[domainId];
+      const weight = domainWeights[domainId] || 0;
+      return sum + (score * weight);
+    }, 0);
+
+    const totalScore = Number(totalScoreRaw.toFixed(3));
+
+    // Xếp hạng tổng thể (giống dashboard)
+    let overallLevel = 1;
+    let overallDescription = 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.';
+
+    if (totalScore >= 81) {
+      overallLevel = 5;
+      overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.';
+    } else if (totalScore >= 61) {
+      overallLevel = 4;
+      overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.';
+    } else if (totalScore >= 41) {
+      overallLevel = 3;
+      overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.';
+    } else if (totalScore >= 21) {
+      overallLevel = 2;
+      overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.';
+    }
+
+    return {
+      totalScore: Math.round(totalScore),
+      domainScores,
+      overallLevel,
+      overallDescription,
+      domains,           // để lấy tên lĩnh vực khi xuất Excel
+      assessments
+    };
+
+  } finally {
+    client.release();
+  }
+}
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (ĐẦY ĐỦ - ĐỒNG BỘ VỚI DASHBOARD) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
     const linhvucFilter = req.query.linhvuc || '';
-    const years = yearsParam.split(',').map(y => parseInt(y.trim())).filter(y => !isNaN(y));
+    let years = yearsParam.split(',').map(y => parseInt(y.trim())).filter(y => !isNaN(y));
 
     if (years.length === 0) years.push(new Date().getFullYear());
 
     const city = 'TP. Hồ Chí Minh';
+    const year = years[0]; // hiện tại export chủ yếu theo 1 năm (có thể mở rộng sau)
 
-    // ====================== 1. LẤY DỮ LIỆU TÍNH ĐIỂM (GIỐNG DASHBOARD) ======================
-    const assessmentsRes = await pool.query(`
-      SELECT 
-        a.domain_id,
-        a.score_awarded,
-        d.name AS linh_vuc,
-        COALESCE(d.max_score, 800) AS max_score
-      FROM Assessments_Template a
-      JOIN Domains d ON a.domain_id = d.domain_id
-      WHERE a.city = $1 
-        AND a.year = ANY($2)
-        AND a.score_awarded IS NOT NULL
-    `, [city, years]);
+    // 🔥 GỌI HÀM CHUNG → ĐẢM BẢO ĐỒNG BỘ HOÀN TOÀN VỚI DASHBOARD
+    const metrics = await calculateClimateSmartScores(pool, city, year);
 
-    const assessments = assessmentsRes.rows || [];
+    const { totalScore, domainScores, overallLevel, overallDescription, domains } = metrics;
 
-    // Tính điểm từng lĩnh vực
-    const domainScores = {};
-    const domainMaxScores = {};
+    // Tạo tên lĩnh vực
     const domainNames = {};
-
-    assessments.forEach(row => {
-      const did = row.domain_id;
-      if (!domainScores[did]) {
-        domainScores[did] = 0;
-        domainMaxScores[did] = row.max_score;
-        domainNames[did] = row.linh_vuc;
-      }
-      domainScores[did] += Number(row.score_awarded) || 0;
+    domains.forEach(d => {
+      domainNames[d.domain_id] = d.name;
     });
 
-    const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
+    // ====================== TẠO EXCEL ======================
+    const ExcelJS = require('exceljs');
+    const workbook = new ExcelJS.Workbook();
 
-    // Xếp hạng tổng thể (giống Dashboard)
-    let overallLevel = 1;
-    let overallDescription = 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.';
+    // Sheet 1: Trang bìa (giữ nguyên như cũ của bạn)
+    const cover = workbook.addWorksheet('Trang Bìa');
+    cover.mergeCells('A1:H20');
+    const titleCell = cover.getCell('A1');
+    titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
+    titleCell.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
+    titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
-    if (totalScore >= 81) { 
-      overallLevel = 5; 
-      overallDescription = 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.'; 
-    } else if (totalScore >= 61) { 
-      overallLevel = 4; 
-      overallDescription = 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động.'; 
-    } else if (totalScore >= 41) { 
-      overallLevel = 3; 
-      overallDescription = 'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành.'; 
-    } else if (totalScore >= 21) { 
-      overallLevel = 2; 
-      overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành.'; 
+    cover.getCell('A23').value = `Năm: ${year}`;
+    cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
+
+    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực + Mô tả (đồng bộ với Dashboard)
+    const summary = workbook.addWorksheet('Tổng Quan');
+    summary.columns = [{ width: 30 }, { width: 18 }, { width: 18 }, { width: 15 }];
+
+    summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 100', `${totalScore}%`]);
+    summary.addRow(['']);
+
+    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`, '', '']);
+    summary.addRow(['ĐÁNH GIÁ', overallDescription, '', '']);
+
+    summary.addRow(['']);
+    summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa (sau trọng số)', 'Tỷ lệ (%)']);
+
+    for (let i = 1; i <= 5; i++) {
+      const score = domainScores[i] || 0;
+      const domainName = domainNames[i] || `Lĩnh vực ${i}`;
+      summary.addRow([domainName, score.toFixed(2), '100', totalScore]); // có thể tinh chỉnh sau nếu cần max khác
     }
 
-    // ====================== 2. LẤY CHI TIẾT TỪ metadata_chi_so + Assessments_Template ======================
+    // Sheet 3: Chi tiết chỉ số (giữ nguyên code cũ của bạn)
     const detailRes = await pool.query(`
       SELECT 
         m.stt,
@@ -2969,61 +3072,23 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
       LEFT JOIN Assessments_Template a 
         ON m.id = a.indicator_id 
         AND a.city = $1 
-        AND a.year = ANY($2)
+        AND a.year = $2
       WHERE ($3 = '' OR m.linh_vuc = $3)
       ORDER BY m.linh_vuc, m.stt
-    `, [city, years, linhvucFilter]);
+    `, [city, year, linhvucFilter]);
 
     const detailData = detailRes.rows || [];
 
-    // ====================== 3. TẠO EXCEL ======================
-    const ExcelJS = require('exceljs');
-    const workbook = new ExcelJS.Workbook();
-
-    // Sheet 1: Trang bìa
-    const cover = workbook.addWorksheet('Trang Bìa');
-    cover.mergeCells('A1:H20');
-    const titleCell = cover.getCell('A1');
-    titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
-    titleCell.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
-    titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-
-    cover.getCell('A23').value = `Năm: ${years.join(' - ')}`;
-    cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
-
-    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực + Mô tả
-    const summary = workbook.addWorksheet('Tổng Quan');
-    summary.columns = [{ width: 30 }, { width: 18 }, { width: 18 }, { width: 15 }];
-
-    summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 4100', `${Math.round((totalScore / 4100) * 100)}%`]);
-    summary.addRow(['']);
-
-    // Đánh giá sao + mô tả
-    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`, '', '']);
-    summary.addRow(['ĐÁNH GIÁ', overallDescription, '', '']);
-
-    summary.addRow(['']);
-    summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
-
-    for (let i = 1; i <= 5; i++) {
-      const score = domainScores[i] || 0;
-      const maxScore = domainMaxScores[i] || 800;
-      const percent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
-      const domainName = domainNames[i] || `Lĩnh vực ${i}`;
-      summary.addRow([domainName, score, maxScore, percent]);
-    }
-
-    // Sheet 3: Chi tiết chỉ số (theo yêu cầu mới)
     const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
     detailSheet.columns = [
       { header: 'STT', key: 'stt', width: 8 },
-      { header: 'Loại số liệu', key: 'loai_so_lieu', width: 20 },        // Thêm mới
+      { header: 'Loại số liệu', key: 'loai_so_lieu', width: 20 },
       { header: 'Lĩnh vực', key: 'linh_vuc', width: 22 },
       { header: 'Chỉ số', key: 'chi_so', width: 35 },
-      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 65 },       // Từ metadata_chi_so
+      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 65 },
       { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 18 },
-      { header: 'Đơn vị', key: 'don_vi', width: 15 },                    // Từ metadata_chi_so
-      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 }, // Thêm mới
+      { header: 'Đơn vị', key: 'don_vi', width: 15 },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 },
       { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
       { header: 'Cấp độ', key: 'cap_do', width: 12 },
       { header: 'Lưu ý', key: 'luu_y', width: 40 }
@@ -3038,7 +3103,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     // Gửi file
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_${years.join('-')}_${Date.now()}.xlsx`);
+    res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_ClimateSmart_${year}_${Date.now()}.xlsx`);
 
     await workbook.xlsx.write(res);
     res.end();
