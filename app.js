@@ -2996,7 +2996,7 @@ async function calculateClimateSmartScores(pool, city, year) {
     client.release();
   }
 }
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (ĐẦY ĐỦ - ĐỒNG BỘ VỚI DASHBOARD) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP - PHIÊN BẢN ĐẸP (Calibri 13) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
@@ -3006,73 +3006,119 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     if (years.length === 0) years.push(new Date().getFullYear());
 
     const city = 'TP. Hồ Chí Minh';
-    const year = years[0]; // hiện tại export chủ yếu theo 1 năm (có thể mở rộng sau)
+    const year = years[0];
 
-    // 🔥 GỌI HÀM CHUNG → ĐẢM BẢO ĐỒNG BỘ HOÀN TOÀN VỚI DASHBOARD
+    // Gọi hàm chung (đã có từ lần trước)
     const metrics = await calculateClimateSmartScores(pool, city, year);
-
     const { totalScore, domainScores, overallLevel, overallDescription, domains } = metrics;
 
-    // Tạo tên lĩnh vực
     const domainNames = {};
-    domains.forEach(d => {
-      domainNames[d.domain_id] = d.name;
-    });
+    domains.forEach(d => domainNames[d.domain_id] = d.name);
 
-    // ====================== TẠO EXCEL ======================
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
 
-    // Sheet 1: Trang bìa (giữ nguyên như cũ của bạn)
+    // ====================== SHEET 1: TRANG BÌA (Đẹp & Chuyên nghiệp) ======================
     const cover = workbook.addWorksheet('Trang Bìa');
-    cover.mergeCells('A1:H20');
+
+    // Set font mặc định Calibri 13 cho toàn workbook
+    workbook.properties.defaultFont = {
+      name: 'Calibri',
+      size: 13,
+      color: { argb: 'FF1F2328' }
+    };
+
+    cover.mergeCells('A1:H30');
     const titleCell = cover.getCell('A1');
     titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
-    titleCell.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
+    titleCell.font = { name: 'Calibri', size: 26, bold: true, color: { argb: 'FF1E3A8A' } };
     titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
-    cover.getCell('A23').value = `Năm: ${year}`;
-    cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
+    cover.getCell('A32').value = `Năm đánh giá: ${year}`;
+    cover.getCell('A32').font = { name: 'Calibri', size: 14, bold: true };
 
-    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực + Mô tả (đồng bộ với Dashboard)
+    cover.getCell('A34').value = `Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+    cover.getCell('A34').font = { name: 'Calibri', size: 13 };
+
+    // Thêm logo hoặc dòng phân cách (nếu có logo, bạn có thể insert image sau)
+
+    // ====================== SHEET 2: TỔNG QUAN (Trang trí đẹp) ======================
     const summary = workbook.addWorksheet('Tổng Quan');
-    summary.columns = [{ width: 30 }, { width: 18 }, { width: 18 }, { width: 15 }];
 
-    summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 100', `${totalScore}%`]);
+    // Căn chỉnh cột
+    summary.columns = [
+      { width: 35 }, 
+      { width: 20 }, 
+      { width: 20 }, 
+      { width: 18 }
+    ];
+
+    // Tiêu đề chính
+    const header1 = summary.addRow(['BÁO CÁO ĐÁNH GIÁ CLIMATE SMART CITY']);
+    header1.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FF1E3A8A' } };
+    header1.alignment = { horizontal: 'center' };
+    summary.mergeCells('A1:D1');
+
     summary.addRow(['']);
 
-    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`, '', '']);
-    summary.addRow(['ĐÁNH GIÁ', overallDescription, '', '']);
+    // Điểm tổng hợp
+    const totalRow = summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 100', `${totalScore}%`]);
+    totalRow.getCell(1).font = { name: 'Calibri', size: 14, bold: true };
+    totalRow.getCell(2).font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF15803D' } };
+    totalRow.getCell(4).font = { name: 'Calibri', size: 14, bold: true };
 
     summary.addRow(['']);
-    summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa (sau trọng số)', 'Tỷ lệ (%)']);
+
+    // Cấp độ & Đánh giá
+    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`]);
+    const descRow = summary.addRow(['ĐÁNH GIÁ', overallDescription]);
+    descRow.getCell(2).alignment = { wrapText: true };
+    descRow.getCell(2).font = { name: 'Calibri', size: 13 };
+
+    summary.addRow(['']);
+
+    // Bảng điểm 5 lĩnh vực
+    const tableHeader = summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
+    tableHeader.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+    tableHeader.eachCell(cell => {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+      cell.alignment = { horizontal: 'center' };
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' }
+      };
+    });
 
     for (let i = 1; i <= 5; i++) {
       const score = domainScores[i] || 0;
       const domainName = domainNames[i] || `Lĩnh vực ${i}`;
-      summary.addRow([domainName, score.toFixed(2), '100', totalScore]); // có thể tinh chỉnh sau nếu cần max khác
+      const percent = 100; // vì tổng đã được nhân trọng số
+
+      const row = summary.addRow([domainName, score.toFixed(2), '100', `${totalScore}%`]);
+      row.eachCell(cell => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        };
+        cell.font = { name: 'Calibri', size: 13 };
+      });
     }
 
-    // Sheet 3: Chi tiết chỉ số (giữ nguyên code cũ của bạn)
+    // ====================== SHEET 3: CHI TIẾT CHỈ SỐ (Đẹp hơn) ======================
     const detailRes = await pool.query(`
       SELECT 
-        m.stt,
-        m.loai_so_lieu,
-        m.mo_ta AS mo_ta_chi_so,
-        m.don_vi,
-        m.linh_vuc,
-        m.chi_so,
-        m.don_vi_cung_cap,
-        m.luu_y,
-        a.value AS gia_tri_thuc_te,
-        a.score_awarded AS diem_dat_duoc,
-        a.level AS cap_do,
-        a.year
+        m.stt, m.loai_so_lieu, m.mo_ta AS mo_ta_chi_so, m.don_vi,
+        m.linh_vuc, m.chi_so, m.don_vi_cung_cap, m.luu_y,
+        a.value AS gia_tri_thuc_te, a.score_awarded AS diem_dat_duoc,
+        a.level AS cap_do, a.year
       FROM metadata_chi_so m
       LEFT JOIN Assessments_Template a 
         ON m.id = a.indicator_id 
-        AND a.city = $1 
-        AND a.year = $2
+        AND a.city = $1 AND a.year = $2
       WHERE ($3 = '' OR m.linh_vuc = $3)
       ORDER BY m.linh_vuc, m.stt
     `, [city, year, linhvucFilter]);
@@ -3080,37 +3126,42 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     const detailData = detailRes.rows || [];
 
     const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
+
     detailSheet.columns = [
       { header: 'STT', key: 'stt', width: 8 },
-      { header: 'Loại số liệu', key: 'loai_so_lieu', width: 20 },
-      { header: 'Lĩnh vực', key: 'linh_vuc', width: 22 },
-      { header: 'Chỉ số', key: 'chi_so', width: 35 },
-      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 65 },
-      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 18 },
+      { header: 'Loại số liệu', key: 'loai_so_lieu', width: 22 },
+      { header: 'Lĩnh vực', key: 'linh_vuc', width: 25 },
+      { header: 'Chỉ số', key: 'chi_so', width: 40 },
+      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 70 },
+      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
       { header: 'Đơn vị', key: 'don_vi', width: 15 },
       { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 },
       { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
       { header: 'Cấp độ', key: 'cap_do', width: 12 },
-      { header: 'Lưu ý', key: 'luu_y', width: 40 }
+      { header: 'Lưu ý', key: 'luu_y', width: 45 }
     ];
 
-    detailData.forEach(row => detailSheet.addRow(row));
+    // Header đẹp
+    const detailHeader = detailSheet.getRow(1);
+    detailHeader.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+    detailHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+    detailHeader.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
 
-    // Style header
-    const headerRow = detailSheet.getRow(1);
-    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
+    detailData.forEach(row => {
+      const newRow = detailSheet.addRow(row);
+      newRow.font = { name: 'Calibri', size: 13 };
+      newRow.alignment = { wrapText: true, vertical: 'middle' };
+    });
 
     // Gửi file
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_ClimateSmart_${year}_${Date.now()}.xlsx`);
+    res.setHeader('Content-Disposition', `attachment; filename=Baocao_ClimateSmart_${year}_${Date.now()}.xlsx`);
 
     await workbook.xlsx.write(res);
     res.end();
 
   } catch (err) {
     console.error('Lỗi xuất báo cáo tổng hợp:', err.message);
-    console.error(err.stack);
     res.status(500).send('Lỗi khi xuất báo cáo: ' + err.message);
   }
 });
