@@ -2996,7 +2996,7 @@ async function calculateClimateSmartScores(pool, city, year) {
     client.release();
   }
 }
-// ==================== XUẤT BÁO CÁO WORD - CALIBRI 13 (ĐÃ BỔ SUNG LOẠI SỐ LIỆU + ĐẸP HƠN) ====================
+// ==================== XUẤT BÁO CÁO WORD - CALIBRI 13 (PHIÊN BẢN ĐẸP & ĐẦY ĐỦ HƠN) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
@@ -3022,70 +3022,84 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const sections = [];
 
-    // ==================== TRANG BÌA ====================
+    // ==================== 1. TRANG BÌA (Sang trọng) ====================
     sections.push({
       properties: {},
       children: [
-        new Paragraph({ text: "BÁO CÁO TỔNG HỢP ĐÁNH GIÁ", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 150 } }),
-        new Paragraph({ text: "CLIMATE SMART CITY", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 80 } }),
+        new Paragraph({ text: "BÁO CÁO TỔNG HỢP", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 100 } }),
+        new Paragraph({ text: "ĐÁNH GIÁ CLIMATE SMART CITY", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 80 } }),
         new Paragraph({ text: "TP. HỒ CHÍ MINH", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
-        new Paragraph({ children: [new TextRun({ text: `Năm đánh giá: ${year}`, bold: true, size: 28 })], alignment: AlignmentType.CENTER, spacing: { after: 120 } }),
+
+        new Paragraph({ 
+          children: [new TextRun({ text: `Năm đánh giá: ${year}`, bold: true, size: 30 })],
+          alignment: AlignmentType.CENTER, spacing: { after: 150 }
+        }),
         new Paragraph({ 
           children: [new TextRun({ text: `Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, size: 26 })],
           alignment: AlignmentType.CENTER 
         }),
+
+        new Paragraph({ text: "Ủy ban Nhân dân TP. Hồ Chí Minh", alignment: AlignmentType.CENTER, spacing: { before: 600 } }),
       ]
     });
 
-    // ==================== TỔNG QUAN ====================
+    // ==================== 2. MỤC LỤC ====================
     sections.push({
       properties: {},
       children: [
-        new Paragraph({ text: "TỔNG QUAN ĐÁNH GIÁ", heading: HeadingLevel.HEADING_2, alignment: AlignmentType.CENTER, spacing: { before: 400, after: 250 } }),
+        new Paragraph({ text: "MỤC LỤC", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER, spacing: { after: 300 } }),
+        new Paragraph({ text: "1. Tổng quan đánh giá ................................................................................ 01" }),
+        new Paragraph({ text: "2. Điểm chi tiết theo 5 lĩnh vực ............................................................... 02" }),
+        new Paragraph({ text: "3. Chi tiết các chỉ số ............................................................................... 03" }),
+        new Paragraph({ text: "4. Kết luận và khuyến nghị ...................................................................... 05" }),
+        new Paragraph({ text: "5. Nguồn dữ liệu và giới hạn ................................................................... 06" }),
+      ]
+    });
+
+    // ==================== 3. TỔNG QUAN ====================
+    sections.push({
+      properties: {},
+      children: [
+        new Paragraph({ text: "1. TỔNG QUAN ĐÁNH GIÁ", heading: HeadingLevel.HEADING_2, spacing: { before: 400, after: 200 } }),
 
         new Paragraph({
           children: [
-            new TextRun({ text: "ĐIỂM TỔNG HỢP: ", bold: true, size: 30 }),
-            new TextRun({ text: `${totalScore}`, bold: true, size: 42, color: "166534" }),
-            new TextRun({ text: " / 100 điểm", size: 30 })
+            new TextRun({ text: "ĐIỂM TỔNG HỢP: ", bold: true, size: 32 }),
+            new TextRun({ text: `${totalScore}`, bold: true, size: 48, color: "166534" }),
+            new TextRun({ text: " / 100 điểm", size: 32 })
           ],
           alignment: AlignmentType.CENTER,
-          spacing: { after: 250 }
+          spacing: { after: 200 }
         }),
 
         new Paragraph({
-          children: [
-            new TextRun({ text: "CẤP ĐỘ: ", bold: true, size: 28 }),
-            new TextRun({ text: `Level ${overallLevel}`, bold: true, size: 32, color: "1E40AF" })
-          ],
+          children: [new TextRun({ text: `CẤP ĐỘ: Level ${overallLevel}`, bold: true, size: 32, color: "1E40AF" })],
           alignment: AlignmentType.CENTER,
           spacing: { after: 180 }
         }),
 
-        new Paragraph({ text: overallDescription, alignment: AlignmentType.JUSTIFIED, spacing: { after: 350 } }),
+        new Paragraph({ text: overallDescription, alignment: AlignmentType.JUSTIFIED, spacing: { after: 300 } }),
 
-        new Paragraph({ text: "ĐIỂM CHI TIẾT THEO 5 LĨNH VỰC", heading: HeadingLevel.HEADING_3, spacing: { before: 300, after: 180 } }),
+        new Paragraph({ text: "2. ĐIỂM CHI TIẾT THEO 5 LĨNH VỰC", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 180 } }),
 
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
           borders: { top: { style: BorderStyle.SINGLE, size: 3, color: "1E40AF" }, bottom: { style: BorderStyle.SINGLE, size: 3, color: "1E40AF" }, insideHorizontal: { style: BorderStyle.SINGLE }, insideVertical: { style: BorderStyle.SINGLE } },
           rows: [
-            new TableRow({
-              children: [
-                new TableCell({ children: [new Paragraph({ text: "Lĩnh vực", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } }),
-                new TableCell({ children: [new Paragraph({ text: "Điểm đạt được", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } }),
-                new TableCell({ children: [new Paragraph({ text: "Tỷ lệ (%)", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } })
-              ]
-            }),
+            new TableRow({ children: [
+              new TableCell({ children: [new Paragraph({ text: "Lĩnh vực", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } }),
+              new TableCell({ children: [new Paragraph({ text: "Điểm đạt được", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } }),
+              new TableCell({ children: [new Paragraph({ text: "Tỷ lệ (%)", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } })
+            ]}),
             ...Array.from({ length: 5 }, (_, i) => {
               const idx = i + 1;
               const score = (domainScores[idx] || 0).toFixed(2);
               const name = domainNames[idx];
               return new TableRow({
                 children: [
-                  new TableCell({ children: [new Paragraph({ text: name, spacing: { before: 80, after: 80 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: score, alignment: AlignmentType.CENTER, spacing: { before: 80, after: 80 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: `${totalScore}%`, alignment: AlignmentType.CENTER, spacing: { before: 80, after: 80 } })] })
+                  new TableCell({ children: [new Paragraph({ text: name, spacing: { before: 100, after: 100 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: score, alignment: AlignmentType.CENTER, spacing: { before: 100, after: 100 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: `${totalScore}%`, alignment: AlignmentType.CENTER, spacing: { before: 100, after: 100 } })] })
                 ]
               });
             })
@@ -3094,24 +3108,13 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
       ]
     });
 
-    // ==================== CHI TIẾT CHỈ SỐ (ĐÃ BỔ SUNG "LOẠI SỐ LIỆU") ====================
+    // ==================== 4. CHI TIẾT CHỈ SỐ (ĐÃ CÓ LOẠI SỐ LIỆU) ====================
     const detailRes = await pool.query(`
-      SELECT 
-        m.stt, 
-        m.loai_so_lieu, 
-        m.linh_vuc, 
-        m.chi_so, 
-        m.mo_ta AS mo_ta_chi_so,
-        m.don_vi,
-        m.don_vi_cung_cap,
-        m.luu_y,
-        a.value AS gia_tri_thuc_te, 
-        a.score_awarded AS diem_dat_duoc,
-        a.level AS cap_do
+      SELECT m.stt, m.loai_so_lieu, m.linh_vuc, m.chi_so, m.mo_ta AS mo_ta_chi_so,
+             m.don_vi, m.don_vi_cung_cap, m.luu_y,
+             a.value AS gia_tri_thuc_te, a.score_awarded AS diem_dat_duoc, a.level AS cap_do
       FROM metadata_chi_so m
-      LEFT JOIN Assessments_Template a 
-        ON m.id = a.indicator_id 
-        AND a.city = $1 AND a.year = $2
+      LEFT JOIN Assessments_Template a ON m.id = a.indicator_id AND a.city = $1 AND a.year = $2
       WHERE ($3 = '' OR m.linh_vuc = $3)
       ORDER BY m.linh_vuc, m.stt
     `, [city, year, linhvucFilter]);
@@ -3122,22 +3125,12 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
       sections.push({
         properties: {},
         children: [
-          new Paragraph({
-            text: "CHI TIẾT CÁC CHỈ SỐ",
-            heading: HeadingLevel.HEADING_2,
-            spacing: { before: 500, after: 250 }
-          }),
+          new Paragraph({ text: "3. CHI TIẾT CÁC CHỈ SỐ", heading: HeadingLevel.HEADING_2, spacing: { before: 500, after: 250 } }),
 
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
-            borders: {
-              top: { style: BorderStyle.SINGLE, size: 3, color: "1E40AF" },
-              bottom: { style: BorderStyle.SINGLE, size: 3, color: "1E40AF" },
-              insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
-              insideVertical: { style: BorderStyle.SINGLE, size: 1 }
-            },
+            borders: { top: { style: BorderStyle.SINGLE, size: 3, color: "1E40AF" }, bottom: { style: BorderStyle.SINGLE, size: 3, color: "1E40AF" }, insideHorizontal: { style: BorderStyle.SINGLE }, insideVertical: { style: BorderStyle.SINGLE } },
             rows: [
-              // Header - theo đúng thứ tự bạn yêu cầu
               new TableRow({
                 children: [
                   new TableCell({ children: [new Paragraph({ text: "STT", alignment: AlignmentType.CENTER })], shading: { fill: "1E40AF" } }),
@@ -3153,20 +3146,19 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
                   new TableCell({ children: [new Paragraph({ text: "Lưu ý" })], shading: { fill: "1E40AF" } })
                 ]
               }),
-              // Data rows
               ...detailData.map(row => new TableRow({
                 children: [
-                  new TableCell({ children: [new Paragraph({ text: String(row.stt || ""), spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.loai_so_lieu || "", spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.linh_vuc || "", spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.chi_so || "", spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.mo_ta_chi_so || "", spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: String(row.gia_tri_thuc_te || ""), alignment: AlignmentType.CENTER, spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.don_vi || "", alignment: AlignmentType.CENTER, spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.don_vi_cung_cap || "", spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: String(row.diem_dat_duoc || ""), alignment: AlignmentType.CENTER, spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.cap_do ? `Level ${row.cap_do}` : "", alignment: AlignmentType.CENTER, spacing: { before: 60, after: 60 } })] }),
-                  new TableCell({ children: [new Paragraph({ text: row.luu_y || "", spacing: { before: 60, after: 60 } })] })
+                  new TableCell({ children: [new Paragraph({ text: String(row.stt || ""), spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.loai_so_lieu || "", spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.linh_vuc || "", spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.chi_so || "", spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.mo_ta_chi_so || "", spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: String(row.gia_tri_thuc_te || ""), alignment: AlignmentType.CENTER, spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.don_vi || "", alignment: AlignmentType.CENTER, spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.don_vi_cung_cap || "", spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: String(row.diem_dat_duoc || ""), alignment: AlignmentType.CENTER, spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.cap_do ? `Level ${row.cap_do}` : "", alignment: AlignmentType.CENTER, spacing: { before: 80, after: 80 } })] }),
+                  new TableCell({ children: [new Paragraph({ text: row.luu_y || "", spacing: { before: 80, after: 80 } })] })
                 ]
               }))
             ]
@@ -3174,6 +3166,35 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
         ]
       });
     }
+
+    // ==================== 5. KẾT LUẬN & KHUYẾN NGHỊ (Bổ sung) ====================
+    sections.push({
+      properties: {},
+      children: [
+        new Paragraph({ text: "4. KẾT LUẬN VÀ KHUYẾN NGHỊ", heading: HeadingLevel.HEADING_2, spacing: { before: 500, after: 200 } }),
+
+        new Paragraph({ 
+          text: `TP. Hồ Chí Minh đạt mức ${totalScore} điểm (Level ${overallLevel}) trong năm ${year}. Thành phố đã có những bước tiến nhất định trong việc tích hợp yếu tố khí hậu vào quản lý đô thị thông minh, đặc biệt ở một số lĩnh vực. Tuy nhiên, vẫn còn khoảng trống cần cải thiện để đạt mức Climate Smart City cao hơn.`, 
+          alignment: AlignmentType.JUSTIFIED, spacing: { after: 200 } 
+        }),
+
+        new Paragraph({ text: "Các khuyến nghị chính:", heading: HeadingLevel.HEADING_3, spacing: { after: 150 } }),
+        new Paragraph({ text: "• Tăng cường tích hợp dữ liệu thời gian thực giữa các lĩnh vực." }),
+        new Paragraph({ text: "• Đẩy mạnh các giải pháp giảm phát thải carbon và thích ứng với biến đổi khí hậu." }),
+        new Paragraph({ text: "• Hoàn thiện cơ chế phối hợp liên ngành và huy động nguồn lực từ khu vực tư nhân." }),
+        new Paragraph({ text: "• Tiếp tục mở rộng áp dụng công nghệ số và AI trong giám sát môi trường." }),
+      ]
+    });
+
+    // ==================== 6. NGUỒN DỮ LIỆU & GIỚI HẠN ====================
+    sections.push({
+      properties: {},
+      children: [
+        new Paragraph({ text: "5. NGUỒN DỮ LIỆU VÀ GIỚI HẠN", heading: HeadingLevel.HEADING_2, spacing: { before: 400, after: 200 } }),
+        new Paragraph({ text: "Báo cáo được xây dựng dựa trên dữ liệu từ hệ thống Assessments_Template và metadata_chi_so của TP. Hồ Chí Minh.", alignment: AlignmentType.JUSTIFIED }),
+        new Paragraph({ text: "Giới hạn: Dữ liệu chỉ phản ánh tình hình tại thời điểm đánh giá và có thể thay đổi theo năm." }),
+      ]
+    });
 
     const doc = new Document({ sections: sections });
     const buffer = await Packer.toBuffer(doc);
