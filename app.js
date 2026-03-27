@@ -2887,6 +2887,124 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
     res.redirect('/xbtk?error=Lỗi khi xuất báo cáo PDF');
   }
 });
+
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (MỚI THÊM) ====================
+app.get('/export/comprehensive', authenticateToken, async (req, res) => {
+  try {
+    const yearsParam = req.query.year || new Date().getFullYear().toString();
+    const linhvuc = req.query.linhvuc || '';
+    const years = yearsParam.split(',').map(y => parseInt(y.trim())).filter(y => !isNaN(y));
+
+    if (years.length === 0) years.push(new Date().getFullYear());
+
+    // Lấy điểm tổng hợp và theo lĩnh vực
+    const [totalResult] = await pool.query(`
+      SELECT COALESCE(SUM(score_awarded), 0) as total_score
+      FROM assessments 
+      WHERE year = ANY($1)
+    `, [years]);
+
+    const [domainResult] = await pool.query(`
+      SELECT 
+        d.name as linh_vuc,
+        COALESCE(SUM(a.score_awarded), 0) as diem_dat,
+        d.max_score as diem_toi_da
+      FROM domains d
+      LEFT JOIN assessments a ON d.domain_id = a.domain_id AND a.year = ANY($1)
+      GROUP BY d.domain_id, d.name, d.max_score
+      ORDER BY d.domain_id
+    `, [years]);
+
+    // Lấy chi tiết đầy đủ (join metadata_chi_so + assessments)
+    let detailQuery = `
+      SELECT 
+        m.stt,
+        m.linh_vuc,
+        m.chi_so,
+        m.mo_ta as mo_ta_chi_so,
+        m.don_vi,
+        m.don_vi_cung_cap,
+        m.luu_y,
+        a.gia_tri_thuc_te,
+        a.diem_so as diem_dat_duoc,
+        a.xep_loai as cap_do,
+        a.nam as year
+      FROM metadata_chi_so m
+      LEFT JOIN ket_qua_danh_gia a ON m.id = a.metadata_id 
+        AND a.nam = ANY($1)
+    `;
+
+    const params = [years];
+    let paramIndex = 2;
+
+    if (linhvuc) {
+      detailQuery += ` WHERE m.linh_vuc = $${paramIndex}`;
+      params.push(linhvuc);
+    }
+
+    detailQuery += ` ORDER BY m.linh_vuc, m.stt`;
+
+    const { rows: detailData } = await pool.query(detailQuery, params);
+
+    const ExcelJS = require('exceljs');
+    const workbook = new ExcelJS.Workbook();
+
+    // Sheet 1: Trang bìa
+    const cover = workbook.addWorksheet('Trang Bìa');
+    cover.mergeCells('A1:H20');
+    const title = cover.getCell('A1');
+    title.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
+    title.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
+    title.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+    cover.getCell('A23').value = `Năm: ${years.join(' - ')}`;
+    cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
+
+    // Sheet 2: Tổng quan
+    const summary = workbook.addWorksheet('Tổng Quan');
+    summary.columns = [{width: 25}, {width: 15}, {width: 15}, {width: 12}];
+    summary.addRow(['ĐIỂM TỔNG HỢP', totalResult.rows[0].total_score, '/ 4100', '']);
+    
+    summary.addRow(['Lĩnh vực', 'Điểm đạt', 'Điểm tối đa', 'Tỷ lệ']);
+    domainResult.rows.forEach(d => {
+      const tyLe = d.diem_toi_da ? Math.round((d.diem_dat / d.diem_toi_da) * 100) : 0;
+      summary.addRow([d.linh_vuc, d.diem_dat, d.diem_toi_da, tyLe + '%']);
+    });
+
+    // Sheet 3: Chi tiết tất cả chỉ số
+    const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
+    detailSheet.columns = [
+      { header: 'STT', key: 'stt', width: 8 },
+      { header: 'Lĩnh vực', key: 'linh_vuc', width: 20 },
+      { header: 'Chỉ số', key: 'chi_so', width: 35 },
+      { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 60 },
+      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 18 },
+      { header: 'Đơn vị', key: 'don_vi', width: 12 },
+      { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
+      { header: 'Cấp độ', key: 'cap_do', width: 12 },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 },
+      { header: 'Lưu ý', key: 'luu_y', width: 40 }
+    ];
+
+    detailData.forEach(row => detailSheet.addRow(row));
+
+    // Header đẹp
+    const headerRow = detailSheet.getRow(1);
+    headerRow.font = { bold: true };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
+    headerRow.font = { color: { argb: 'FFFFFFFF' } };
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_${years.join('-')}_${Date.now()}.xlsx`);
+
+    await workbook.xlsx.write(res);
+    res.end();
+
+  } catch (err) {
+    console.error('Lỗi xuất báo cáo tổng hợp:', err);
+    res.status(500).send('Lỗi khi xuất báo cáo tổng hợp: ' + err.message);
+  }
+});
 // Tuyến đường GET /lichsu
 app.get('/lichsu', authenticateToken, async (req, res) => {
   try {
