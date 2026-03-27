@@ -2888,7 +2888,7 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (FIX LỖI ITERABLE + AN TOÀN) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (FIX CỘT indicator_code + AN TOÀN) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
@@ -2899,7 +2899,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const city = 'TP. Hồ Chí Minh';
 
-    // ====================== 1. LẤY DỮ LIỆU ======================
+    // 1. Lấy dữ liệu assessments để tính điểm
     const assessmentsRes = await pool.query(`
       SELECT 
         a.domain_id,
@@ -2915,7 +2915,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     const assessments = assessmentsRes.rows || [];
 
-    // ====================== 2. TÍNH ĐIỂM TỪNG LĨNH VỰC ======================
+    // 2. Tính điểm từng lĩnh vực
     const domainScores = {};
     const domainMaxScores = {};
 
@@ -2928,10 +2928,32 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
       domainScores[did] += Number(row.score_awarded) || 0;
     });
 
-    // ====================== 3. TÍNH TỔNG ĐIỂM ======================
     const totalScore = Object.values(domainScores).reduce((sum, score) => sum + score, 0);
 
-    // ====================== 4. TẠO EXCEL ======================
+    // 3. Lấy chi tiết chỉ số (sửa bỏ indicator_code)
+    const detailRes = await pool.query(`
+      SELECT 
+        a.indicator_id::text AS stt,                    -- dùng indicator_id thay vì indicator_code
+        d.name AS linh_vuc,
+        i.name AS chi_so,
+        COALESCE(i.description, a.description, '') AS mo_ta_chi_so,
+        a.value AS gia_tri_thuc_te,
+        a.unit_code AS don_vi,
+        a.score_awarded AS diem_dat_duoc,
+        a.level AS cap_do,
+        '' AS don_vi_cung_cap,
+        COALESCE(a.description, '') AS luu_y
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      LEFT JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 
+        AND a.year = ANY($2)
+      ORDER BY d.domain_id, a.indicator_id
+    `, [city, years]);
+
+    const detailData = detailRes.rows || [];
+
+    // ====================== TẠO EXCEL ======================
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
 
@@ -2946,7 +2968,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     cover.getCell('A23').value = `Năm: ${years.join(' - ')}`;
     cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
 
-    // Sheet 2: Tổng quan + 5 lĩnh vực
+    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực
     const summary = workbook.addWorksheet('Tổng Quan');
     summary.columns = [{ width: 28 }, { width: 18 }, { width: 18 }, { width: 15 }];
 
@@ -2955,7 +2977,6 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
     summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
 
-    // Thêm 5 lĩnh vực (domain_id thường là 1 đến 5)
     for (let i = 1; i <= 5; i++) {
       const score = domainScores[i] || 0;
       const maxScore = domainMaxScores[i] || 800;
@@ -2965,27 +2986,6 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     }
 
     // Sheet 3: Chi tiết chỉ số
-    const detailRes = await pool.query(`
-      SELECT 
-        COALESCE(i.indicator_code, a.indicator_id::text) as stt,
-        d.name as linh_vuc,
-        i.name as chi_so,
-        COALESCE(i.description, a.description, '') as mo_ta_chi_so,
-        a.value as gia_tri_thuc_te,
-        a.unit_code as don_vi,
-        a.score_awarded as diem_dat_duoc,
-        a.level as cap_do,
-        '' as don_vi_cung_cap,
-        COALESCE(a.description, '') as luu_y
-      FROM Assessments_Template a
-      JOIN Domains d ON a.domain_id = d.domain_id
-      LEFT JOIN Indicators i ON a.indicator_id = i.indicator_id
-      WHERE a.city = $1 AND a.year = ANY($2)
-      ORDER BY d.domain_id, a.indicator_id
-    `, [city, years]);
-
-    const detailData = detailRes.rows || [];
-
     const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
     detailSheet.columns = [
       { header: 'STT', key: 'stt', width: 10 },
@@ -3016,7 +3016,7 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
 
   } catch (err) {
     console.error('Lỗi xuất báo cáo tổng hợp:', err.message);
-    console.error(err.stack);   // in stack để debug dễ hơn
+    console.error(err.stack);
     res.status(500).send('Lỗi khi xuất báo cáo: ' + err.message);
   }
 });
