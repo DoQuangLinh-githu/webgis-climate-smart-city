@@ -422,171 +422,192 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        function switchTab(tabNum) {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.btn-tab').forEach(btn => btn.classList.remove('active'));
-
-            if (tabNum === 1) {
-                document.getElementById('tab1').classList.add('active');
-                document.getElementById('btn-tab1').classList.add('active');
-            } else if (tabNum === 2) {
-                document.getElementById('tab2').classList.add('active');
-                document.getElementById('btn-tab2').classList.add('active');
-            }
-        }
-
-        function showLoading() { 
-            document.getElementById('loadingOverlay').classList.add('show'); 
-        }
-        function hideLoading() { 
-            document.getElementById('loadingOverlay').classList.remove('show'); 
-        }
-        function toggleSidebar() { 
-            document.getElementById('sidebar').classList.toggle('active'); 
-        }
-
-        async function loadFilterOptions() {
-            try {
-                const res = await fetch('/api/metadata/filters');
-                if (!res.ok) throw new Error();
-                const { linhvuc, donvi } = await res.json();
-                
-                // Load cho Tab 1
-                const donvi1 = document.getElementById('donviFilter1');
-                const linhvuc1 = document.getElementById('linhvucFilter1');
-                const linhvuc3 = document.getElementById('linhvucFilter3');
-
-                donvi.forEach(v => {
-                    const opt = new Option(v, v);
-                    donvi1.appendChild(opt);
-                });
-
-                linhvuc.forEach(v => {
-                    const opt = new Option(v, v);
-                    linhvuc1.appendChild(opt);
-                    linhvuc3.appendChild(opt.cloneNode(true));
-                });
-            } catch (e) {
-                console.error('Lỗi load filter:', e);
-            }
-        }
-
-        async function loadMetadataList1() {
-            const tbody = document.getElementById('metadataTableBody1');
-            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
-            try {
-                const res = await fetch(`/api/metadata/list?donvi=${document.getElementById('donviFilter1').value}&linhvuc=${document.getElementById('linhvucFilter1').value}`);
-                const data = await res.json();
-                document.getElementById('totalCount1').textContent = data.length;
-                if (!data.length) { 
-                    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`; 
-                    return; 
-                }
-                tbody.innerHTML = data.map(item => `
-                    <tr>
-                        <td><input type="checkbox" class="form-check-input row-check1" value="${item.id}"></td>
-                        <td>${item.stt || '-'}</td>
-                        <td>${item.loai_so_lieu || '-'}</td>
-                        <td class="text-truncate" style="max-width:220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td>
-                        <td>${item.don_vi || '-'}</td>
-                        <td>${item.linh_vuc || '-'}</td>
-                        <td>${item.chi_so || '-'}</td>
-                        <td>${item.don_vi_cung_cap || '-'}</td>
-                        <td class="text-truncate" style="max-width:180px;" title="${item.luu_y || ''}">${item.luu_y || '-'}</td>
-                    </tr>
-                `).join('');
-                updateSelectedCount1();
-            } catch (e) { 
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`; 
-            }
-        }
-
-        function updateSelectedCount1() {
-            const checked = document.querySelectorAll('.row-check1:checked').length;
-            const total = document.querySelectorAll('.row-check1').length;
-            document.getElementById('selectedCount1').textContent = checked;
-            document.getElementById('masterCheckbox1').checked = checked === total && total > 0;
-        }
-
-        function getExportUrl(tab, format) {
-            let url = `/export/metadata/${format}`;
-            const params = new URLSearchParams();
-            const year = document.getElementById(`yearFilter${tab}`).value;
-            if (year) params.append('year', year);
-
-            const selected = Array.from(document.querySelectorAll(`.row-check${tab===1 ? '1' : '2'}:checked`)).map(cb => cb.value).join(',');
-            if (selected) params.append('selected', selected);
-            else {
-                const donvi = document.getElementById(`donviFilter${tab}`).value;
-                const linhvuc = document.getElementById(`linhvucFilter${tab}`).value;
-                if (donvi) params.append('donvi', donvi);
-                if (linhvuc) params.append('linhvuc', linhvuc);
-            }
-            return url + (params.toString() ? '?' + params.toString() : '');
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadFilterOptions();
-            loadMetadataList1();   // Load Tab 1 khi vào trang
-
-            // Filter handlers cho Tab 1
-            document.getElementById('resetFilter1').onclick = () => {
-                document.getElementById('yearFilter1').value = '';
-                document.getElementById('donviFilter1').value = '';
-                document.getElementById('linhvucFilter1').value = '';
-                loadMetadataList1();
-            };
-
-            ['yearFilter1', 'donviFilter1', 'linhvucFilter1'].forEach(id => {
-                document.getElementById(id).onchange = loadMetadataList1;
-            });
-
-            // Checkbox Tab 1
-            document.getElementById('masterCheckbox1').onchange = function() {
-                document.querySelectorAll('.row-check1').forEach(cb => cb.checked = this.checked);
-                updateSelectedCount1();
-            };
-
-            document.getElementById('selectAll1').onclick = () => { 
-                document.querySelectorAll('.row-check1').forEach(cb => cb.checked = true); 
-                updateSelectedCount1(); 
-            };
-            document.getElementById('deselectAll1').onclick = () => { 
-                document.querySelectorAll('.row-check1').forEach(cb => cb.checked = false); 
-                updateSelectedCount1(); 
-            };
-
-            document.addEventListener('change', e => {
-                if (e.target.classList.contains('row-check1')) updateSelectedCount1();
-            });
-
-            // Export Tab 1
-            document.getElementById('exportMetaCsv1').onclick = () => {
-                showLoading();
-                window.location.href = getExportUrl(1, 'csv');
-                setTimeout(hideLoading, 2000);
-            };
-            document.getElementById('exportMetaExcel1').onclick = () => {
-                showLoading();
-                window.location.href = getExportUrl(1, 'excel');
-                setTimeout(hideLoading, 2000);
-            };
-
-            // ====================== NÚT XUẤT BÁO CÁO TỔNG HỢP ======================
-            document.getElementById('exportComprehensiveBtn').onclick = () => {
-                const selectedYears = Array.from(document.getElementById('yearFilter3').selectedOptions)
-                                           .map(opt => opt.value)
-                                           .join(',');
-
-                const linhvuc = document.getElementById('linhvucFilter3').value;
-
-                showLoading();
-                const url = `/export/comprehensive?year=${encodeURIComponent(selectedYears)}&linhvuc=${encodeURIComponent(linhvuc)}`;
-                window.location.href = url;
-                setTimeout(hideLoading, 3000);
-            };
+<script>
+    // ==================== SWITCH TAB ====================
+    function switchTab(tabNum) {
+        // Ẩn tất cả tab content và bỏ active tab button
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
         });
-    </script>
+        document.querySelectorAll('.btn-tab').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        if (tabNum === 1) {
+            document.getElementById('tab1').classList.add('active');
+            document.getElementById('btn-tab1').classList.add('active');
+        } else if (tabNum === 2) {
+            document.getElementById('tab2').classList.add('active');
+            document.getElementById('btn-tab2').classList.add('active');
+        }
+    }
+
+    function showLoading() { 
+        document.getElementById('loadingOverlay').classList.add('show'); 
+    }
+    function hideLoading() { 
+        document.getElementById('loadingOverlay').classList.remove('show'); 
+    }
+    function toggleSidebar() { 
+        document.getElementById('sidebar').classList.toggle('active'); 
+    }
+
+    // ==================== LOAD FILTER OPTIONS ====================
+    async function loadFilterOptions() {
+        try {
+            const res = await fetch('/api/metadata/filters');
+            if (!res.ok) throw new Error('Lỗi fetch filters');
+            const { linhvuc, donvi } = await res.json();
+
+            // Tab 1
+            const donvi1 = document.getElementById('donviFilter1');
+            const linhvuc1 = document.getElementById('linhvucFilter1');
+            // Tab 2 (Báo cáo Tổng hợp)
+            const linhvuc3 = document.getElementById('linhvucFilter3');
+
+            donvi.forEach(v => {
+                if (v) donvi1.appendChild(new Option(v, v));
+            });
+
+            linhvuc.forEach(v => {
+                if (v) {
+                    linhvuc1.appendChild(new Option(v, v));
+                    linhvuc3.appendChild(new Option(v, v));
+                }
+            });
+        } catch (e) {
+            console.error('Lỗi load filter options:', e);
+        }
+    }
+
+    // ==================== TAB 1 - LOAD DANH SÁCH CHỈ SỐ ====================
+    async function loadMetadataList1() {
+        const tbody = document.getElementById('metadataTableBody1');
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
+
+        try {
+            const donvi = document.getElementById('donviFilter1').value;
+            const linhvuc = document.getElementById('linhvucFilter1').value;
+
+            const res = await fetch(`/api/metadata/list?donvi=${encodeURIComponent(donvi)}&linhvuc=${encodeURIComponent(linhvuc)}`);
+            const data = await res.json();
+
+            document.getElementById('totalCount1').textContent = data.length;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td><input type="checkbox" class="form-check-input row-check1" value="${item.id}"></td>
+                    <td>${item.stt || '-'}</td>
+                    <td>${item.loai_so_lieu || '-'}</td>
+                    <td class="text-truncate" style="max-width:220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td>
+                    <td>${item.don_vi || '-'}</td>
+                    <td>${item.linh_vuc || '-'}</td>
+                    <td>${item.chi_so || '-'}</td>
+                    <td>${item.don_vi_cung_cap || '-'}</td>
+                    <td class="text-truncate" style="max-width:180px;" title="${item.luu_y || ''}">${item.luu_y || '-'}</td>
+                </tr>
+            `).join('');
+
+            updateSelectedCount1();
+        } catch (e) {
+            console.error(e);
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`;
+        }
+    }
+
+    function updateSelectedCount1() {
+        const checked = document.querySelectorAll('.row-check1:checked').length;
+        const total = document.querySelectorAll('.row-check1').length;
+        document.getElementById('selectedCount1').textContent = checked;
+        document.getElementById('masterCheckbox1').checked = (checked === total && total > 0);
+    }
+
+    function getExportUrl(tab, format) {
+        let url = `/export/metadata/${format}`;
+        const params = new URLSearchParams();
+        const year = document.getElementById(`yearFilter${tab}`).value;
+        if (year) params.append('year', year);
+
+        const selected = Array.from(document.querySelectorAll('.row-check1:checked'))
+                             .map(cb => cb.value).join(',');
+
+        if (selected) params.append('selected', selected);
+        else {
+            const donvi = document.getElementById('donviFilter1').value;
+            const linhvuc = document.getElementById('linhvucFilter1').value;
+            if (donvi) params.append('donvi', donvi);
+            if (linhvuc) params.append('linhvuc', linhvuc);
+        }
+        return url + (params.toString() ? '?' + params.toString() : '');
+    }
+
+    // ==================== DOMContentLoaded ====================
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFilterOptions();
+        loadMetadataList1();   // Load mặc định Tab 1
+
+        // Reset & Change filter Tab 1
+        document.getElementById('resetFilter1').onclick = () => {
+            document.getElementById('yearFilter1').value = '';
+            document.getElementById('donviFilter1').value = '';
+            document.getElementById('linhvucFilter1').value = '';
+            loadMetadataList1();
+        };
+
+        ['yearFilter1', 'donviFilter1', 'linhvucFilter1'].forEach(id => {
+            document.getElementById(id).addEventListener('change', loadMetadataList1);
+        });
+
+        // Checkbox Tab 1
+        document.getElementById('masterCheckbox1').onchange = function() {
+            document.querySelectorAll('.row-check1').forEach(cb => cb.checked = this.checked);
+            updateSelectedCount1();
+        };
+
+        document.getElementById('selectAll1').onclick = () => {
+            document.querySelectorAll('.row-check1').forEach(cb => cb.checked = true);
+            updateSelectedCount1();
+        };
+        document.getElementById('deselectAll1').onclick = () => {
+            document.querySelectorAll('.row-check1').forEach(cb => cb.checked = false);
+            updateSelectedCount1();
+        };
+
+        document.addEventListener('change', (e) => {
+            if (e.target.classList.contains('row-check1')) updateSelectedCount1();
+        });
+
+        // Export Tab 1
+        document.getElementById('exportMetaCsv1').onclick = () => {
+            showLoading();
+            window.location.href = getExportUrl(1, 'csv');
+            setTimeout(hideLoading, 2000);
+        };
+        document.getElementById('exportMetaExcel1').onclick = () => {
+            showLoading();
+            window.location.href = getExportUrl(1, 'excel');
+            setTimeout(hideLoading, 2000);
+        };
+
+        // ==================== NÚT XUẤT BÁO CÁO TỔNG HỢP (Tab 2) ====================
+        document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
+            const selectedYears = Array.from(document.getElementById('yearFilter3').selectedOptions)
+                                       .map(opt => opt.value)
+                                       .join(',');
+
+            const linhvuc = document.getElementById('linhvucFilter3').value || '';
+
+            showLoading();
+            const url = `/export/comprehensive?year=${encodeURIComponent(selectedYears)}&linhvuc=${encodeURIComponent(linhvuc)}`;
+            window.location.href = url;
+            setTimeout(hideLoading, 3000);
+        });
+    });
+</script>
 </body>
 </html>
