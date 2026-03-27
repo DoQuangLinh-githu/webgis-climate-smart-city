@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Xuất báo cáo cho hệ thống Climate Smart City.">
     <title>Xuất Báo Cáo | Climate Smart City</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -14,49 +13,35 @@
             --primary: #3b82f6;
             --secondary: #8b5cf6;
             --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
             --info: #06b6d4;
             --dark: #0f172a;
-            --light: #f8fafc;
-            --glass: rgba(15, 23, 42, 0.7);
+            --glass: rgba(15, 23, 42, 0.85);
             --border: rgba(59, 130, 246, 0.3);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-            font-family: 'Inter', 'Segoe UI', sans-serif;
+            font-family: 'Inter', sans-serif;
             color: #f8fafc;
             min-height: 100vh;
         }
 
-        /* Sidebar */
         .sidebar {
-            position: fixed;
-            left: 0; top: 0;
-            width: 280px;
-            height: 100vh;
+            position: fixed; left: 0; top: 0;
+            width: 280px; height: 100vh;
             background: rgba(15, 23, 42, 0.98);
             backdrop-filter: blur(20px);
             border-right: 1px solid var(--border);
             padding: 20px;
             overflow-y: auto;
             z-index: 1000;
-            transition: transform 0.3s ease;
-        }
-
-        .sidebar-header {
-            text-align: center;
-            padding: 25px 0 20px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 25px;
         }
 
         .sidebar-header h5 {
             color: var(--primary);
             font-weight: 800;
-            font-size: 1.5rem;
+            font-size: 1.65rem;
         }
 
         .nav-link {
@@ -77,16 +62,6 @@
             transform: translateX(6px);
         }
 
-        .user-info {
-            margin-top: 30px;
-            padding: 18px;
-            background: rgba(59, 130, 246, 0.15);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            text-align: center;
-        }
-
-        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 30px;
@@ -94,23 +69,20 @@
         }
 
         .page-header {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.2));
             border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 40px;
-            margin-bottom: 35px;
+            padding: 45px 40px;
+            margin-bottom: 40px;
             backdrop-filter: blur(12px);
-            position: relative;
-            overflow: hidden;
         }
 
         .page-title {
-            font-size: 2.8rem;
+            font-size: 2.85rem;
             font-weight: 900;
             background: linear-gradient(90deg, #60a5fa, #a78bfa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
         }
 
         .field-card {
@@ -118,7 +90,7 @@
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 30px;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
             backdrop-filter: blur(12px);
             transition: all 0.4s ease;
         }
@@ -126,79 +98,43 @@
         .field-header {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             color: white;
-            padding: 16px 24px;
+            padding: 18px 24px;
             border-radius: 16px;
-            font-size: 1.35rem;
-            font-weight: 600;
+            font-size: 1.4rem;
+            font-weight: 700;
             margin: -30px -30px 30px -30px;
             text-align: center;
         }
 
-        .form-control, .form-select {
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid var(--border);
-            color: #f8fafc;
-            border-radius: 12px;
-            padding: 14px 18px;
-            transition: all 0.3s ease;
-        }
-
-        .form-control:focus, .form-select:focus {
-            background: rgba(30, 41, 59, 1);
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
-        }
-
-        .btn-primary {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            border: none;
-            border-radius: 30px;
-            padding: 14px 32px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
-        }
+        .btn-primary { background: linear-gradient(90deg, var(--primary), var(--secondary)); border: none; border-radius: 30px; padding: 14px 32px; font-weight: 600; }
+        .btn-success { background-color: #10b981; border: none; }
+        .btn-info { background-color: #06b6d4; border: none; }
 
         .loading-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            backdrop-filter: blur(8px);
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center;
+            z-index: 9999; backdrop-filter: blur(10px);
         }
+        .loading-overlay.show { display: flex; }
 
-        .loading-overlay.show {
-            display: flex;
-        }
-
-        @media (max-width: 768px) {
+        @media (max-width: 992px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.active { transform: translateX(0); }
             .main-content { margin-left: 0; padding: 20px; }
-            .page-title { font-size: 2.2rem; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Mobile Menu Toggle -->
-    <button class="mobile-toggle d-md-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg" onclick="toggleSidebar()">
+    <!-- Mobile Toggle -->
+    <button class="mobile-toggle d-lg-none position-fixed top-0 start-0 m-3 btn btn-primary rounded-circle p-3 shadow-lg" onclick="toggleSidebar()">
         <i class="fas fa-bars fa-lg"></i>
     </button>
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="text-center">
-            <div class="spinner-border text-primary mb-4" style="width: 4rem; height: 4rem;" role="status">
-                <span class="visually-hidden">Đang xử lý...</span>
-            </div>
+            <div class="spinner-border text-primary mb-4" style="width: 4.5rem; height: 4.5rem;" role="status"></div>
             <h4 class="text-white">Đang xuất báo cáo...</h4>
             <p class="text-muted">Vui lòng chờ trong giây lát</p>
         </div>
@@ -225,6 +161,7 @@
             <li class="nav-item"><a class="nav-link active" href="/xbtk"><i class="fas fa-file-export"></i> Xuất Báo Cáo</a></li>
             <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a></li>
         </ul>
+
         <div class="user-info mt-auto">
             <p class="mb-1 fw-bold"><%= user ? user.username : 'Guest' %></p>
             <p class="small text-muted mb-2"><%= user ? user.email || '' : '' %></p>
@@ -238,54 +175,117 @@
     <main class="main-content">
         <div class="page-header">
             <h1 class="page-title"><i class="fas fa-file-export me-3"></i>Xuất Báo Cáo</h1>
-            <p class="lead">Báo cáo tổng hợp đánh giá Climate Smart City TP. Hồ Chí Minh</p>
+            <p class="lead">Xuất báo cáo tổng hợp và mô tả chỉ số Climate Smart City TP. Hồ Chí Minh</p>
         </div>
 
         <% if (error) { %>
-            <div class="alert alert-danger alert-dismissible fade show">
-                <%= error %>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
+            <div class="alert alert-danger alert-dismissible fade show"><%= error %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
         <% } %>
         <% if (success) { %>
-            <div class="alert alert-success alert-dismissible fade show">
-                <%= success %>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
+            <div class="alert alert-success alert-dismissible fade show"><%= success %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
         <% } %>
 
-        <!-- CHỈ CÒN 1 TAB -->
+        <!-- === BÁO CÁO TỔNG HỢP (WORD) === -->
         <div class="field-card">
             <div class="field-header">
-                <i class="fas fa-file-alt me-2"></i>Báo Cáo Tổng Hợp
+                <i class="fas fa-file-word me-2"></i>Báo Cáo Tổng Hợp (Word)
             </div>
             <div class="p-4">
                 <div class="row g-4">
                     <div class="col-md-5">
-                        <label class="form-label fw-semibold">
-                            <i class="fas fa-calendar me-2"></i>Năm đánh giá
-                        </label>
+                        <label class="form-label fw-semibold">Năm đánh giá</label>
                         <select id="yearFilter3" class="form-select" multiple style="height: 160px;">
                             <% years.forEach(y => { %>
                                 <option value="<%= y %>" <%= y === defaultYear ? 'selected' : '' %>><%= y %></option>
                             <% }) %>
                         </select>
-                        <small class="text-muted">Giữ Ctrl để chọn nhiều năm (so sánh)</small>
+                        <small class="text-muted">Giữ Ctrl để chọn nhiều năm</small>
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label fw-semibold">
-                            <i class="fas fa-tags me-2"></i>Lĩnh vực
-                        </label>
+                        <label class="form-label fw-semibold">Lĩnh vực</label>
                         <select id="linhvucFilter3" class="form-select">
                             <option value="">Tất cả lĩnh vực</option>
                         </select>
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
-                        <button id="exportComprehensiveBtn" class="btn btn-primary w-100 py-3 fw-semibold">
-                            <i class="fas fa-file-export me-2"></i>
-                            Xuất Báo Cáo Tổng Hợp
+                        <button id="exportComprehensiveBtn" class="btn btn-primary w-100 py-3">
+                            <i class="fas fa-file-export me-2"></i>Xuất Báo Cáo Word
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === XUẤT MÔ TẢ CHỈ SỐ (Tab 1) === -->
+        <div class="field-card">
+            <div class="field-header">
+                <i class="fas fa-list me-2"></i>Xuất Mô Tả Chỉ Số
+            </div>
+            <div class="p-4">
+                <!-- Bộ lọc -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold"><i class="fas fa-calendar me-2"></i>Năm</label>
+                        <select id="yearFilter1" class="form-select">
+                            <option value="">Tất cả năm</option>
+                            <% years.forEach(y => { %>
+                                <option value="<%= y %>" <%= y === defaultYear ? 'selected' : '' %>><%= y %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold"><i class="fas fa-building me-2"></i>Đơn vị cung cấp</label>
+                        <select id="donviFilter1" class="form-select"><option value="">Tất cả</option></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold"><i class="fas fa-tags me-2"></i>Lĩnh vực</label>
+                        <select id="linhvucFilter1" class="form-select"><option value="">Tất cả</option></select>
+                    </div>
+                    <div class="col-md-1">
+                        <button id="resetFilter1" class="btn btn-outline-light w-100"><i class="fas fa-redo"></i></button>
+                    </div>
+                </div>
+
+                <!-- Bảng -->
+                <div class="d-flex justify-content-between mb-4 flex-wrap gap-3">
+                    <div class="btn-group btn-group-sm">
+                        <button id="selectAll1" class="btn btn-outline-primary"><i class="fas fa-check-double"></i> Tất cả</button>
+                        <button id="deselectAll1" class="btn btn-outline-secondary"><i class="fas fa-times"></i> Bỏ chọn</button>
+                    </div>
+                    <div class="text-end fw-semibold">
+                        <span class="text-primary" id="selectedCount1">0</span> / <span id="totalCount1">0</span> chỉ số
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="max-height: 580px; overflow-y: auto;">
+                    <table class="table table-hover table-dark align-middle">
+                        <thead class="sticky-top">
+                            <tr>
+                                <th width="50"><input type="checkbox" id="masterCheckbox1"></th>
+                                <th>STT</th>
+                                <th>Loại số liệu</th>
+                                <th>Mô tả</th>
+                                <th>Đơn vị</th>
+                                <th>Lĩnh vực</th>
+                                <th>Chỉ số</th>
+                                <th>Đơn vị cung cấp</th>
+                                <th>Lưu ý</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metadataTableBody1">
+                            <tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Nút xuất -->
+                <div class="mt-4 pt-4 border-top d-flex flex-wrap gap-3 justify-content-end">
+                    <button id="exportMetaCsv1" class="btn btn-info">
+                        <i class="fas fa-file-csv fa-lg me-2"></i>Xuất CSV
+                    </button>
+                    <button id="exportMetaExcel1" class="btn btn-success">
+                        <i class="fas fa-file-excel fa-lg me-2"></i>Xuất Excel
+                    </button>
                 </div>
             </div>
         </div>
@@ -293,47 +293,126 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function showLoading() { 
-            document.getElementById('loadingOverlay').classList.add('show'); 
-        }
-        function hideLoading() { 
-            document.getElementById('loadingOverlay').classList.remove('show'); 
-        }
-        function toggleSidebar() { 
-            document.getElementById('sidebar').classList.toggle('active'); 
-        }
+        function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
 
-        // Load filter options cho Tab Tổng hợp
         async function loadFilterOptions() {
             try {
                 const res = await fetch('/api/metadata/filters');
-                if (!res.ok) throw new Error();
-                const { linhvuc } = await res.json();
+                const { linhvuc, donvi } = await res.json();
 
+                // Load cho Báo cáo Tổng hợp
                 const linhvuc3 = document.getElementById('linhvucFilter3');
-                linhvuc.forEach(v => {
-                    if (v) linhvuc3.appendChild(new Option(v, v));
+                linhvuc.forEach(v => { if (v) linhvuc3.appendChild(new Option(v, v)); });
+
+                // Load cho Tab 1
+                ['donviFilter1', 'linhvucFilter1'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const data = id.includes('linhvuc') ? linhvuc : donvi;
+                    data.forEach(v => el.appendChild(new Option(v, v)));
                 });
+            } catch (e) { console.error('Lỗi load filter:', e); }
+        }
+
+        async function loadMetadataList1() {
+            const tbody = document.getElementById('metadataTableBody1');
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div><p>Đang tải...</p></td></tr>`;
+            try {
+                const res = await fetch(`/api/metadata/list?donvi=${document.getElementById('donviFilter1').value}&linhvuc=${document.getElementById('linhvucFilter1').value}`);
+                const data = await res.json();
+                document.getElementById('totalCount1').textContent = data.length || 0;
+                
+                if (!data.length) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có dữ liệu</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.map(item => `
+                    <tr>
+                        <td><input type="checkbox" class="form-check-input row-check1" value="${item.id}"></td>
+                        <td>${item.stt || '-'}</td>
+                        <td>${item.loai_so_lieu || '-'}</td>
+                        <td class="text-truncate" style="max-width:220px;" title="${item.mo_ta || ''}">${item.mo_ta || '-'}</td>
+                        <td>${item.don_vi || '-'}</td>
+                        <td>${item.linh_vuc || '-'}</td>
+                        <td>${item.chi_so || '-'}</td>
+                        <td>${item.don_vi_cung_cap || '-'}</td>
+                        <td class="text-truncate" style="max-width:180px;" title="${item.luu_y || ''}">${item.luu_y || '-'}</td>
+                    </tr>
+                `).join('');
+                updateSelectedCount1();
             } catch (e) {
-                console.error('Lỗi load filter:', e);
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-danger">Lỗi tải dữ liệu</td></tr>`;
             }
         }
 
-        // Nút xuất báo cáo tổng hợp
+        function updateSelectedCount1() {
+            const checked = document.querySelectorAll('.row-check1:checked').length;
+            const total = document.querySelectorAll('.row-check1').length;
+            document.getElementById('selectedCount1').textContent = checked;
+            document.getElementById('masterCheckbox1').checked = (checked === total && total > 0);
+        }
+
+        // ====================== XỬ LÝ NÚT XUẤT ======================
+        document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
+            const years = Array.from(document.getElementById('yearFilter3').selectedOptions)
+                               .map(opt => opt.value).join(',');
+            const linhvuc = document.getElementById('linhvucFilter3').value || '';
+
+            showLoading();
+            window.location.href = `/export/comprehensive?year=${encodeURIComponent(years)}&linhvuc=${encodeURIComponent(linhvuc)}`;
+            setTimeout(hideLoading, 4000);
+        });
+
+        document.getElementById('exportMetaCsv1').addEventListener('click', () => {
+            showLoading();
+            window.location.href = `/export/metadata/csv`;
+            setTimeout(hideLoading, 2000);
+        });
+
+        document.getElementById('exportMetaExcel1').addEventListener('click', () => {
+            showLoading();
+            window.location.href = `/export/metadata/excel`;
+            setTimeout(hideLoading, 2000);
+        });
+
+        // Khởi tạo trang
         document.addEventListener('DOMContentLoaded', () => {
             loadFilterOptions();
+            loadMetadataList1();
 
-            document.getElementById('exportComprehensiveBtn').addEventListener('click', () => {
-                const selectedYears = Array.from(document.getElementById('yearFilter3').selectedOptions)
-                                           .map(opt => opt.value)
-                                           .join(',');
+            // Reset filter
+            document.getElementById('resetFilter1').onclick = () => {
+                document.getElementById('yearFilter1').value = '';
+                document.getElementById('donviFilter1').value = '';
+                document.getElementById('linhvucFilter1').value = '';
+                loadMetadataList1();
+            };
 
-                const linhvuc = document.getElementById('linhvucFilter3').value || '';
+            // Change filter
+            ['yearFilter1', 'donviFilter1', 'linhvucFilter1'].forEach(id => {
+                document.getElementById(id).addEventListener('change', loadMetadataList1);
+            });
 
-                showLoading();
-                const url = `/export/comprehensive?year=${encodeURIComponent(selectedYears)}&linhvuc=${encodeURIComponent(linhvuc)}`;
-                window.location.href = url;
-                setTimeout(hideLoading, 3000);
+            // Checkbox
+            document.getElementById('masterCheckbox1').addEventListener('change', function() {
+                document.querySelectorAll('.row-check1').forEach(cb => cb.checked = this.checked);
+                updateSelectedCount1();
+            });
+
+            document.getElementById('selectAll1').onclick = () => {
+                document.querySelectorAll('.row-check1').forEach(cb => cb.checked = true);
+                updateSelectedCount1();
+            };
+            document.getElementById('deselectAll1').onclick = () => {
+                document.querySelectorAll('.row-check1').forEach(cb => cb.checked = false);
+                updateSelectedCount1();
+            };
+
+            document.addEventListener('change', e => {
+                if (e.target.classList.contains('row-check1')) updateSelectedCount1();
             });
         });
     </script>
