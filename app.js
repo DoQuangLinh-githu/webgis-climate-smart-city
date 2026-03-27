@@ -2888,112 +2888,141 @@ app.get('/export/pdf', authenticateToken, async (req, res) => {
   }
 });
 
-// ==================== XUẤT BÁO CÁO TỔNG HỢP (MỚI THÊM) ====================
+// ==================== XUẤT BÁO CÁO TỔNG HỢP (TÍNH ĐIỂM ĐÚNG NHƯ DASHBOARD) ====================
 app.get('/export/comprehensive', authenticateToken, async (req, res) => {
   try {
     const yearsParam = req.query.year || new Date().getFullYear().toString();
-    const linhvuc = req.query.linhvuc || '';
+    const linhvucFilter = req.query.linhvuc || '';
     const years = yearsParam.split(',').map(y => parseInt(y.trim())).filter(y => !isNaN(y));
-
     if (years.length === 0) years.push(new Date().getFullYear());
 
-    // Lấy điểm tổng hợp và theo lĩnh vực
-    const [totalResult] = await pool.query(`
-      SELECT COALESCE(SUM(score_awarded), 0) as total_score
-      FROM assessments 
-      WHERE year = ANY($1)
-    `, [years]);
+    const city = 'TP. Hồ Chí Minh';
 
-    const [domainResult] = await pool.query(`
+    // ====================== 1. LẤY DỮ LIỆU ======================
+    const [assessmentsRes] = await pool.query(`
       SELECT 
-        d.name as linh_vuc,
-        COALESCE(SUM(a.score_awarded), 0) as diem_dat,
-        d.max_score as diem_toi_da
-      FROM domains d
-      LEFT JOIN assessments a ON d.domain_id = a.domain_id AND a.year = ANY($1)
-      GROUP BY d.domain_id, d.name, d.max_score
-      ORDER BY d.domain_id
-    `, [years]);
+        a.domain_id,
+        a.score_awarded,
+        d.name AS linh_vuc,
+        d.max_score
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      WHERE a.city = $1 
+        AND a.year = ANY($2)
+        AND a.score_awarded IS NOT NULL
+      ORDER BY a.domain_id
+    `, [city, years]);
 
-    // Lấy chi tiết đầy đủ (join metadata_chi_so + assessments)
-    let detailQuery = `
-      SELECT 
-        m.stt,
-        m.linh_vuc,
-        m.chi_so,
-        m.mo_ta as mo_ta_chi_so,
-        m.don_vi,
-        m.don_vi_cung_cap,
-        m.luu_y,
-        a.gia_tri_thuc_te,
-        a.diem_so as diem_dat_duoc,
-        a.xep_loai as cap_do,
-        a.nam as year
-      FROM metadata_chi_so m
-      LEFT JOIN ket_qua_danh_gia a ON m.id = a.metadata_id 
-        AND a.nam = ANY($1)
-    `;
+    const assessments = assessmentsRes.rows || [];
 
-    const params = [years];
-    let paramIndex = 2;
+    // ====================== 2. TÍNH ĐIỂM TỪNG LĨNH VỰC ======================
+    const domainScores = {};
+    const domainMax = {};
 
-    if (linhvuc) {
-      detailQuery += ` WHERE m.linh_vuc = $${paramIndex}`;
-      params.push(linhvuc);
-    }
+    // Group theo lĩnh vực
+    const grouped = {};
+    assessments.forEach(row => {
+      if (!grouped[row.domain_id]) grouped[row.domain_id] = [];
+      grouped[row.domain_id].push(row);
+      domainMax[row.domain_id] = row.max_score || 800; // fallback
+    });
 
-    detailQuery += ` ORDER BY m.linh_vuc, m.stt`;
+    Object.keys(grouped).forEach(domainId => {
+      const items = grouped[domainId];
+      const validScores = items
+        .map(item => parseFloat(item.score_awarded))
+        .filter(s => !isNaN(s) && s !== null);
 
-    const { rows: detailData } = await pool.query(detailQuery, params);
+      if (validScores.length === 0) {
+        domainScores[domainId] = 0;
+      } else {
+        // Tính trung bình hoặc tổng (tùy logic của anh). Hiện tại dùng SUM
+        domainScores[domainId] = validScores.reduce((sum, s) => sum + s, 0);
+      }
+    });
 
+    // ====================== 3. TÍNH ĐIỂM TỔNG HỢP ======================
+    let totalScore = 0;
+    Object.keys(domainScores).forEach(domainId => {
+      totalScore += domainScores[domainId];
+    });
+
+    // ====================== 4. TẠO EXCEL ======================
     const ExcelJS = require('exceljs');
     const workbook = new ExcelJS.Workbook();
 
     // Sheet 1: Trang bìa
     const cover = workbook.addWorksheet('Trang Bìa');
     cover.mergeCells('A1:H20');
-    const title = cover.getCell('A1');
-    title.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
-    title.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
-    title.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    const titleCell = cover.getCell('A1');
+    titleCell.value = 'BÁO CÁO TỔNG HỢP ĐÁNH GIÁ\nCLIMATE SMART CITY\nTP. HỒ CHÍ MINH';
+    titleCell.font = { size: 24, bold: true, color: { argb: 'FF1E40AF' } };
+    titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
     cover.getCell('A23').value = `Năm: ${years.join(' - ')}`;
     cover.getCell('A24').value = `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`;
 
-    // Sheet 2: Tổng quan
+    // Sheet 2: Tổng quan + Điểm 5 lĩnh vực
     const summary = workbook.addWorksheet('Tổng Quan');
-    summary.columns = [{width: 25}, {width: 15}, {width: 15}, {width: 12}];
-    summary.addRow(['ĐIỂM TỔNG HỢP', totalResult.rows[0].total_score, '/ 4100', '']);
-    
-    summary.addRow(['Lĩnh vực', 'Điểm đạt', 'Điểm tối đa', 'Tỷ lệ']);
-    domainResult.rows.forEach(d => {
-      const tyLe = d.diem_toi_da ? Math.round((d.diem_dat / d.diem_toi_da) * 100) : 0;
-      summary.addRow([d.linh_vuc, d.diem_dat, d.diem_toi_da, tyLe + '%']);
-    });
+    summary.columns = [{ width: 28 }, { width: 18 }, { width: 18 }, { width: 15 }];
+
+    summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 4100', `${Math.round((totalScore / 4100) * 100)}%`]);
+    summary.addRow(['']);
+
+    summary.addRow(['Lĩnh vực', 'Điểm đạt được', 'Điểm tối đa', 'Tỷ lệ (%)']);
+
+    // Thêm 5 lĩnh vực (giả sử domain_id từ 1 đến 5)
+    for (let i = 1; i <= 5; i++) {
+      const score = domainScores[i] || 0;
+      const max = domainMax[i] || 800;
+      const percent = max > 0 ? Math.round((score / max) * 100) : 0;
+      const domainName = assessments.find(a => a.domain_id === i)?.linh_vuc || `Lĩnh vực ${i}`;
+      summary.addRow([domainName, score, max, percent]);
+    }
 
     // Sheet 3: Chi tiết tất cả chỉ số
     const detailSheet = workbook.addWorksheet('Chi Tiết Chỉ Số');
     detailSheet.columns = [
-      { header: 'STT', key: 'stt', width: 8 },
-      { header: 'Lĩnh vực', key: 'linh_vuc', width: 20 },
-      { header: 'Chỉ số', key: 'chi_so', width: 35 },
+      { header: 'STT', key: 'stt', width: 10 },
+      { header: 'Lĩnh vực', key: 'linh_vuc', width: 22 },
+      { header: 'Chỉ số', key: 'chi_so', width: 40 },
       { header: 'Mô tả chỉ số', key: 'mo_ta_chi_so', width: 60 },
-      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 18 },
+      { header: 'Giá trị thực tế', key: 'gia_tri_thuc_te', width: 20 },
       { header: 'Đơn vị', key: 'don_vi', width: 12 },
       { header: 'Điểm đạt', key: 'diem_dat_duoc', width: 12 },
       { header: 'Cấp độ', key: 'cap_do', width: 12 },
-      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 30 },
+      { header: 'Đơn vị cung cấp', key: 'don_vi_cung_cap', width: 25 },
       { header: 'Lưu ý', key: 'luu_y', width: 40 }
     ];
 
+    // Lấy chi tiết đầy đủ (có thể join thêm Indicators nếu cần)
+    const { rows: detailData } = await pool.query(`
+      SELECT 
+        COALESCE(i.indicator_code, a.indicator_id::text) as stt,
+        d.name as linh_vuc,
+        i.name as chi_so,
+        COALESCE(i.description, a.description, '') as mo_ta_chi_so,
+        a.value as gia_tri_thuc_te,
+        a.unit_code as don_vi,
+        a.score_awarded as diem_dat_duoc,
+        a.level as cap_do,
+        '' as don_vi_cung_cap,
+        COALESCE(a.description, '') as luu_y
+      FROM Assessments_Template a
+      JOIN Domains d ON a.domain_id = d.domain_id
+      LEFT JOIN Indicators i ON a.indicator_id = i.indicator_id
+      WHERE a.city = $1 AND a.year = ANY($2)
+      ORDER BY d.domain_id, a.indicator_id
+    `, [city, years]);
+
     detailData.forEach(row => detailSheet.addRow(row));
 
-    // Header đẹp
+    // Style header
     const headerRow = detailSheet.getRow(1);
-    headerRow.font = { bold: true };
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
     headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B82F6' } };
-    headerRow.font = { color: { argb: 'FFFFFFFF' } };
 
+    // Gửi file
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename=Baocao_Tonghop_${years.join('-')}_${Date.now()}.xlsx`);
 
@@ -3001,8 +3030,8 @@ app.get('/export/comprehensive', authenticateToken, async (req, res) => {
     res.end();
 
   } catch (err) {
-    console.error('Lỗi xuất báo cáo tổng hợp:', err);
-    res.status(500).send('Lỗi khi xuất báo cáo tổng hợp: ' + err.message);
+    console.error('Lỗi xuất báo cáo tổng hợp:', err.message);
+    res.status(500).send('Lỗi khi xuất báo cáo: ' + err.message);
   }
 });
 // Tuyến đường GET /lichsu
