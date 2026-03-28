@@ -192,8 +192,9 @@
                 <i class="fas fa-file-export me-2"></i>Báo Cáo Tổng Hợp
             </div>
             <div class="p-4">
-                <div class="row g-4 align-items-end">
-                    <div class="col-md-5">
+                <div class="row g-4">
+                    <!-- Năm đánh giá -->
+                    <div class="col-md-7">
                         <label class="form-label fw-semibold">Năm đánh giá</label>
                         <select id="yearFilter3" class="form-select" multiple style="height: 160px;">
                             <% years.forEach(y => { %>
@@ -202,21 +203,20 @@
                         </select>
                         <small class="text-muted">Giữ Ctrl để chọn nhiều năm</small>
                     </div>
+
+                    <!-- Lĩnh vực -->
                     <div class="col-md-5">
                         <label class="form-label fw-semibold">Lĩnh vực</label>
                         <select id="linhvucFilter3" class="form-select">
                             <option value="">Tất cả lĩnh vực</option>
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <div class="d-grid gap-2">
-                            <button id="exportWordBtn" class="btn btn-primary btn-export">
-                                <i class="fas fa-file-word me-2"></i>Xuất Word
-                            </button>
-                            <button id="exportExcelBtn" class="btn btn-success btn-export">
-                                <i class="fas fa-file-excel me-2"></i>Xuất Excel
-                            </button>
-                        </div>
+
+                    <!-- Nút Xuất Excel -->
+                    <div class="col-12 text-end mt-3">
+                        <button id="exportExcelBtn" class="btn btn-success btn-export">
+                            <i class="fas fa-file-excel me-2"></i>Xuất Excel
+                        </button>
                     </div>
                 </div>
             </div>
@@ -369,17 +369,6 @@
         }
 
         // ====================== XỬ LÝ NÚT XUẤT ======================
-        // Xuất Word
-        document.getElementById('exportWordBtn').addEventListener('click', () => {
-            const years = Array.from(document.getElementById('yearFilter3').selectedOptions)
-                               .map(opt => opt.value).join(',');
-            const linhvuc = document.getElementById('linhvucFilter3').value || '';
-
-            showLoading();
-            window.location.href = `/export/comprehensive?year=${encodeURIComponent(years)}&linhvuc=${encodeURIComponent(linhvuc)}`;
-            setTimeout(hideLoading, 4000);
-        });
-
         // Xuất Excel cho Báo cáo Tổng Hợp
         document.getElementById('exportExcelBtn').addEventListener('click', () => {
             const years = Array.from(document.getElementById('yearFilter3').selectedOptions)
