@@ -504,11 +504,10 @@
                     </div>
                     ${criteriaHTML}
                     <div class="map-controls">
-                        <button class="control-btn satellite-btn" title="Chuyển nền vệ tinh"><i class="fas fa-satellite"></i></button>
+                        <button class="control-btn satellite-btn" title="Chuyển nền vệ tinh" style="display: none !important;"><i class="fas fa-satellite"></i></button>
                         <button class="control-btn zoom-in" title="Phóng to"><i class="fas fa-plus"></i></button>
                         <button class="control-btn zoom-out" title="Thu nhỏ"><i class="fas fa-minus"></i></button>
                     </div>
-                </div>
             `;
             return card;
         }
@@ -517,13 +516,14 @@
             const level = id === 'overview' ? calculateLevel(parentData.totalScore) : calculateLevel(parentData[`${id}Score`]);
             const style = levelStyles[level];
 
-            const osm = new ol.layer.Tile({ source: new ol.source.OSM(), visible: true });
-            const satellite = new ol.layer.Tile({
-                source: new ol.source.XYZ({
-                    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-                }),
-                visible: false
-            });
+            const osm = new ol.layer.Tile({ source: new ol.source.OSM(), visible: false });
+                const satellite = new ol.layer.Tile({
+                    source: new ol.source.XYZ({
+                        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                        attributions: '&copy; Esri, Maxar, Earthstar Geographics'
+                    }),
+                    visible: true
+                });
 
             const map = new ol.Map({
                 target: `map-${id}`,
@@ -536,24 +536,37 @@
             });
 
             fetch('data/tp_hcm_WGS84.geojson')
-                .then(r => r.json())
-                .then(geojson => {
-                    const vectorLayer = new ol.layer.Vector({
-                        source: new ol.source.Vector({
-                            features: new ol.format.GeoJSON().readFeatures(geojson, {
-                                dataProjection: 'EPSG:4326',
-                                featureProjection: 'EPSG:3857'
-                            })
-                        }),
-                        style: new ol.style.Style({
-                            stroke: new ol.style.Stroke({ color: style.stroke, width: isOverview ? 6 : 5 }),
-                            fill: new ol.style.Fill({ color: style.fill + 'aa' })
-                        })
-                    });
-                    map.addLayer(vectorLayer);
-                    const loadingEl = document.querySelector(`#map-${id}`).parentElement.querySelector('.loading');
-                    if (loadingEl) loadingEl.style.display = 'none';
-                })
+    .then(r => r.json())
+    .then(geojson => {
+        const vectorSource = new ol.source.Vector({
+            features: new ol.format.GeoJSON().readFeatures(geojson, {
+                dataProjection: 'EPSG:4326',
+                featureProjection: 'EPSG:3857'
+            })
+        });
+
+        const vectorLayer = new ol.layer.Vector({
+            source: vectorSource,
+            style: new ol.style.Style({
+                stroke: new ol.style.Stroke({ color: style.stroke, width: isOverview ? 6 : 5 }),
+                fill: new ol.style.Fill({ color: style.fill + 'aa' })
+            })
+        });
+        map.addLayer(vectorLayer);
+
+        // 🔍 Zoom tới đúng ranh giới TP.HCM
+        const extent = vectorSource.getExtent();
+        if (extent && extent.every(v => isFinite(v))) {
+            map.getView().fit(extent, {
+                padding: [80, 80, 80, 80],   // chừa lề để badge/legend không che
+                duration: 600,               // animation mượt
+                maxZoom: 13                  // không zoom quá gần
+            });
+        }
+
+        const loadingEl = document.querySelector(`#map-${id}`).parentElement.querySelector('.loading');
+        if (loadingEl) loadingEl.style.display = 'none';
+    })
                 .catch(err => {
                     console.error('Lỗi tải GeoJSON:', err);
                     const loadingEl = document.querySelector(`#map-${id}`).parentElement.querySelector('.loading');

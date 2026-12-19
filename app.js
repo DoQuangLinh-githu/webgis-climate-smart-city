@@ -11,6 +11,7 @@ const fs = require('fs').promises;
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = rateLimit;
 const { body, validationResult } = require('express-validator');
 const nodemailer = require('nodemailer');
 const math = require('mathjs');
@@ -370,7 +371,7 @@ app.use(
   rateLimit({
     windowMs,
     max: maxRequests,
-    keyGenerator: (req) => req.ip,
+    keyGenerator: (req) => ipKeyGenerator(req.ip),
     message: {
       error: 'Quá nhiều yêu cầu từ IP này. Vui lòng thử lại sau.',
       retryAfter: Math.ceil(windowMs / 1000),
@@ -422,16 +423,19 @@ pool
 async function ensureConstraints() {
   try {
     await pool.query(`
-      ALTER TABLE Assessments_Template
-      ADD CONSTRAINT unique_city_year_indicator UNIQUE (city, year, indicator_code);
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint WHERE conname = 'unique_city_year_indicator'
+        ) THEN
+          ALTER TABLE "Assessments_Template"
+          ADD CONSTRAINT unique_city_year_indicator UNIQUE (city, year, indicator_code);
+        END IF;
+      END $$;
     `);
-    console.log('✅ Đã thêm ràng buộc unique cho Assessments_Template');
+    console.log('✅ Ràng buộc unique đã sẵn sàng');
   } catch (err) {
-    if (err.code !== '42710') {
-      console.error('❌ Lỗi khi thêm ràng buộc unique:', err.message);
-    } else {
-      console.log('✅ Ràng buộc unique đã tồn tại cho Assessments_Template');
-    }
+    console.error('❌ Lỗi khi thêm ràng buộc unique:', err.message);
   }
 }
 
@@ -641,16 +645,18 @@ const unitDisplayMap = {
 // ==== FETCH UNITS FROM DB ====
 async function getIndicatorUnits() {
   try {
-    const result = await pool.query('SELECT code, unit FROM Indicators WHERE unit IS NOT NULL');
+    const result = await pool.query(
+      'SELECT code, unit_code FROM Indicators WHERE unit_code IS NOT NULL'
+    );
     const units = {};
     result.rows.forEach(row => {
-      units[row.code] = row.unit;
+      units[row.code] = row.unit_code;
     });
     console.log('✅ Loaded units from Neon:', Object.keys(units).length);
     return units;
   } catch (err) {
     console.error('❌ Error loading units:', err);
-    return {};  // Fallback empty
+    return {};
   }
 }
 
@@ -3036,9 +3042,9 @@ app.get('/export/comprehensive/excel', authenticateToken, async (req, res) => {
     // ==================== SHEET 2: TỔNG QUAN ====================
     const summary = workbook.addWorksheet('Tổng Quan');
     summary.columns = [
-      { width: 35 }, 
-      { width: 20 }, 
-      { width: 20 }, 
+      { width: 12 },  // Cột A: Điểm
+      { width: 15 },  // Cột B: Xếp hạng
+      { width: 48 },  // Cột C: Mức độ đánh giá (rộng hơn)
       { width: 18 }
     ];
 
@@ -3049,7 +3055,7 @@ app.get('/export/comprehensive/excel', authenticateToken, async (req, res) => {
     const totalRow = summary.addRow(['ĐIỂM TỔNG HỢP', totalScore, '/ 100', `${totalScore}%`]);
     totalRow.getCell(2).font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF166534' } };
 
-    summary.addRow(['CẤP ĐỘ', `Level ${overallLevel}`]);
+    summary.addRow(['CẤP ĐỘ', `${overallLevel} SAO`]);
     const descRow = summary.addRow(['ĐÁNH GIÁ', overallDescription]);
     descRow.getCell(2).alignment = { wrapText: true };
 
@@ -3066,6 +3072,59 @@ app.get('/export/comprehensive/excel', authenticateToken, async (req, res) => {
       summary.addRow([name, score.toFixed(2), `${totalScore}%`]);
     }
 
+    // ==================== PHẦN CHÚ THÍCH THANG ĐIỂM (TRÌNH BÀY ĐẸP) ====================
+    summary.addRow(['']); // dòng trống cách biệt
+
+    // Tiêu đề phần chú thích
+    const titleNote = summary.addRow(['THANG ĐIỂM MỨC ĐỘ ĐÁNH GIÁ THÀNH PHỐ THÔNG MINH VỚI KHÍ HẬU']);
+    titleNote.font = { name: 'Calibri', size: 12, bold: true };
+    titleNote.alignment = { horizontal: 'center' };
+    summary.mergeCells(`A${titleNote.number}:D${titleNote.number}`);
+
+    // Header của bảng chú thích
+    const noteHeader = summary.addRow(['Điểm', 'Xếp hạng', 'Mức độ đánh giá', '']);
+    noteHeader.font = { name: 'Calibri', size: 11, bold: true };
+    noteHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+    noteHeader.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    // Dữ liệu các mức
+    const notes = [
+      ['81 - 100', 'Năm sao', 'Thành phố phát thải thấp hoặc trung hòa carbon, hạ tầng thông minh, thích ứng với biến đổi khí hậu, có khả năng nhân rộng mô hình.'],
+      ['61 - 80',  'Bốn sao', 'Thành phố vận hành dựa trên dữ liệu số, quản trị thông minh, giảm phát thải rõ rệt, thích ứng khí hậu chủ động; liên kết tốt giữa quy hoạch, công nghệ và chính sách.'],
+      ['41 - 60',  'Ba sao',  'Các trụ cột của Thành phố thông minh với khí hậu đã được hình thành, với sự hiện diện của hệ thống dữ liệu, bộ chỉ số và các kế hoạch thích ứng, giảm phát thải.'],
+      ['21 - 40',  'Hai sao', 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.'],
+      ['0 - 20',   'Một sao', 'Thành phố chưa tích hợp yếu tố khí hậu vào quản lý và quy hoạch; dữ liệu rời rạc, thiếu số hóa; chủ yếu phản ứng thụ động trước rủi ro khí hậu.']
+    ];
+
+    notes.forEach(note => {
+      const row = summary.addRow(note);
+      row.alignment = { vertical: 'top', wrapText: true };
+      
+      // Căn giữa cho cột Điểm và Xếp hạng
+      row.getCell(1).alignment = { horizontal: 'center' };
+      row.getCell(2).alignment = { horizontal: 'center' };
+    });
+
+    // Áp dụng đường viền cho toàn bộ bảng chú thích
+    const startRow = titleNote.number;           // dòng tiêu đề
+    const endRow   = summary.rowCount;           // dòng cuối cùng
+
+    for (let r = startRow; r <= endRow; r++) {
+      for (let c = 1; c <= 3; c++) {   // chỉ áp dụng border cho 3 cột chính
+        const cell = summary.getCell(r, c);
+        cell.border = {
+          top:    { style: 'thin' },
+          left:   { style: 'thin' },
+          bottom: { style: 'thin' },
+          right:  { style: 'thin' }
+        };
+      }
+    }
+
+    // Điều chỉnh chiều cao các dòng mô tả (vì nội dung dài)
+    for (let r = noteHeader.number + 1; r <= endRow; r++) {
+      summary.getRow(r).height = 65;   // bạn có thể chỉnh số này (50~80) cho vừa mắt
+    }
     // ==================== SHEET 3: CHI TIẾT CHỈ SỐ ====================
     const detailRes = await pool.query(`
       SELECT m.stt, m.loai_so_lieu, m.linh_vuc, m.chi_so, m.mo_ta AS mo_ta_chi_so,
