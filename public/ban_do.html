@@ -558,7 +558,7 @@
         const extent = vectorSource.getExtent();
         if (extent && extent.every(v => isFinite(v))) {
             map.getView().fit(extent, {
-                padding: [80, 80, 80, 80],   // chừa lề để badge/legend không che
+                padding: [80, 80, 80, 80],   // chừa lề để badge/legend không
                 duration: 600,               // animation mượt
                 maxZoom: 13                  // không zoom quá gần
             });
