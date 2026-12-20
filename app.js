@@ -393,7 +393,7 @@ app.use(cookieParser(process.env.SESSION_SECRET));
 // ==== Static Files ====
 app.use(
   express.static(path.join(__dirname, 'public'), {
-    maxAge: '1d',
+    maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0,
     etag: true,
   })
 );
@@ -952,16 +952,18 @@ app.get('/', async (req, res) => {
       overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.';
     }
 
-    // 7. LẤY GEOJSON (nếu có)
-    let geojson = null;
-    try {
-      const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
-      if (geoRes.rows.length > 0 && geoRes.rows[0].geojson_data) {
-        geojson = JSON.parse(geoRes.rows[0].geojson_data);
-      }
-    } catch (e) {
-      console.log('Không tải được GeoJSON:', e.message);
-    }
+    // 7. LẤY GEOJSON (tạm bỏ - không có bảng city_boundary)
+let geojson = null;
+/*
+try {
+  const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
+  if (geoRes.rows.length > 0 && geoRes.rows[0].geojson_data) {
+    geojson = JSON.parse(geoRes.rows[0].geojson_data);
+  }
+} catch (e) {
+  console.log('Không tải được GeoJSON:', e.message);
+}
+*/
 
     // 8. RENDER TRANG
     res.render('index', {
@@ -1206,15 +1208,18 @@ domains.forEach(domain => {
     else if (totalScore >= 21) { overallLevel = 2; overallDescription = 'Đã có một số chính sách đơn lẻ, nhưng thiếu liên kết liên ngành; công nghệ thông minh và giải pháp khí hậu mới ở mức thí điểm.'; }
 
     // 7. GeoJSON (an toàn)
-    let geojson = null;
-    try {
-      const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
-      if (geoRes.rows[0]?.geojson_data) {
-        geojson = JSON.parse(geoRes.rows[0].geojson_data);
-      }
-    } catch (geoErr) {
-      console.log('GeoJSON lỗi (không nghiêm trọng):', geoErr.message);
-    }
+    // 7. GeoJSON (tạm bỏ)
+let geojson = null;
+/*
+try {
+  const geoRes = await client.query('SELECT geojson_data FROM city_boundary WHERE city = $1', [city]);
+  if (geoRes.rows[0]?.geojson_data) {
+    geojson = JSON.parse(geoRes.rows[0].geojson_data);
+  }
+} catch (geoErr) {
+  console.log('GeoJSON lỗi (không nghiêm trọng):', geoErr.message);
+}
+*/
 
     // 8. Danh sách năm có dữ liệu
     const yearsRes = await client.query('SELECT DISTINCT year FROM Assessments_Template WHERE city = $1 ORDER BY year DESC', [city]);
@@ -2453,7 +2458,7 @@ app.get('/api/metadata/filters', authenticateToken, async (req, res) => {
 // ==================== XUẤT METADATA (MÔ TẢ DỮ LIỆU) ====================
 
 // Excel
-app.get('/export/metadata/excel', authenticateToken, async (req, res) => {
+app.get('/export/metadata/excel' , authenticateToken, async (req, res) => {
   try {
     console.log('Export Excel params:', req.query); // Debug
 

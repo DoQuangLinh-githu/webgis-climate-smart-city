@@ -516,18 +516,17 @@
             const level = id === 'overview' ? calculateLevel(parentData.totalScore) : calculateLevel(parentData[`${id}Score`]);
             const style = levelStyles[level];
 
-            const osm = new ol.layer.Tile({ source: new ol.source.OSM(), visible: false });
-                const satellite = new ol.layer.Tile({
-                    source: new ol.source.XYZ({
-                        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                        attributions: '&copy; Esri, Maxar, Earthstar Geographics'
-                    }),
-                    visible: true
-                });
+            const satellite = new ol.layer.Tile({
+            source: new ol.source.XYZ({
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                attributions: '&copy; Esri, Maxar, Earthstar Geographics'
+            }),
+            visible: true
+        });
 
-            const map = new ol.Map({
-                target: `map-${id}`,
-                layers: [osm, satellite],
+        const map = new ol.Map({
+            target: `map-${id}`,
+            layers: [satellite],
                 view: new ol.View({
                     center: ol.proj.fromLonLat([106.700, 10.775]),
                     zoom: isOverview ? 11.8 : 11.5
@@ -574,10 +573,6 @@
                 });
 
             const container = document.querySelector(`#map-${id}`).parentElement;
-            container.querySelector('.satellite-btn').onclick = () => {
-                osm.setVisible(!osm.getVisible());
-                satellite.setVisible(!satellite.getVisible());
-            };
             container.querySelector('.zoom-in').onclick = () => map.getView().animate({ zoom: map.getView().getZoom() + 1, duration: 300 });
             container.querySelector('.zoom-out').onclick = () => map.getView().animate({ zoom: map.getView().getZoom() - 1, duration: 300 });
         }
