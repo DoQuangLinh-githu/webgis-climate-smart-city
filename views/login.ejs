@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
             --primary: #3b82f6;
@@ -19,10 +19,10 @@
             --light: #f8fafc;
         }
 
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
@@ -84,35 +84,126 @@
             margin: 0 auto;
         }
 
+        /* ===== LABEL ===== */
         .form-label {
-            color: #cbd5e1;
+            color: #e2e8f0;
             font-weight: 600;
             margin-bottom: 10px;
+            font-size: 0.97rem;
+            letter-spacing: 0.2px;
         }
 
+        /* ===== INPUT: nền sáng, chữ rõ, viền nổi ===== */
         .form-control {
-            background: rgba(30, 41, 59, 0.88);
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            color: #f8fafc;
+            background: rgba(248, 250, 252, 0.96);
+            border: 1.5px solid rgba(59, 130, 246, 0.35);
+            color: #0f172a;
             border-radius: 14px;
             padding: 15px 20px;
             font-size: 1.03rem;
-            transition: all 0.3s ease;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+            opacity: 1;
+        }
+
+        .form-control:hover {
+            border-color: rgba(59, 130, 246, 0.55);
         }
 
         .form-control:focus {
-            background: rgba(30, 41, 59, 0.95);
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.28);
-            transform: translateY(-2px);
+            background: #ffffff;
+            border-color: #3b82f6;
+            color: #0f172a;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        /* Bỏ màu trắng mặc định của Bootstrap cho autofill */
+        .form-control:-webkit-autofill,
+        .form-control:-webkit-autofill:hover,
+        .form-control:-webkit-autofill:focus {
+            -webkit-text-fill-color: #0f172a;
+            -webkit-box-shadow: 0 0 0 1000px #f8fafc inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        /* ===== INPUT GROUP: icon + input + nút con mắt ===== */
+        .input-group {
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
         }
 
         .input-group-text {
-            background: rgba(59, 130, 246, 0.2);
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            color: var(--primary);
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            border: 1.5px solid #3b82f6;
+            border-right: none;
+            color: #ffffff;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
         }
 
+        .input-group .form-control {
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+        }
+
+        .input-group .form-control:focus {
+            border-left: none;
+            border-right: none;
+            transform: none;
+        }
+
+        /* ===== NÚT CON MẮT ===== */
+        .toggle-password {
+            background: #f8fafc;
+            border: 1.5px solid rgba(59, 130, 246, 0.35);
+            border-left: none;
+            color: #3b82f6;
+            padding: 0 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            transition: all 0.2s ease;
+            min-width: 50px;
+        }
+
+        .toggle-password:hover {
+            background: #e0f2fe;
+            color: #1d4ed8;
+        }
+
+        .toggle-password:focus {
+            outline: none;
+            background: #e0f2fe;
+            color: #1d4ed8;
+        }
+
+        .toggle-password .fa-eye-slash {
+            display: none;
+        }
+
+        .toggle-password.showing .fa-eye {
+            display: none;
+        }
+
+        .toggle-password.showing .fa-eye-slash {
+            display: inline-block;
+        }
+
+        /* ===== BUTTONS ===== */
         .btn-login {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             border: none;
@@ -145,6 +236,7 @@
             transform: translateY(-3px);
         }
 
+        /* ===== DIVIDER ===== */
         .divider {
             display: flex;
             align-items: center;
@@ -165,6 +257,7 @@
             padding: 0 18px;
         }
 
+        /* ===== FOOTER ===== */
         .login-footer {
             text-align: center;
             margin-top: 35px;
@@ -182,6 +275,7 @@
             text-decoration: underline;
         }
 
+        /* ===== ALERT ===== */
         .alert {
             border-radius: 14px;
             padding: 16px 22px;
@@ -195,6 +289,7 @@
             color: #f8fafc;
         }
 
+        /* ===== RESPONSIVE ===== */
         @media (max-width: 576px) {
             .login-card {
                 padding: 35px 25px;
@@ -224,23 +319,35 @@
             <% } %>
 
             <form method="POST" action="/login" class="needs-validation" novalidate id="loginForm">
+                <!-- Ô TÊN ĐĂNG NHẬP -->
                 <div class="mb-4">
-                    <label for="username" class="form-label"><i class="fas fa-user me-2"></i>Tên người dùng</label>
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user me-2"></i>Tên người dùng
+                    </label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-user"></i></span>
-                        <input type="text" class="form-control" id="username" name="username" 
+                        <input type="text" class="form-control" id="username" name="username"
                                placeholder="Nhập tên người dùng" required
-                               value="<%= typeof username !== 'undefined' ? username : '' %>">
+                               value="<%= typeof username !== 'undefined' ? username : '' %>"
+                               autocomplete="username">
                     </div>
                     <div class="invalid-feedback">Vui lòng nhập tên người dùng.</div>
                 </div>
 
+                <!-- Ô MẬT KHẨU + NÚT CON MẮT -->
                 <div class="mb-4">
-                    <label for="password" class="form-label"><i class="fas fa-lock me-2"></i>Mật khẩu</label>
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock me-2"></i>Mật khẩu
+                    </label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                        <input type="password" class="form-control" id="password" name="password" 
-                               placeholder="Nhập mật khẩu" required>
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Nhập mật khẩu" required
+                               autocomplete="current-password">
+                        <button type="button" class="toggle-password" id="togglePassword"
+                                title="Hiện/ẩn mật khẩu" aria-label="Hiện mật khẩu">
+                            <i class="fas fa-eye"></i>
+                        </button>
                     </div>
                     <div class="invalid-feedback">Vui lòng nhập mật khẩu.</div>
                 </div>
@@ -277,7 +384,7 @@
             </div>
 
             <div class="login-footer">
-                Chưa có tài khoản? 
+                Chưa có tài khoản?
                 <a href="/register">Đăng ký ngay</a>
                 <br><br>
                 <small><i class="fas fa-shield-alt me-1"></i>Bảo mật bởi JWT & BCrypt</small>
@@ -287,7 +394,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Form validation & loading
+        // ===== Form validation & loading =====
         (function () {
             'use strict';
             const form = document.getElementById('loginForm');
@@ -311,7 +418,24 @@
             });
         })();
 
-        // Demo login
+        // ===== Hiện / ẩn mật khẩu =====
+        (function () {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.getElementById('togglePassword');
+
+            if (!passwordInput || !toggleBtn) return;
+
+            toggleBtn.addEventListener('click', function () {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+                toggleBtn.classList.toggle('showing', isHidden);
+                toggleBtn.setAttribute('aria-label', isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+                toggleBtn.setAttribute('title', isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+                passwordInput.focus();
+            });
+        })();
+
+        // ===== Demo login =====
         function demoLogin(role) {
             const credentials = {
                 user: { username: 'user', password: 'User123!' },
